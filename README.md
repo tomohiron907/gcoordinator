@@ -131,6 +131,26 @@ gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
 
 Save the G-code.
 
+## Choosing a machine instead of start/end G-code files
+Instead of writing start/end G-code files yourself, you can name your printer.
+Its start/end G-code is taken from [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)'s
+printer profiles (downloaded on first use and cached) and filled in with your settings.
+
+```python
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save('cylinder.gcode')
+```
+
+- Find the exact name with `gc.list_machines(search="a1 mini")` or `gc.list_machines(vendor="BBL")` (Bambu Lab printers are under the vendor name "BBL").
+- Check the result with `gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`.
+- The machine can also be set in settings.json as `"Hardware": {"machine": "..."}` (used by the G-coordinator GUI). The `machine=` argument takes precedence.
+- Without a settings file, the origin is set to the center of the machine's bed and the nozzle diameter to the machine's.
+- If the start G-code already heats the bed and nozzle, gcoordinator does not add its own heating commands.
+- `gcode.start_gcode(...)` / `gcode.end_gcode(...)` still work and take precedence.
+- To customize a machine's G-code, put `start_gcode.txt` and/or `end_gcode.txt` in
+  `gc.machines.override_dir("<machine name>")` (`~/.config/gcoordinator/machines/<machine name>/`).
+  These files may use OrcaSlicer placeholders such as `[bed_temperature_initial_layer_single]` or `{nozzle_temperature[0]}`.
+
 # gcoordinaとは？
 <img src="https://github.com/tomohiron907/G-coordinator/blob/main/img/G-coordinator.png?raw=true" width="100" height="100">
 

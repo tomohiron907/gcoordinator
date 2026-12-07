@@ -1,7 +1,10 @@
 import os
 import json
+import warnings
 import numpy as np
 from gcoordinator.settings                   import get_default_settings, load_settings
+from gcoordinator.settings                   import load_current_settings
+from gcoordinator.machines                   import get_machine
 from gcoordinator.path_generator             import Path
 from gcoordinator.path_generator             import flatten_path_list
 from gcoordinator.utils.coords               import get_distances_between_coords
@@ -24,9 +27,10 @@ class GCode:
         start_gcode_txt (str): The text of the start G-code.
         end_gcode_path (str): The path to the file containing the end G-code.
         end_gcode_txt (str): The text of the end G-code.
+        machine (MachineProfile | None): The machine profile, when a machine is specified.
 
     Methods:
-        __init__(self, full_object:list) -> None: Initializes a new `GCode` object with the given `full_object`.
+        __init__(self, full_object:list, machine:str=None) -> None: Initializes a new `GCode` object with the given `full_object`.
         save(self, file_path:str) -> None: Saves the generated G-code to a file at the specified file path.
         generate_gcode(self) -> None: Generates G-code instructions for the full object.
         print_path(self, path:Path) -> None: Generates G-code instructions for printing a given path.
@@ -39,27 +43,33 @@ class GCode:
         apply_defaults_to_instances(self, full_object, default_settings) -> None: Applies the default settings to the given `full_object`.
     """
 
-    def __init__(self, full_object: list) -> None:
+    def __init__(self, full_object: list, machine: str = None) -> None:
         """
         Initializes a new `GCode` object with the given `full_object`.
 
         Args:
             full_object (list): A list of `Path` objects representing the paths to be printed.
+            machine (str, optional): The printer, by its OrcaSlicer name
+                (e.g. "Bambu Lab A1 mini 0.4 nozzle"; see gcoordinator.list_machines()).
+                Its start/end G-code is used, and when no settings file is loaded,
+                the origin is set to the bed center and the nozzle diameter to the
+                machine's. If omitted, settings.json's Hardware.machine is used, if any.
 
         Returns:
             None
         """
         self.full_object = flatten_path_list(full_object) # list of Path objects
-        
-        try:
-            self.settings_path = '.temp_config.json'
-            with open(self.settings_path, 'r') as f:
-                self.settings = json.load(f)
-            
-        except:
-            self.settings = template_settings # gcoordinator/settings.py
+
+        self.settings_path = '.temp_config.json'
+        self.settings, settings_from_file = load_current_settings()
+
+        machine_name = self._select_machine_name(machine, self.settings)
+        self.machine = get_machine(machine_name) if machine_name else None
 
         self.default_settings = get_default_settings(self.settings)
+        if self.machine is not None and not settings_from_file:
+            # template < machine profile < settings file < Path attributes
+            self.default_settings.update(self.machine.default_settings())
         self.apply_defaults_to_instances(self.full_object, self.default_settings)
 
         self.gcode            = None              # gcode file object
@@ -67,6 +77,19 @@ class GCode:
         self.start_gcode_txt  = ''
         self.end_gcode_path   = 'end_gcode.txt'
         self.end_gcode_txt    = ''
+        self._start_gcode_explicit = False
+        self._end_gcode_explicit   = False
+
+    @staticmethod
+    def _select_machine_name(machine, settings):
+        """The `machine` argument wins over settings.json's Hardware.machine."""
+        from_settings = (settings.get('Hardware') or {}).get('machine') or None
+        if machine and from_settings and machine != from_settings:
+            warnings.warn(
+                f"machine={machine!r} overrides the machine {from_settings!r} in the settings file",
+                stacklevel=3,
+            )
+        return machine or from_settings
 
     def save(self, file_path:str) -> None:
         """
@@ -78,25 +101,78 @@ class GCode:
         Returns:
             None.
         """
+        self.start_gcode_txt, self.end_gcode_txt, skip_heating = self._prepare_start_end_gcode()
+
         self.gcode = open(file_path, 'w', encoding='utf-8')
-        
-        with open(self.start_gcode_path, 'r') as f:
-            self.start_gcode_txt = f.read()
         self.gcode.write(self.start_gcode_txt)
-        
-        self.set_initial_settings()
+
+        self.set_initial_settings(skip_heating=skip_heating)
         self.generate_gcode()
-        
-        with open(self.end_gcode_path, 'r') as f:
-            self.end_gcode_txt = f.read()   
+
         self.gcode.write(self.end_gcode_txt)
-        
+
         self.gcode.close()
         if os.path.exists(".temp_config.json"):
             # remove the temporary config file
             os.remove(".temp_config.json")
         else:
             print(".temp_config.json does not exist")
+
+    def _prepare_start_end_gcode(self):
+        """
+        Returns (start_gcode, end_gcode, skip_heating).
+
+        Files given with start_gcode()/end_gcode() are written as they are.
+        Otherwise the machine profile's G-code is rendered, or, without a machine,
+        start_gcode.txt / end_gcode.txt in the current directory is used.
+        When the start G-code comes from a machine profile and already heats the
+        bed/nozzle, the heating commands of set_initial_settings() are skipped.
+        """
+        use_machine_start = self.machine is not None and not self._start_gcode_explicit
+        use_machine_end   = self.machine is not None and not self._end_gcode_explicit
+
+        if use_machine_start or use_machine_end:
+            start_rendered, end_rendered = self.machine.render(self.default_settings, self.print_info())
+        name = self.machine.name if self.machine is not None else None
+
+        skip_heating = False
+        if use_machine_start:
+            start = (f';===== start gcode: {name} ({self.machine.start_source}) =====\n'
+                     f'{start_rendered}\n'
+                     f';===== end of start gcode =====\n')
+            skip_heating = self.machine.start_heats(start_rendered)
+        else:
+            with open(self.start_gcode_path, 'r') as f:
+                start = f.read()
+
+        if use_machine_end:
+            end = (f'\n;===== end gcode: {name} ({self.machine.end_source}) =====\n'
+                   f'{end_rendered}\n')
+        else:
+            with open(self.end_gcode_path, 'r') as f:
+                end = f.read()
+        return start, end, skip_heating
+
+    def print_info(self) -> dict:
+        """
+        Values of the object that start/end G-code templates may use, in machine
+        coordinates: the first layer's bounding box, the maximum Z and the layer count.
+        """
+        xs, ys, zs = [], [], []
+        for path in self.full_object:
+            xs.append(np.asarray(path.x, dtype=float) + path.x_origin)
+            ys.append(np.asarray(path.y, dtype=float) + path.y_origin)
+            zs.append(np.asarray(path.z, dtype=float))
+        x, y, z = np.concatenate(xs), np.concatenate(ys), np.concatenate(zs)
+        layer_height = self.default_settings['layer_height']
+        first = z <= z.min() + layer_height / 2
+        max_z = float(z.max())
+        return {
+            'first_layer_print_min': [round(float(x[first].min()), 3), round(float(y[first].min()), 3)],
+            'first_layer_print_max': [round(float(x[first].max()), 3), round(float(y[first].max()), 3)],
+            'max_layer_z': round(max_z, 5),
+            'total_layer_count': max(1, int(round(max_z / layer_height))),
+        }
 
     def generate_gcode(self) -> None:
         """
@@ -229,19 +305,24 @@ class GCode:
         txt += f'Z{first_path.z[0]}\n'
         self.gcode.write(txt)
 
-    def set_initial_settings(self) -> str:
+    def set_initial_settings(self, skip_heating: bool = False) -> str:
         """
         Generates G-code commands to set the initial printer settings, such as bed and nozzle temperature, extrusion mode,
         and fan speed, based on the values defined in the `print_settings` module.
+
+        Args:
+            skip_heating (bool): Omit the bed/nozzle heating commands, because the
+                start G-code already heats to the same temperatures.
 
         Returns:
             str: A string containing the G-code commands to set the initial printer settings.
         """
         txt = '\n'
-        txt += f'M140 S{self.default_settings["bed_temperature"]} \n'
-        txt += f'M190 S{self.default_settings["bed_temperature"]} \n'
-        txt += f'M104 S{self.default_settings["nozzle_temperature"]} \n'
-        txt += f'M109 S{self.default_settings["nozzle_temperature"]} \n'
+        if not skip_heating:
+            txt += f'M140 S{self.default_settings["bed_temperature"]} \n'
+            txt += f'M190 S{self.default_settings["bed_temperature"]} \n'
+            txt += f'M104 S{self.default_settings["nozzle_temperature"]} \n'
+            txt += f'M109 S{self.default_settings["nozzle_temperature"]} \n'
         txt += f'M106 S{self.default_settings["fan_speed"]} \n'
         txt += f'M83 ;relative extrusion mode \n'
         self.gcode.write(txt)
@@ -277,6 +358,7 @@ class GCode:
             None
         """
         self.start_gcode_path = file_path
+        self._start_gcode_explicit = True
         
 
     def end_gcode(self, file_path):
@@ -290,6 +372,7 @@ class GCode:
             None
         """
         self.end_gcode_path = file_path
+        self._end_gcode_explicit = True
 
     def extrusion_calculator(self, path):
         """

@@ -48,6 +48,24 @@ def get_default_settings(settings):
 
 
 
+TEMP_CONFIG_PATH = '.temp_config.json'
+
+
+def load_current_settings():
+    """
+    Returns the settings in effect: those loaded with load_settings() (or written
+    by the G-coordinator GUI), otherwise the built-in template settings.
+
+    Returns:
+        tuple[dict, bool]: (settings, loaded_from_file)
+    """
+    try:
+        with open(TEMP_CONFIG_PATH, 'r') as f:
+            return json.load(f), True
+    except (OSError, json.JSONDecodeError):
+        return template_settings, False
+
+
 def load_settings(config_path):
     """
     Loads the settings from a JSON config file.

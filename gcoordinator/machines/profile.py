@@ -1,0 +1,267 @@
+"""
+Machine profiles: start/end G-code and machine geometry, looked up by name.
+
+Resolution order for a machine's start (and, separately, end) G-code:
+    1. gcode.start_gcode("file")              (handled by GCode, not here)
+    2. a local override file:
+           <config dir>/machines/<machine name>/start_gcode.txt
+           <config dir>/machines/<machine name>/end_gcode.txt
+    3. the OrcaSlicer profile of that name
+
+<config dir> is GCOORDINATOR_CONFIG_DIR if set, otherwise
+~/.config/gcoordinator (XDG_CONFIG_HOME is honoured) or %APPDATA%\\gcoordinator.
+Override files use the same placeholder language as OrcaSlicer, e.g.
+M190 S[bed_temperature_initial_layer_single] or {nozzle_temperature[0]}.
+"""
+
+import difflib
+import os
+import re
+
+from gcoordinator.machines import macro, orca
+from gcoordinator.machines.orca import MachineProfileError
+
+_HEATING_RE = re.compile(r"^\s*(M104|M109|M140|M190)\b", re.M | re.I)
+_START_MACRO_RE = re.compile(r"^\s*(PRINT_START|START_PRINT)\b", re.M | re.I)
+
+
+def config_dir():
+    env = os.environ.get("GCOORDINATOR_CONFIG_DIR")
+    if env:
+        return env
+    if os.name == "nt":
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "gcoordinator")
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return os.path.join(base, "gcoordinator")
+
+
+def _safe_dirname(name):
+    return re.sub(r'[\\/:*?"<>|]', "_", name)
+
+
+def override_dir(name):
+    """Directory holding the local start/end G-code overrides of a machine."""
+    return os.path.join(config_dir(), "machines", _safe_dirname(name))
+
+
+def _read_override(name, which):
+    path = os.path.join(override_dir(name), f"{which}_gcode.txt")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read(), path
+    return None, None
+
+
+class MachineProfile:
+    """
+    A printer: its start/end G-code templates and bed geometry.
+
+    Attributes:
+        name (str): the machine name (an OrcaSlicer printer name).
+        bed_min, bed_max (list | None): printable area corners [x, y] in mm.
+        printable_height (float | None): maximum Z in mm.
+        nozzle_diameter (float | None): nozzle diameter of the first extruder.
+        start_source, end_source (str): where each template came from.
+    """
+
+    def __init__(self, name, machine, filament, process, start_template, end_template,
+                 start_source, end_source):
+        self.name = name
+        self.machine = machine
+        self.filament = filament
+        self.process = process
+        self.start_template = start_template
+        self.end_template = end_template
+        self.start_source = start_source
+        self.end_source = end_source
+
+        pts = orca.parse_points(machine.get("printable_area"))
+        if pts:
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            self.bed_min, self.bed_max = [min(xs), min(ys)], [max(xs), max(ys)]
+        else:
+            self.bed_min = self.bed_max = None
+        height = orca.convert_value(machine.get("printable_height"))
+        self.printable_height = height if isinstance(height, (int, float)) else None
+        nd = orca.convert_value(machine.get("nozzle_diameter"))
+        nd = nd[0] if isinstance(nd, list) and nd else nd
+        self.nozzle_diameter = nd if isinstance(nd, (int, float)) else None
+
+    def __repr__(self):
+        return f"MachineProfile({self.name!r})"
+
+    @property
+    def bed_center(self):
+        if self.bed_min is None:
+            return None
+        return [(self.bed_min[0] + self.bed_max[0]) / 2, (self.bed_min[1] + self.bed_max[1]) / 2]
+
+    def default_settings(self):
+        """Settings this machine implies (used when no settings file is loaded)."""
+        out = {}
+        if self.bed_center is not None:
+            # place the object at the bed center like OrcaSlicer does: the nozzle
+            # (G-code) position is the print position minus the extruder offset
+            off = orca.extruder_offset(self.machine)
+            out["x_origin"] = self.bed_center[0] - off[0]
+            out["y_origin"] = self.bed_center[1] - off[1]
+        if self.nozzle_diameter is not None:
+            out["nozzle_diameter"] = self.nozzle_diameter
+        return out
+
+    def dummy_print_info(self):
+        """Print-dependent values for previewing the G-code without an object."""
+        cx, cy = self.bed_center or [100.0, 100.0]
+        off = orca.extruder_offset(self.machine)
+        cx, cy = cx - off[0], cy - off[1]   # G-code coordinates of the bed center
+        return {
+            "first_layer_print_min": [cx - 25, cy - 25],
+            "first_layer_print_max": [cx + 25, cy + 25],
+            "max_layer_z": 50.0,
+            "total_layer_count": 250,
+        }
+
+    def render(self, settings, print_info):
+        """
+        Render the start and end G-code.
+
+        Args:
+            settings (dict): gcoordinator default settings (temperatures etc.).
+            print_info (dict): see orca.build_context().
+
+        Returns:
+            tuple[str, str]: (start_gcode, end_gcode)
+        """
+        start_ctx = orca.build_context(self.machine, self.filament, self.process, settings, print_info)
+        # OrcaSlicer renders the end G-code with the state at the end of the print
+        end_ctx = dict(start_ctx,
+                       layer_num=max(0, print_info["total_layer_count"] - 1),
+                       layer_z=print_info["max_layer_z"])
+        out = []
+        for which, template, source, ctx in (("start", self.start_template, self.start_source, start_ctx),
+                                             ("end", self.end_template, self.end_source, end_ctx)):
+            try:
+                out.append(macro.render(template, ctx))
+            except macro.MacroError as e:
+                raise MachineProfileError(
+                    f"cannot render the {which} G-code of '{self.name}' ({source}): {e}. "
+                    f"Put a replacement in {os.path.join(override_dir(self.name), which + '_gcode.txt')} "
+                    f"or use gcode.{which}_gcode('path/to/file')."
+                ) from e
+        return out[0], out[1]
+
+    @staticmethod
+    def start_heats(start_gcode):
+        """True if the start G-code heats the bed/nozzle itself (or calls a PRINT_START macro)."""
+        return bool(_HEATING_RE.search(start_gcode) or _START_MACRO_RE.search(start_gcode))
+
+
+def _gcode_text(v):
+    if isinstance(v, list):
+        return "\n".join(v)
+    return v or ""
+
+
+_machine_cache = {}
+
+
+def get_machine(name):
+    """
+    Look up a machine by name (an OrcaSlicer printer name, or a machine that
+    only exists as local override files).
+
+    Raises:
+        MachineProfileError: unknown machine, or the profile cannot be downloaded.
+    """
+    if name in _machine_cache:
+        return _machine_cache[name]
+
+    start_override, start_path = _read_override(name, "start")
+    end_override, end_path = _read_override(name, "end")
+    index = orca.load_index()
+
+    if name in index["machines"]:
+        machine, filament, process = orca.load_machine_presets(name)
+        orca_source = f"OrcaSlicer {index['tag']}"
+    elif start_override is not None and end_override is not None:
+        machine, filament, process = {"name": name}, {}, {}
+        orca_source = None
+    else:
+        hint = difflib.get_close_matches(name, list_machines(), n=5, cutoff=0.5)
+        msg = f"unknown machine: '{name}'."
+        if hint:
+            msg += " Did you mean: " + ", ".join(repr(h) for h in hint) + "?"
+        msg += " Use gcoordinator.list_machines(search='...') to find the exact name."
+        raise MachineProfileError(msg)
+
+    if start_override is not None:
+        start, start_source = start_override, f"local override {start_path}"
+    else:
+        start, start_source = _gcode_text(machine.get("machine_start_gcode")), orca_source
+    if end_override is not None:
+        end, end_source = end_override, f"local override {end_path}"
+    else:
+        end, end_source = _gcode_text(machine.get("machine_end_gcode")), orca_source
+
+    profile = MachineProfile(name, machine, filament, process, start, end, start_source, end_source)
+    _machine_cache[name] = profile
+    return profile
+
+
+def list_machines(vendor=None, search=None):
+    """
+    List machine names usable with GCode(..., machine=...).
+
+    Args:
+        vendor (str, optional): only machines of this OrcaSlicer vendor
+            (e.g. "BBL" for Bambu Lab, "Creality", "Prusa"; case-insensitive).
+        search (str, optional): only names containing every word of this
+            string (case-insensitive), e.g. "a1 mini".
+
+    Returns:
+        list[str]: sorted machine names. Machines defined only by local
+        override files are included.
+    """
+    machines = orca.load_index()["machines"]
+    names = set()
+    for name, entry in machines.items():
+        if vendor is None or entry["vendor"].lower() == vendor.lower():
+            names.add(name)
+    local_root = os.path.join(config_dir(), "machines")
+    if vendor is None and os.path.isdir(local_root):
+        for d in os.listdir(local_root):
+            if os.path.isdir(os.path.join(local_root, d)):
+                names.add(d)
+    if search:
+        words = search.lower().split()
+        names = {n for n in names if all(w in n.lower() for w in words)}
+    return sorted(names)
+
+
+def list_vendors():
+    """List OrcaSlicer vendor names (for list_machines(vendor=...))."""
+    return sorted({e["vendor"] for e in orca.load_index()["machines"].values()})
+
+
+def show_machine_gcode(name, settings=None):
+    """
+    Print the start/end G-code of a machine rendered with the current
+    settings (or gcoordinator defaults) and a dummy 50 mm object at the bed center.
+
+    Returns:
+        str: the printed text.
+    """
+    from gcoordinator.settings import get_default_settings, load_current_settings
+
+    profile = get_machine(name)
+    if settings is None:
+        loaded, from_file = load_current_settings()
+        settings = get_default_settings(loaded)
+        if not from_file:
+            settings.update(profile.default_settings())
+    start, end = profile.render(settings, profile.dummy_print_info())
+    text = (f";===== start gcode: {name} ({profile.start_source}) =====\n{start}\n"
+            f";===== end gcode: {name} ({profile.end_source}) =====\n{end}\n")
+    print(text)
+    return text
