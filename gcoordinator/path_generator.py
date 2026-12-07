@@ -27,7 +27,7 @@ class Path:
     tilt : numpy.ndarray
         The tilt at each point in the path, in radians.
     kinematics : str
-        The kinematics of the printer. One of 'Cartesian', 'BedRotate', 'BedTiltBC', or 'NozzleTilt'.
+        Always 'Cartesian'.
     
     coords : numpy.ndarray
         A 2D array of shape (n_points, 3) containing the (x, y, z) coordinates of the path points.
@@ -92,14 +92,8 @@ class Path:
     
     """
     def __init__(self, x, y, z, rot=None, tilt=None, **kwargs):
-        try:
-            self.settings_path = '.temp_config.json'
-            with open(self.settings_path, 'r') as f:
-                self.settings = json.load(f)
-        except:
-            self.settings = template_settings # gcoordinator/settings.py
-        
-        self.kinematics = self.settings['Hardware']['kinematics']
+        # printers are Cartesian (the multi-axis kinematics are no longer selectable)
+        self.kinematics = 'Cartesian'
         self.x = np.array(x)
         self.y = np.array(y)
         self.z = np.array(z)

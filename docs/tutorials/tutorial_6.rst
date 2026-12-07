@@ -46,7 +46,5 @@ Based on the information provided so far, the code for outputting G-code using t
     gc.preview(full_object)
 
 
-    gcode = gc.GCode(full_object)
-    gcode.start_gcode("path/to/your/start_gcode.txt")
-    gcode.end_gcode("path/to/your/end_gcode.txt")
+    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
     gcode.save('path/to/your/test.gcode')

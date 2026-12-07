@@ -3,8 +3,9 @@ import json
 import warnings
 import numpy as np
 from gcoordinator.settings                   import get_default_settings, load_settings
-from gcoordinator.settings                   import load_current_settings
-from gcoordinator.machines                   import get_machine
+from gcoordinator.settings                   import load_current_settings, warn_obsolete_settings
+from gcoordinator.machines                   import get_machine, override_dir
+from gcoordinator.machines.orca              import MachineProfileError
 from gcoordinator.path_generator             import Path
 from gcoordinator.path_generator             import flatten_path_list
 from gcoordinator.utils.coords               import get_distances_between_coords
@@ -27,7 +28,7 @@ class GCode:
         start_gcode_txt (str): The text of the start G-code.
         end_gcode_path (str): The path to the file containing the end G-code.
         end_gcode_txt (str): The text of the end G-code.
-        machine (MachineProfile | None): The machine profile, when a machine is specified.
+        machine (MachineProfile): The printer.
 
     Methods:
         __init__(self, full_object:list, machine:str=None) -> None: Initializes a new `GCode` object with the given `full_object`.
@@ -49,27 +50,41 @@ class GCode:
 
         Args:
             full_object (list): A list of `Path` objects representing the paths to be printed.
-            machine (str, optional): The printer, by its OrcaSlicer name
-                (e.g. "Bambu Lab A1 mini 0.4 nozzle"; see gcoordinator.list_machines()).
-                Its start/end G-code is used, and when no settings file is loaded,
-                the origin is set to the bed center and the nozzle diameter to the
-                machine's. If omitted, settings.json's Hardware.machine is used, if any.
+            machine (str): The printer, by its OrcaSlicer name
+                (e.g. "Bambu Lab A1 mini 0.4 nozzle"; see gcoordinator.list_machines())
+                or the name of a custom machine. Its start/end G-code and nozzle
+                diameter are used, and objects are placed at the bed center unless
+                the settings give an origin. May be omitted if the settings file
+                names the printer in Hardware.machine.
 
         Returns:
             None
+
+        Raises:
+            MachineProfileError: no printer is specified, or it is unknown.
         """
         self.full_object = flatten_path_list(full_object) # list of Path objects
 
         self.settings_path = '.temp_config.json'
         self.settings, settings_from_file = load_current_settings()
+        if settings_from_file:
+            warn_obsolete_settings(self.settings)
 
         machine_name = self._select_machine_name(machine, self.settings)
-        self.machine = get_machine(machine_name) if machine_name else None
+        if not machine_name:
+            raise MachineProfileError(
+                "no printer specified. Name it, e.g. "
+                "gc.GCode(full_object, machine=\"Bambu Lab A1 mini 0.4 nozzle\"), "
+                "or set \"Hardware\": {\"machine\": \"...\"} in the settings file. "
+                "Find the name with gc.list_machines(search=\"...\"). A printer OrcaSlicer "
+                "does not know can be defined with machine.json, start_gcode.txt and "
+                f"end_gcode.txt in {override_dir('<machine name>')}."
+            )
+        self.machine = get_machine(machine_name)
 
-        self.default_settings = get_default_settings(self.settings)
-        if self.machine is not None and not settings_from_file:
-            # template < machine profile < settings file < Path attributes
-            self.default_settings.update(self.machine.default_settings())
+        # the printer gives the nozzle diameter and, unless the settings have one, the origin;
+        # Path attributes override both
+        self.default_settings = self.machine.apply_to(get_default_settings(self.settings))
         self.apply_defaults_to_instances(self.full_object, self.default_settings)
 
         self.gcode            = None              # gcode file object
@@ -123,17 +138,16 @@ class GCode:
         Returns (start_gcode, end_gcode, skip_heating).
 
         Files given with start_gcode()/end_gcode() are written as they are.
-        Otherwise the machine profile's G-code is rendered, or, without a machine,
-        start_gcode.txt / end_gcode.txt in the current directory is used.
+        Otherwise the machine profile's G-code is rendered.
         When the start G-code comes from a machine profile and already heats the
         bed/nozzle, the heating commands of set_initial_settings() are skipped.
         """
-        use_machine_start = self.machine is not None and not self._start_gcode_explicit
-        use_machine_end   = self.machine is not None and not self._end_gcode_explicit
+        use_machine_start = not self._start_gcode_explicit
+        use_machine_end   = not self._end_gcode_explicit
 
         if use_machine_start or use_machine_end:
             start_rendered, end_rendered = self.machine.render(self.default_settings, self.print_info())
-        name = self.machine.name if self.machine is not None else None
+        name = self.machine.name
 
         skip_heating = False
         if use_machine_start:

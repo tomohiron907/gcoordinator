@@ -21,10 +21,8 @@ After making these configuration changes, it is necessary to restart the softwar
 gcoordinator (Python library)
 -----------------------------
 
-To generate G-code using the library as a standalone component, you need to save the Start and End G-code in separate text files. 
-Then, specify the paths to these saved text files to generate the G-code. 
-
-The procedure is as follows:
+The library takes the Start and End G-code from your printer's
+`OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_ profile. Name the printer when creating the G-code:
 
 .. code-block:: python
 
@@ -32,6 +30,29 @@ The procedure is as follows:
 
     # Create paths and store them in full_object
 
-    gcode = gc.GCode(full_object)
+    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+    gcode.save("path/to/output.gcode")
+
+Find the name with ``gc.list_machines(search="a1 mini")`` and check the G-code with
+``gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")``.
+
+To use your own Start and End G-code for one print, give the text files:
+
+.. code-block:: python
+
+    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
     gcode.start_gcode("path/to/start_gcode.txt")
     gcode.end_gcode("path/to/end_gcode.txt")
+    gcode.save("path/to/output.gcode")
+
+To change them permanently, save them as ``start_gcode.txt`` and ``end_gcode.txt`` in
+``gc.machines.override_dir("Bambu Lab A1 mini 0.4 nozzle")``.
+
+A printer OrcaSlicer does not know is defined by a directory ``gc.machines.override_dir("My Printer")``
+containing ``start_gcode.txt``, ``end_gcode.txt`` and ``machine.json``:
+
+.. code-block:: JSON
+
+    {"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}
+
+It is then used with ``machine="My Printer"``.

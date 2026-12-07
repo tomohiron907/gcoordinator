@@ -50,9 +50,7 @@ for height in range(100):
 
 gc.preview(full_object)
 
-gcode = gc.GCode(full_object)
-gcode.start_gcode("PATH TO YOUR START G-CODE")
-gcode.end_gcode("PATH TO YOUR END G-CODE")
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
 gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
 
 ```
@@ -113,17 +111,13 @@ previews correctly on both the G-coordinator app and the gcoordinator VSCode ext
 
 ## G-code generation
 ```python
-gcode = gc.GCode(full_object)
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
 ```
 
-Convert all the Paths stored in full_object to G-code.
-
-```python
-gcode.start_gcode("PATH TO YOUR START G-CODE")
-gcode.end_gcode("PATH TO YOUR END G-CODE")
-```
-
-Specify the G-code to be written at the beginning and end of the G-code.
+Convert all the Paths stored in full_object to G-code for your printer.
+The printer is required: its start/end G-code, bed size and nozzle diameter are taken from
+[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)'s printer profiles
+(downloaded on first use and cached), so you do not set them yourself.
 
 ```python
 gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
@@ -131,25 +125,24 @@ gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
 
 Save the G-code.
 
-## Choosing a machine instead of start/end G-code files
-Instead of writing start/end G-code files yourself, you can name your printer.
-Its start/end G-code is taken from [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)'s
-printer profiles (downloaded on first use and cached) and filled in with your settings.
-
-```python
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-gcode.save('cylinder.gcode')
-```
-
+## Choosing the printer
 - Find the exact name with `gc.list_machines(search="a1 mini")` or `gc.list_machines(vendor="BBL")` (Bambu Lab printers are under the vendor name "BBL").
-- Check the result with `gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`.
-- The machine can also be set in settings.json as `"Hardware": {"machine": "..."}` (used by the G-coordinator GUI). The `machine=` argument takes precedence.
-- Without a settings file, the origin is set to the center of the machine's bed and the nozzle diameter to the machine's.
+- Check its start/end G-code with `gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`.
+- The printer can also be set in the settings file as `"Hardware": {"machine": "..."}` (used by the G-coordinator GUI). The `machine=` argument takes precedence.
+- Objects are placed at the center of the printer's bed. Set `"Print": {"origin": {"x": ..., "y": ...}}` in the settings file to place them elsewhere.
 - If the start G-code already heats the bed and nozzle, gcoordinator does not add its own heating commands.
-- `gcode.start_gcode(...)` / `gcode.end_gcode(...)` still work and take precedence.
-- To customize a machine's G-code, put `start_gcode.txt` and/or `end_gcode.txt` in
+- `gcode.start_gcode("file")` / `gcode.end_gcode("file")` replace the printer's start/end G-code for one print.
+- To change a printer's G-code permanently, put `start_gcode.txt` and/or `end_gcode.txt` in
   `gc.machines.override_dir("<machine name>")` (`~/.config/gcoordinator/machines/<machine name>/`).
   These files may use OrcaSlicer placeholders such as `[bed_temperature_initial_layer_single]` or `{nozzle_temperature[0]}`.
+- A printer OrcaSlicer does not know (e.g. a self-built one) is defined by a directory
+  `gc.machines.override_dir("My Printer")` with `machine.json`, `start_gcode.txt` and `end_gcode.txt`:
+  ```json
+  {"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}
+  ```
+  Then use `machine="My Printer"`.
+- The bed size and nozzle diameter are no longer read from the settings file
+  (`Print.nozzle.nozzle_diameter`, `Hardware.bed_size`, `Hardware.kinematics` and `Kinematics` are ignored with a warning).
 
 # gcoordinaとは？
 <img src="https://github.com/tomohiron907/G-coordinator/blob/main/img/G-coordinator.png?raw=true" width="100" height="100">
@@ -204,9 +197,7 @@ for height in range(100):
 
 gc.preview(full_object)
 
-gcode = gc.GCode(full_object)
-gcode.start_gcode("PATH TO YOUR START G-CODE")
-gcode.end_gcode("PATH TO YOUR END G-CODE")
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
 gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
 
 ```
@@ -266,20 +257,31 @@ VSCode拡張機能のgcoordinator-extensionでもプレビューできます．
 
 ## G-codeの生成
 ```python
-gcode = gc.GCode(full_object)
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
 ```
 
-full_objectに格納された全てのPathをG-codeに変換します．
-
-```python
-gcode.start_gcode("PATH TO YOUR START G-CODE")
-gcode.end_gcode("PATH TO YOUR END G-CODE")
-```
-
-G-codeの先頭と末尾に書き込むG-codeを指定します．
+full_objectに格納された全てのPathを，指定したプリンタ用のG-codeに変換します．
+プリンタの指定は必須です．start/end G-code，ベッドサイズ，ノズル径は
+[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)のプリンタプロファイルから取得されるため（初回にダウンロードしてキャッシュします），自分で設定する必要はありません．
 
 ```python
 gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
 ```
 
 G-codeを保存します．
+
+## プリンタの指定
+- 正確な名前は`gc.list_machines(search="a1 mini")`や`gc.list_machines(vendor="BBL")`で調べられます（Bambu Labのプリンタはベンダー名"BBL"です）．
+- start/end G-codeは`gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`で確認できます．
+- 設定ファイルに`"Hardware": {"machine": "..."}`と書いても指定できます（G-coordinator GUIはこちらを使います）．`machine=`引数の方が優先されます．
+- 造形物はプリンタのベッド中央に配置されます．別の位置に置く場合は設定ファイルに`"Print": {"origin": {"x": ..., "y": ...}}`を書きます．
+- start G-codeがベッドとノズルを加熱する場合，gcoordinatorは加熱コマンドを追加しません．
+- `gcode.start_gcode("file")` / `gcode.end_gcode("file")`で，その印刷だけstart/end G-codeを差し替えられます．
+- プリンタのG-codeを恒久的に変更するには，`gc.machines.override_dir("<プリンタ名>")`（`~/.config/gcoordinator/machines/<プリンタ名>/`）に`start_gcode.txt`や`end_gcode.txt`を置きます．
+  OrcaSlicerのプレースホルダ（`[bed_temperature_initial_layer_single]`や`{nozzle_temperature[0]}`など）が使えます．
+- OrcaSlicerにないプリンタ（自作機など）は，`gc.machines.override_dir("My Printer")`のディレクトリに`machine.json`，`start_gcode.txt`，`end_gcode.txt`を置いて定義します．
+  ```json
+  {"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}
+  ```
+  その後`machine="My Printer"`で指定できます．
+- ベッドサイズとノズル径は設定ファイルから読まなくなりました（`Print.nozzle.nozzle_diameter`，`Hardware.bed_size`，`Hardware.kinematics`，`Kinematics`は警告を出して無視されます）．

@@ -1,9 +1,16 @@
 """
 Machine profiles: start/end G-code and machine geometry, looked up by name.
 
+A machine is either an OrcaSlicer printer or a custom machine defined in
+<config dir>/machines/<machine name>/ by three files:
+    machine.json      {"bed_size": [220, 220], "printable_height": 250,
+                       "nozzle_diameter": 0.4}
+    start_gcode.txt
+    end_gcode.txt
+
 Resolution order for a machine's start (and, separately, end) G-code:
     1. gcode.start_gcode("file")              (handled by GCode, not here)
-    2. a local override file:
+    2. a local file:
            <config dir>/machines/<machine name>/start_gcode.txt
            <config dir>/machines/<machine name>/end_gcode.txt
     3. the OrcaSlicer profile of that name
@@ -15,7 +22,9 @@ M190 S[bed_temperature_initial_layer_single] or {nozzle_temperature[0]}.
 """
 
 import difflib
+import json
 import os
+import warnings
 import re
 
 from gcoordinator.machines import macro, orca
@@ -43,6 +52,35 @@ def _safe_dirname(name):
 def override_dir(name):
     """Directory holding the local start/end G-code overrides of a machine."""
     return os.path.join(config_dir(), "machines", _safe_dirname(name))
+
+
+CUSTOM_MACHINE_FILE = "machine.json"
+CUSTOM_MACHINE_EXAMPLE = '{"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}'
+
+
+def _read_custom_machine(name):
+    """The machine.json of a custom machine as an OrcaSlicer-style machine dict, or None."""
+    path = os.path.join(override_dir(name), CUSTOM_MACHINE_FILE)
+    if not os.path.isfile(path):
+        return None, path
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        bx, by = (float(v) for v in data["bed_size"])
+        height = float(data["printable_height"])
+        nozzle = float(data["nozzle_diameter"])
+    except (OSError, ValueError, TypeError, KeyError) as e:
+        raise MachineProfileError(
+            f"invalid {path} ({e!r}). Expected for example: {CUSTOM_MACHINE_EXAMPLE}"
+        ) from e
+    machine = {
+        "name": name,
+        "printer_model": name,
+        "printable_area": ["0x0", f"{bx:g}x0", f"{bx:g}x{by:g}", f"0x{by:g}"],
+        "printable_height": height,
+        "nozzle_diameter": [nozzle],
+    }
+    return machine, path
 
 
 def _read_override(name, which):
@@ -97,18 +135,25 @@ class MachineProfile:
             return None
         return [(self.bed_min[0] + self.bed_max[0]) / 2, (self.bed_min[1] + self.bed_max[1]) / 2]
 
-    def default_settings(self):
-        """Settings this machine implies (used when no settings file is loaded)."""
-        out = {}
-        if self.bed_center is not None:
-            # place the object at the bed center like OrcaSlicer does: the nozzle
-            # (G-code) position is the print position minus the extruder offset
+    def apply_to(self, settings):
+        """
+        Fill gcoordinator default settings (get_default_settings()) with what
+        comes from the machine: the nozzle diameter, and the origin when the
+        settings have none (the bed center, like OrcaSlicer places an object).
+        Modifies and returns `settings`.
+        """
+        if self.nozzle_diameter is None:
+            raise MachineProfileError(f"the profile of '{self.name}' has no nozzle_diameter")
+        settings["nozzle_diameter"] = self.nozzle_diameter
+        if settings.get("x_origin") is None or settings.get("y_origin") is None:
+            if self.bed_center is None:
+                raise MachineProfileError(
+                    f"the profile of '{self.name}' has no printable_area; set Print.origin in the settings")
+            # the nozzle (G-code) position is the print position minus the extruder offset
             off = orca.extruder_offset(self.machine)
-            out["x_origin"] = self.bed_center[0] - off[0]
-            out["y_origin"] = self.bed_center[1] - off[1]
-        if self.nozzle_diameter is not None:
-            out["nozzle_diameter"] = self.nozzle_diameter
-        return out
+            settings["x_origin"] = self.bed_center[0] - off[0]
+            settings["y_origin"] = self.bed_center[1] - off[1]
+        return settings
 
     def dummy_print_info(self):
         """Print-dependent values for previewing the G-code without an object."""
@@ -179,13 +224,20 @@ def get_machine(name):
 
     start_override, start_path = _read_override(name, "start")
     end_override, end_path = _read_override(name, "end")
+    custom, custom_path = _read_custom_machine(name)
     index = orca.load_index()
 
     if name in index["machines"]:
+        if custom is not None:
+            warnings.warn(f"{custom_path} is ignored: '{name}' is an OrcaSlicer printer", stacklevel=2)
         machine, filament, process = orca.load_machine_presets(name)
         orca_source = f"OrcaSlicer {index['tag']}"
-    elif start_override is not None and end_override is not None:
-        machine, filament, process = {"name": name}, {}, {}
+    elif custom is not None:
+        if start_override is None or end_override is None:
+            raise MachineProfileError(
+                f"the custom machine '{name}' needs start_gcode.txt and end_gcode.txt "
+                f"next to {custom_path}")
+        machine, filament, process = custom, {}, {}
         orca_source = None
     else:
         hint = difflib.get_close_matches(name, list_machines(), n=5, cutoff=0.5)
@@ -193,14 +245,17 @@ def get_machine(name):
         if hint:
             msg += " Did you mean: " + ", ".join(repr(h) for h in hint) + "?"
         msg += " Use gcoordinator.list_machines(search='...') to find the exact name."
+        if start_override is not None or end_override is not None:
+            msg += (f" To define it as a custom machine, add {custom_path}, "
+                    f"e.g. {CUSTOM_MACHINE_EXAMPLE}.")
         raise MachineProfileError(msg)
 
     if start_override is not None:
-        start, start_source = start_override, f"local override {start_path}"
+        start, start_source = start_override, f"local file {start_path}"
     else:
         start, start_source = _gcode_text(machine.get("machine_start_gcode")), orca_source
     if end_override is not None:
-        end, end_source = end_override, f"local override {end_path}"
+        end, end_source = end_override, f"local file {end_path}"
     else:
         end, end_source = _gcode_text(machine.get("machine_end_gcode")), orca_source
 
@@ -220,8 +275,8 @@ def list_machines(vendor=None, search=None):
             string (case-insensitive), e.g. "a1 mini".
 
     Returns:
-        list[str]: sorted machine names. Machines defined only by local
-        override files are included.
+        list[str]: sorted machine names, including custom machines
+        (directories with a machine.json in the config directory).
     """
     machines = orca.load_index()["machines"]
     names = set()
@@ -231,7 +286,7 @@ def list_machines(vendor=None, search=None):
     local_root = os.path.join(config_dir(), "machines")
     if vendor is None and os.path.isdir(local_root):
         for d in os.listdir(local_root):
-            if os.path.isdir(os.path.join(local_root, d)):
+            if os.path.isfile(os.path.join(local_root, d, CUSTOM_MACHINE_FILE)):
                 names.add(d)
     if search:
         words = search.lower().split()
@@ -256,10 +311,8 @@ def show_machine_gcode(name, settings=None):
 
     profile = get_machine(name)
     if settings is None:
-        loaded, from_file = load_current_settings()
-        settings = get_default_settings(loaded)
-        if not from_file:
-            settings.update(profile.default_settings())
+        settings = get_default_settings(load_current_settings()[0])
+    settings = profile.apply_to(dict(settings))
     start, end = profile.render(settings, profile.dummy_print_info())
     text = (f";===== start gcode: {name} ({profile.start_source}) =====\n{start}\n"
             f";===== end gcode: {name} ({profile.end_source}) =====\n{end}\n")

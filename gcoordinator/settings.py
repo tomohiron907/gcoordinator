@@ -1,16 +1,53 @@
 import json
+import warnings
+
+# Settings that now come from the printer (GCode(..., machine=...)) and are
+# ignored when found in a settings file.
+OBSOLETE_SETTINGS = (
+    ("Print", "nozzle", "nozzle_diameter"),
+    ("Hardware", "bed_size"),
+    ("Hardware", "kinematics"),
+    ("Kinematics",),
+)
+
+
+def obsolete_settings(settings):
+    """Dotted names of the OBSOLETE_SETTINGS present in `settings`."""
+    found = []
+    for path in OBSOLETE_SETTINGS:
+        node = settings
+        for key in path:
+            if not isinstance(node, dict) or key not in node:
+                break
+            node = node[key]
+        else:
+            found.append(".".join(path))
+    return found
+
+
+def warn_obsolete_settings(settings):
+    found = obsolete_settings(settings)
+    if found:
+        warnings.warn(
+            "ignored settings: " + ", ".join(found) + ". The bed size and the nozzle "
+            "diameter come from the printer (GCode(..., machine=...)); you can remove "
+            "these entries from the settings file.",
+            stacklevel=3,
+        )
+
 
 def get_default_settings(settings):
     """
     This function loads the default settings for a 3D printer from a JSON file and retunrs them as a dictionary.
 
     The following constants are defined:
-    - 'nozzle_diameter'      : the diameter of the printer's nozzle in millimeters
+    - 'nozzle_diameter'      : always None here; it comes from the printer
     - 'layer_height'         : the height of each printed layer in millimeters
     - 'filament_diameter'    : the diameter of the filament used by the printer in millimeters
     - 'print_speed'          : the speed at which the printer extrudes filament during printing in millimeters per minute
     - 'travel_speed'         : the speed at which the printer moves between printing locations in millimeters per minute
     - 'x_origin'             : the X coordinate of the printer's origin in millimeters
+                               (None if the settings have no origin: the printer's bed center is used)
     - 'y_origin'             : the Y coordinate of the printer's origin in millimeters
     - 'fan_speed'            : the speed of the printer's fan in percent of maximum speed
     - 'nozzle_temperature'   : the temperature of the printer's nozzle in degrees Celsius
@@ -24,14 +61,15 @@ def get_default_settings(settings):
 
     """
 
+    origin = settings['Print'].get('origin') or {}
     default_settings = {
-        'nozzle_diameter'      : settings['Print']['nozzle']['nozzle_diameter'],
+        'nozzle_diameter'      : None,
         'layer_height'         : settings['Print']['layer']['layer_height'],
         'filament_diameter'    : settings['Print']['nozzle']['filament_diameter'],
         'print_speed'          : settings['Print']['speed']['print_speed'],
         'travel_speed'         : settings['Print']['speed']['travel_speed'],
-        'x_origin'             : settings['Print']['origin']['x'],
-        'y_origin'             : settings['Print']['origin']['y'],
+        'x_origin'             : origin.get('x'),
+        'y_origin'             : origin.get('y'),
         'fan_speed'            : settings['Print']['fan_speed']['fan_speed'],
         'nozzle_temperature'   : settings['Print']['temperature']['nozzle_temperature'],
         'bed_temperature'      : settings['Print']['temperature']['bed_temperature'],
@@ -95,10 +133,12 @@ def load_settings(config_path):
 
 
 
+# Print settings. The printer itself (start/end G-code, bed size, nozzle
+# diameter) is chosen with GCode(..., machine=...) or Hardware.machine.
+# Without "origin", objects are placed at the center of the printer's bed.
 template_settings = {
     "Print": {
         "nozzle": {
-            "nozzle_diameter": 0.4,
             "filament_diameter": 1.75
         },
         "layer": {
@@ -107,10 +147,6 @@ template_settings = {
         "speed": {
             "print_speed": 5000,
             "travel_speed": 10000
-        },
-        "origin": {
-            "x": 100,
-            "y": 100
         },
         "fan_speed": {
             "fan_speed": 255
@@ -131,31 +167,6 @@ template_settings = {
         }
     },
     "Hardware": {
-        "kinematics": "Cartesian",
-        "bed_size": {
-            "bed_size_x": 200,
-            "bed_size_y": 200,
-            "bed_size_z": 205
-        }
-    },
-    "Kinematics": {
-        "NozzleTilt": {
-            "tilt_code": "B",
-            "rot_code": "A",
-            "tilt_offset": 0.0,
-            "rot_offset": 0
-        },
-        "BedTiltBC": {
-            "tilt_code": "B",
-            "rot_code": "C",
-            "tilt_offset": 0.0,
-            "rot_offset": 0,
-            "div_distance": 0.5
-        },
-        "BedRotate": {
-            "rot_code": "C",
-            "rot_offset": 0.0,
-            "div_distance": 0.5
-        }
+        "machine": None
     }
 }

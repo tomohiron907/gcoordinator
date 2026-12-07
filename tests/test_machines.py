@@ -217,11 +217,18 @@ class MachineTestBase(unittest.TestCase):
         with open("out.gcode", encoding="utf-8") as f:
             return f.read()
 
-    def write_settings(self, **hardware):
+    def write_settings(self, origin=(50, 60), extra=None, **hardware):
         settings = json.loads(json.dumps(gc.settings.template_settings))
-        settings["Print"]["origin"] = {"x": 50, "y": 60}
+        if origin is not None:
+            settings["Print"]["origin"] = {"x": origin[0], "y": origin[1]}
         settings["Print"]["temperature"]["bed_temperature"] = 65
         settings["Hardware"].update(hardware)
+        for path, value in (extra or {}).items():
+            node = settings
+            *parents, last = path.split(".")
+            for key in parents:
+                node = node.setdefault(key, {})
+            node[last] = value
         with open("settings.json", "w") as f:
             json.dump(settings, f)
         gc.load_settings("settings.json")
@@ -310,19 +317,60 @@ class A1MiniProfileTest(MachineTestBase):
             f.write("; my A1 mini start, nozzle {nozzle_temperature[0]}\nG28\n")
         out = self.save(gc.GCode(cylinder(), machine=A1_MINI))
         self.assertIn("; my A1 mini start, nozzle 200", out)
-        self.assertIn("(local override", out)
+        self.assertIn("(local file", out)
         self.assertIn("M109 S200", out)   # the override does not heat -> gcoordinator heats
         self.assertIn("(OrcaSlicer vTEST)", end_part(out))
 
-    def test_override_only_machine(self):
-        d = gc.machines.override_dir("My Own Printer")
+    def test_settings_without_origin(self):
+        self.write_settings(origin=None, machine=A1_MINI)
+        out = self.save(gc.GCode(cylinder()))
+        self.assertIn("G1 F10000 X100.0 Y90.0 Z0.2", out)   # bed center
+
+    def test_obsolete_settings_are_ignored_with_warning(self):
+        self.write_settings(machine=A1_MINI, extra={
+            "Print.nozzle.nozzle_diameter": 0.6,
+            "Hardware.kinematics": "Cartesian",
+            "Hardware.bed_size": {"bed_size_x": 200, "bed_size_y": 200, "bed_size_z": 205},
+        })
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            g = gc.GCode(cylinder())
+        msg = " ".join(str(x.message) for x in w)
+        self.assertIn("Print.nozzle.nozzle_diameter", msg)
+        self.assertIn("Hardware.bed_size", msg)
+        self.assertIn("Hardware.kinematics", msg)
+        self.assertEqual(g.default_settings["nozzle_diameter"], 0.4)   # from the printer
+
+    def test_nozzle_diameter_from_machine(self):
+        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI).default_settings["nozzle_diameter"], 0.4)
+        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI_02).default_settings["nozzle_diameter"], 0.2)
+
+    def make_custom_machine(self, name, machine_json=True):
+        d = gc.machines.override_dir(name)
         os.makedirs(d)
         for which in ("start", "end"):
             with open(os.path.join(d, f"{which}_gcode.txt"), "w") as f:
-                f.write(f"; {which}\n")
+                f.write(f"; {which} [printer_preset] bed [bed_temperature_initial_layer_single]\n")
+        if machine_json:
+            with open(os.path.join(d, "machine.json"), "w") as f:
+                json.dump({"bed_size": [220, 200], "printable_height": 250, "nozzle_diameter": 0.6}, f)
+
+    def test_custom_machine(self):
+        self.make_custom_machine("My Own Printer")
         self.assertIn("My Own Printer", gc.list_machines())
-        out = self.save(gc.GCode(cylinder(), machine="My Own Printer"))
-        self.assertIn("; start", out)
+        g = gc.GCode(cylinder(), machine="My Own Printer")
+        self.assertEqual(g.default_settings["nozzle_diameter"], 0.6)
+        out = self.save(g)
+        self.assertIn("; start My Own Printer bed 50", out)
+        self.assertIn("G1 F10000 X120.0 Y100.0 Z0.2", out)   # center of the 220 x 200 bed
+        self.assertIn("M109 S200", out)                     # the start G-code does not heat
+
+    def test_custom_machine_needs_machine_json(self):
+        self.make_custom_machine("My Own Printer", machine_json=False)
+        self.assertNotIn("My Own Printer", gc.list_machines())
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder(), machine="My Own Printer")
+        self.assertIn("machine.json", str(cm.exception))
 
     def test_unknown_machine(self):
         with self.assertRaises(gc.MachineProfileError) as cm:
@@ -330,15 +378,13 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn("Did you mean", str(cm.exception))
         self.assertIn(A1_MINI, str(cm.exception))
 
-    def test_without_machine_is_unchanged(self):
-        for which in ("start", "end"):
-            with open(f"{which}_gcode.txt", "w") as f:
-                f.write(f"; plain {which}\n")
-        out = self.save(gc.GCode(cylinder()))
-        self.assertTrue(out.startswith("; plain start\n"))
-        self.assertIn("M190 S50", out)
-        self.assertIn("G1 F10000 X110.0 Y100.0 Z0.2", out)  # template origin (100, 100)
-        self.assertTrue(out.endswith("; plain end\n"))
+    def test_machine_is_required(self):
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder())
+        self.assertIn("no printer specified", str(cm.exception))
+        self.write_settings(machine=None)
+        with self.assertRaises(gc.MachineProfileError):
+            gc.GCode(cylinder())
 
     def test_show_machine_gcode(self):
         text = gc.show_machine_gcode(A1_MINI)

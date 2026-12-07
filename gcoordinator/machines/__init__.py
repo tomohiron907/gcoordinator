@@ -3,8 +3,10 @@ Machine profiles: pick a printer by name and get its start/end G-code.
 
     gcode = gcoordinator.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
 
-Start/end G-code comes from OrcaSlicer's printer profiles (downloaded on first
-use and cached) or from local override files. See profile.py for details.
+The printer is required. Its start/end G-code, bed size and nozzle diameter
+come from OrcaSlicer's printer profiles (downloaded on first use and cached);
+start/end G-code can be replaced by local files, and printers OrcaSlicer does
+not know are defined with machine.json. See profile.py for details.
 """
 
 from gcoordinator.machines.orca import MachineProfileError

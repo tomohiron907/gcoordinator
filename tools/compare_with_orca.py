@@ -230,7 +230,7 @@ def run_gcoordinator(machine, cfg, center, workdir):
     p["temperature"]["bed_temperature"] = first_value(cfg, bed_key) if bed_key else 60
     p["speed"]["travel_speed"] = first_value(cfg, "travel_speed") * 60
     p["layer"]["layer_height"] = LAYER
-    p["nozzle"]["nozzle_diameter"] = first_value(cfg, "nozzle_diameter")
+    # the nozzle diameter comes from the machine
     p["nozzle"]["filament_diameter"] = first_value(cfg, "filament_diameter")
     p["origin"] = {"x": center[0], "y": center[1]}
 

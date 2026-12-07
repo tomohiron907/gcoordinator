@@ -70,10 +70,9 @@ Specific configurations for individual paths are also done in the code, as menti
 
 .. code-block:: JSON
 
-    {   
+    {
         "Print":{
             "nozzle": {
-                "nozzle_diameter": 0.4,
                 "filament_diameter": 1.75
             },
             "layer": {
@@ -82,10 +81,6 @@ Specific configurations for individual paths are also done in the code, as menti
             "speed": {
                 "print_speed": 10000,
                 "travel_speed": 15000
-            },
-            "origin":{
-                "x": 100,
-                "y": 100
             },
             "fan_speed": {
                 "fan_speed": 255
@@ -107,34 +102,20 @@ Specific configurations for individual paths are also done in the code, as menti
             }
         },
         "Hardware": {
-            "kinematics": "Cartesian",
-            "bed_size": {
-                "bed_size_x": 200,
-                "bed_size_y": 200,
-                "bed_size_z": 205
-            }
-        },
-        "Kinematics": {
-            "NozzleTilt": {
-                "tilt_code": "B",
-                "rot_code": "A",
-                "tilt_offset": 0.0,
-                "rot_offset": 0
-            },
-            "BedTiltBC": {
-                "tilt_code": "B",
-                "rot_code": "C",
-                "tilt_offset": 0.0,
-                "rot_offset": 0,
-                "div_distance": 0.5
-            },
-            "BedRotate": {
-                "rot_code": "C",
-                "rot_offset": 0.0,
-                "div_distance": 0.5
-            }
+            "machine": "Bambu Lab A1 mini 0.4 nozzle"
         }
     }
+
+The printer is named in ``Hardware.machine`` (or with ``gc.GCode(full_object, machine=...)``).
+Its bed size and nozzle diameter come from the printer, so they are not part of the settings.
+Objects are placed at the center of the bed; to place them elsewhere, add
+
+.. code-block:: JSON
+
+    "origin": {"x": 100, "y": 100}
+
+to ``Print``. ``Print.nozzle.nozzle_diameter``, ``Hardware.bed_size``, ``Hardware.kinematics``
+and ``Kinematics`` of older settings files are ignored with a warning.
 
 By downloading and adjusting the JSON file, specifying its path in advance allows it to be loaded as the global print settings.
 
