@@ -18,7 +18,5 @@ for height in range(LAYER):
     full_object.append(infill)
 gc.preview(full_object)
 
-# gcode = gc.GCode(full_object)
-# gcode.start_gcode("sample_settings/start_gcode.txt")
-# gcode.end_gcode("sample_settings/end_gcode.txt")
-# gcode.save('fcylinder.gcode')
+gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save('fcylinder.gcode')

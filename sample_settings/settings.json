@@ -1,7 +1,6 @@
 {
     "Print": {
         "nozzle": {
-            "nozzle_diameter": 0.4,
             "filament_diameter": 1.75
         },
         "layer": {
@@ -10,10 +9,6 @@
         "speed": {
             "print_speed": 2400,
             "travel_speed": 5000
-        },
-        "origin": {
-            "x": 100,
-            "y": 100
         },
         "fan_speed": {
             "fan_speed": 255
@@ -34,31 +29,6 @@
         }
     },
     "Hardware": {
-        "kinematics": "Cartesian",
-        "bed_size": {
-            "bed_size_x": 210,
-            "bed_size_y": 210,
-            "bed_size_z": 205
-        }
-    },
-    "Kinematics": {
-        "NozzleTilt": {
-            "tilt_code": "B",
-            "rot_code": "A",
-            "tilt_offset": 0.0,
-            "rot_offset": 0.0
-        },
-        "BedTiltBC": {
-            "tilt_code": "B",
-            "rot_code": "C",
-            "tilt_offset": 0.0,
-            "rot_offset": 0,
-            "div_distance": 0.5
-        },
-        "BedRotate": {
-            "rot_code": "C",
-            "rot_offset": 0.0,
-            "div_distance": 0.5
-        }
+        "machine": "Bambu Lab A1 mini 0.4 nozzle"
     }
 }
