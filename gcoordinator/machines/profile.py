@@ -2,11 +2,20 @@
 Machine profiles: start/end G-code and machine geometry, looked up by name.
 
 A machine is either an OrcaSlicer printer or a custom machine defined in
-<config dir>/machines/<machine name>/ by three files:
-    machine.json      {"bed_size": [220, 220], "printable_height": 250,
-                       "nozzle_diameter": 0.4}
-    start_gcode.txt
-    end_gcode.txt
+<config dir>/machines/<machine name>/:
+
+  * based on another machine (e.g. an A1 mini with a 1.2 mm nozzle):
+        machine.json      {"inherits": "Bambu Lab A1 mini 0.8 nozzle",
+                           "nozzle_diameter": 1.2}
+    Everything not given (bed_size, printable_height, nozzle_diameter, the
+    start/end G-code, the filament and process presets) comes from that machine;
+    start_gcode.txt / end_gcode.txt next to it replace its G-code.
+
+  * from scratch:
+        machine.json      {"bed_size": [220, 220], "printable_height": 250,
+                           "nozzle_diameter": 0.4}
+        start_gcode.txt
+        end_gcode.txt
 
 Resolution order for a machine's start (and, separately, end) G-code:
     1. gcode.start_gcode("file")              (handled by GCode, not here)
@@ -21,6 +30,7 @@ Override files use the same placeholder language as OrcaSlicer, e.g.
 M190 S[bed_temperature_initial_layer_single] or {nozzle_temperature[0]}.
 """
 
+import copy
 import difflib
 import json
 import os
@@ -56,31 +66,63 @@ def override_dir(name):
 
 CUSTOM_MACHINE_FILE = "machine.json"
 CUSTOM_MACHINE_EXAMPLE = '{"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}'
+DERIVED_MACHINE_EXAMPLE = '{"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}'
+_CUSTOM_KEYS = ("inherits", "bed_size", "printable_height", "nozzle_diameter")
 
 
 def _read_custom_machine(name):
-    """The machine.json of a custom machine as an OrcaSlicer-style machine dict, or None."""
+    """
+    The validated machine.json of a custom machine, or None.
+
+    Keys: inherits (name of the machine it is based on), bed_size [x, y],
+    printable_height, nozzle_diameter. Without inherits, the other three are required.
+    """
     path = os.path.join(override_dir(name), CUSTOM_MACHINE_FILE)
     if not os.path.isfile(path):
         return None, path
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        bx, by = (float(v) for v in data["bed_size"])
-        height = float(data["printable_height"])
-        nozzle = float(data["nozzle_diameter"])
+        if not isinstance(data, dict):
+            raise TypeError("not a JSON object")
+        unknown = sorted(set(data) - set(_CUSTOM_KEYS))
+        if unknown:
+            raise KeyError(f"unknown keys {unknown}; allowed: {list(_CUSTOM_KEYS)}")
+        out = {}
+        if data.get("inherits") is not None:
+            if not isinstance(data["inherits"], str) or not data["inherits"]:
+                raise TypeError("inherits must be a machine name")
+            out["inherits"] = data["inherits"]
+        else:
+            missing = [k for k in _CUSTOM_KEYS[1:] if k not in data]
+            if missing:
+                raise KeyError(f"missing {missing} (or give 'inherits')")
+        if "bed_size" in data:
+            bx, by = (float(v) for v in data["bed_size"])
+            out["bed_size"] = [bx, by]
+        for key in ("printable_height", "nozzle_diameter"):
+            if key in data:
+                out[key] = float(data[key])
     except (OSError, ValueError, TypeError, KeyError) as e:
         raise MachineProfileError(
-            f"invalid {path} ({e!r}). Expected for example: {CUSTOM_MACHINE_EXAMPLE}"
+            f"invalid {path}: {e}. Expected for example {CUSTOM_MACHINE_EXAMPLE} "
+            f"or {DERIVED_MACHINE_EXAMPLE}"
         ) from e
-    machine = {
-        "name": name,
-        "printer_model": name,
-        "printable_area": ["0x0", f"{bx:g}x0", f"{bx:g}x{by:g}", f"0x{by:g}"],
-        "printable_height": height,
-        "nozzle_diameter": [nozzle],
-    }
-    return machine, path
+    return out, path
+
+
+def _custom_machine_dict(name, custom, base=None):
+    """An OrcaSlicer-style machine dict: the base machine's with the custom values."""
+    machine = copy.deepcopy(base) if base is not None else {"printer_model": name}
+    machine["name"] = name
+    if "bed_size" in custom:
+        bx, by = custom["bed_size"]
+        machine["printable_area"] = ["0x0", f"{bx:g}x0", f"{bx:g}x{by:g}", f"0x{by:g}"]
+    if "printable_height" in custom:
+        machine["printable_height"] = f"{custom['printable_height']:g}"
+    if "nozzle_diameter" in custom:
+        machine["nozzle_diameter"] = [f"{custom['nozzle_diameter']:g}"]
+    return machine
 
 
 def _read_override(name, which):
@@ -209,6 +251,21 @@ def _gcode_text(v):
 
 
 _machine_cache = {}
+_resolving = []   # names being resolved, to detect inherits loops
+
+
+def _get_base_machine(name, base_name, custom_path):
+    if base_name == name or base_name in _resolving:
+        chain = " -> ".join(_resolving + [name, base_name])
+        raise MachineProfileError(f"inherits loop in {custom_path}: {chain}")
+    _resolving.append(name)
+    try:
+        return get_machine(base_name)
+    except MachineProfileError as e:
+        raise MachineProfileError(f"{custom_path}: cannot use inherits '{base_name}': {e}") from e
+    finally:
+        _resolving.pop()
+
 
 
 def get_machine(name):
@@ -232,12 +289,23 @@ def get_machine(name):
             warnings.warn(f"{custom_path} is ignored: '{name}' is an OrcaSlicer printer", stacklevel=2)
         machine, filament, process = orca.load_machine_presets(name)
         orca_source = f"OrcaSlicer {index['tag']}"
+    elif custom is not None and "inherits" in custom:
+        base = _get_base_machine(name, custom["inherits"], custom_path)
+        machine = _custom_machine_dict(name, custom, base.machine)
+        filament, process = base.filament, base.process
+        if start_override is None:
+            start_override, start_path = base.start_template, None
+            start_inherited = f"inherited from '{base.name}': {base.start_source}"
+        if end_override is None:
+            end_override, end_path = base.end_template, None
+            end_inherited = f"inherited from '{base.name}': {base.end_source}"
+        orca_source = None
     elif custom is not None:
         if start_override is None or end_override is None:
             raise MachineProfileError(
                 f"the custom machine '{name}' needs start_gcode.txt and end_gcode.txt "
-                f"next to {custom_path}")
-        machine, filament, process = custom, {}, {}
+                f"next to {custom_path} (or \"inherits\" in it to use another machine's)")
+        machine, filament, process = _custom_machine_dict(name, custom), {}, {}
         orca_source = None
     else:
         hint = difflib.get_close_matches(name, list_machines(), n=5, cutoff=0.5)
@@ -251,11 +319,13 @@ def get_machine(name):
         raise MachineProfileError(msg)
 
     if start_override is not None:
-        start, start_source = start_override, f"local file {start_path}"
+        start = start_override
+        start_source = f"local file {start_path}" if start_path else start_inherited
     else:
         start, start_source = _gcode_text(machine.get("machine_start_gcode")), orca_source
     if end_override is not None:
-        end, end_source = end_override, f"local file {end_path}"
+        end = end_override
+        end_source = f"local file {end_path}" if end_path else end_inherited
     else:
         end, end_source = _gcode_text(machine.get("machine_end_gcode")), orca_source
 

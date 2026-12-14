@@ -48,6 +48,17 @@ To use your own Start and End G-code for one print, give the text files:
 To change them permanently, save them as ``start_gcode.txt`` and ``end_gcode.txt`` in
 ``gc.machines.override_dir("Bambu Lab A1 mini 0.4 nozzle")``.
 
+A modified printer, for example an A1 mini with a 1.2 mm nozzle, is defined by a directory
+``gc.machines.override_dir("A1 mini 1.2")`` containing a ``machine.json`` that names the printer it is
+based on and what differs (``bed_size``, ``printable_height`` and/or ``nozzle_diameter``):
+
+.. code-block:: JSON
+
+    {"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}
+
+The start/end G-code and everything else come from that printer; ``start_gcode.txt`` or
+``end_gcode.txt`` in the same directory replace them. It is then used with ``machine="A1 mini 1.2"``.
+
 A printer OrcaSlicer does not know is defined by a directory ``gc.machines.override_dir("My Printer")``
 containing ``start_gcode.txt``, ``end_gcode.txt`` and ``machine.json``:
 

@@ -135,6 +135,13 @@ Save the G-code.
 - To change a printer's G-code permanently, put `start_gcode.txt` and/or `end_gcode.txt` in
   `gc.machines.override_dir("<machine name>")` (`~/.config/gcoordinator/machines/<machine name>/`).
   These files may use OrcaSlicer placeholders such as `[bed_temperature_initial_layer_single]` or `{nozzle_temperature[0]}`.
+- A modified printer (e.g. an A1 mini with a 1.2 mm nozzle) is defined by a directory
+  `gc.machines.override_dir("A1 mini 1.2")` with a `machine.json` naming the printer it is based on
+  and what differs (`bed_size`, `printable_height` and/or `nozzle_diameter`):
+  ```json
+  {"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}
+  ```
+  Everything else, including the start/end G-code, comes from that printer. Then use `machine="A1 mini 1.2"`.
 - A printer OrcaSlicer does not know (e.g. a self-built one) is defined by a directory
   `gc.machines.override_dir("My Printer")` with `machine.json`, `start_gcode.txt` and `end_gcode.txt`:
   ```json
@@ -279,6 +286,11 @@ G-codeを保存します．
 - `gcode.start_gcode("file")` / `gcode.end_gcode("file")`で，その印刷だけstart/end G-codeを差し替えられます．
 - プリンタのG-codeを恒久的に変更するには，`gc.machines.override_dir("<プリンタ名>")`（`~/.config/gcoordinator/machines/<プリンタ名>/`）に`start_gcode.txt`や`end_gcode.txt`を置きます．
   OrcaSlicerのプレースホルダ（`[bed_temperature_initial_layer_single]`や`{nozzle_temperature[0]}`など）が使えます．
+- 改造したプリンタ（1.2mmノズルを付けたA1 miniなど）は，`gc.machines.override_dir("A1 mini 1.2")`のディレクトリに，元にするプリンタと違う値（`bed_size`，`printable_height`，`nozzle_diameter`）を書いた`machine.json`を置いて定義します．
+  ```json
+  {"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}
+  ```
+  start/end G-codeを含め，それ以外は元のプリンタから引き継がれます．その後`machine="A1 mini 1.2"`で指定できます．
 - OrcaSlicerにないプリンタ（自作機など）は，`gc.machines.override_dir("My Printer")`のディレクトリに`machine.json`，`start_gcode.txt`，`end_gcode.txt`を置いて定義します．
   ```json
   {"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}

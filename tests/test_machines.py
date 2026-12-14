@@ -365,6 +365,63 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn("G1 F10000 X120.0 Y100.0 Z0.2", out)   # center of the 220 x 200 bed
         self.assertIn("M109 S200", out)                     # the start G-code does not heat
 
+    def write_machine_json(self, name, data):
+        d = gc.machines.override_dir(name)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "machine.json"), "w") as f:
+            json.dump(data, f)
+        return d
+
+    def test_derived_machine(self):
+        self.write_machine_json("A1 mini 1.2", {"inherits": A1_MINI, "nozzle_diameter": 1.2})
+        self.assertIn("A1 mini 1.2", gc.list_machines())
+        g = gc.GCode(cylinder(), machine="A1 mini 1.2")
+        self.assertEqual(g.default_settings["nozzle_diameter"], 1.2)
+        out = self.save(g)
+        start = start_part(out)
+        self.assertIn(f";===== start gcode: A1 mini 1.2 (inherited from '{A1_MINI}': OrcaSlicer vTEST)", start)
+        self.assertIn(";===== machine: A1 mini", start)
+        self.assertIn("M620.1 E F523.84318 T220", start)   # filament preset of the base machine
+        self.assertIn("G1 F10000 X100.0 Y90.0 Z0.2", out)  # bed of the base machine
+        self.assertIn("(inherited from", end_part(out))
+
+    def test_derived_machine_nozzle_reaches_templates(self):
+        # the A1 mini template branches on nozzle_diameter == 0.2
+        self.write_machine_json("A1 mini 0.2 mod", {"inherits": A1_MINI, "nozzle_diameter": 0.2})
+        start = start_part(self.save(gc.GCode(cylinder(), machine="A1 mini 0.2 mod")))
+        self.assertIn("M620.1 E F523.84318 T240", start)
+
+    def test_derived_machine_overrides(self):
+        d = self.write_machine_json("Big A1 mini", {"inherits": A1_MINI, "bed_size": [250, 200],
+                                                    "printable_height": 300})
+        with open(os.path.join(d, "end_gcode.txt"), "w") as f:
+            f.write("; my end at Z{max_layer_z + 10}\n")
+        m = gc.machines.get_machine("Big A1 mini")
+        self.assertEqual((m.bed_max, m.printable_height, m.nozzle_diameter), ([250, 200], 300, 0.4))
+        out = self.save(gc.GCode(cylinder(), machine="Big A1 mini"))
+        self.assertIn("G1 F10000 X135.0 Y100.0 Z0.2", out)
+        self.assertIn("; my end at Z12", out)
+        self.assertIn(";===== machine: A1 mini", start_part(out))
+        # a derived machine can be the base of another one
+        self.write_machine_json("Big A1 mini 0.6", {"inherits": "Big A1 mini", "nozzle_diameter": 0.6})
+        m = gc.machines.get_machine("Big A1 mini 0.6")
+        self.assertEqual((m.bed_max, m.nozzle_diameter), ([250, 200], 0.6))
+
+    def test_derived_machine_errors(self):
+        self.write_machine_json("Loop A", {"inherits": "Loop B"})
+        self.write_machine_json("Loop B", {"inherits": "Loop A"})
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.machines.get_machine("Loop A")
+        self.assertIn("inherits loop", str(cm.exception))
+        self.write_machine_json("Typo", {"inherits": "Bambu Lab A1 mini 0.4 nozle"})
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.machines.get_machine("Typo")
+        self.assertIn("Did you mean", str(cm.exception))
+        self.write_machine_json("Bad key", {"inherits": A1_MINI, "nozzle": 1.2})
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.machines.get_machine("Bad key")
+        self.assertIn("unknown keys", str(cm.exception))
+
     def test_custom_machine_needs_machine_json(self):
         self.make_custom_machine("My Own Printer", machine_json=False)
         self.assertNotIn("My Own Printer", gc.list_machines())
