@@ -320,7 +320,7 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertNotIn("M190", body)
         self.assertIn("M106 S204", body)                    # fan 80 % of the A1 mini PLA preset
         # origin = bed center; travel 700 mm/s and outer wall 200 mm/s of the process preset
-        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", body)
+        self.assertIn("G0 F42000 X100.000 Y90.000 Z0.200", body)
         self.assertIn("G1 F12000 X", body)
         end = end_part(out)
         self.assertIn("G1 Z2.5 F900", end)    # max_layer_z (2.0) + 0.5
@@ -394,7 +394,7 @@ class A1MiniProfileTest(MachineTestBase):
         out = self.save(gc.GCode(cylinder(), path))
         self.assertIn(f"start gcode: {A1_MINI}", out)
         self.assertIn("M190 S75;set bed temp", out)       # bed temperature from the settings
-        self.assertIn("G1 F42000 X60.0 Y60.0 Z0.2", out)  # origin from the settings
+        self.assertIn("G0 F42000 X60.000 Y60.000 Z0.200", out)  # origin from the settings
 
     def test_argument_overrides_settings(self):
         path = self.write_settings(machine=A1_MINI_02)
@@ -413,7 +413,7 @@ class A1MiniProfileTest(MachineTestBase):
 
     def test_settings_without_origin(self):
         out = self.save(gc.GCode(cylinder(), self.write_settings(machine=A1_MINI)))
-        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", out)   # bed center
+        self.assertIn("G0 F42000 X100.000 Y90.000 Z0.200", out)   # bed center
 
     def test_printable_area_as_one_string(self):
         # some Creality profiles write the printable area as one string
@@ -432,7 +432,7 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIsNone(g.resolved.filament_name)
         out = self.save(g)
         self.assertIn("; start My Own Printer bed 60", out)   # gcoordinator defaults
-        self.assertIn("G1 F9000 X120.0 Y100.0 Z0.2", out)    # center of the 220 x 200 bed
+        self.assertIn("G0 F9000 X120.000 Y100.000 Z0.200", out)    # center of the 220 x 200 bed
         self.assertIn("M109 S210", out)                       # the start G-code does not heat
         # only printer-independent filaments fit a custom machine
         self.assertEqual(gc.list_filaments("My Own Printer"), ["Bambu PETG Basic", "Generic PLA"])
@@ -456,7 +456,7 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn(f";===== start gcode: A1 mini 1.2 (inherited from '{A1_MINI}': OrcaSlicer vTEST)", start)
         self.assertIn(";===== machine: A1 mini", start)
         self.assertIn("M620.1 E F523.84318 T220", start)   # filament preset of the base machine
-        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", out)  # bed of the base machine
+        self.assertIn("G0 F42000 X100.000 Y90.000 Z0.200", out)  # bed of the base machine
         self.assertIn("(inherited from", end_part(out))
         # the filaments of the base machine fit
         g = gc.GCode(cylinder(), machine="A1 mini 1.2", filament="Bambu PETG Basic")
@@ -476,7 +476,7 @@ class A1MiniProfileTest(MachineTestBase):
         m = gc.machines.get_machine("Big A1 mini")
         self.assertEqual((m.bed_max, m.printable_height, m.nozzle_diameter), ([250, 200], 300, 0.4))
         out = self.save(gc.GCode(cylinder(), machine="Big A1 mini"))
-        self.assertIn("G1 F42000 X135.0 Y100.0 Z0.2", out)
+        self.assertIn("G0 F42000 X135.000 Y100.000 Z0.200", out)
         self.assertIn("; my end at Z12", out)
         self.assertIn(";===== machine: A1 mini", start_part(out))
         # a derived machine can be the base of another one

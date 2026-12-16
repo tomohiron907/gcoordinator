@@ -16,6 +16,39 @@ def _fan(percent):
     return int(round(percent * 255 / 100))
 
 
+def _mm(value):
+    """A coordinate in mm, to 1 µm."""
+    text = f"{value:.3f}"
+    return "0.000" if text == "-0.000" else text
+
+
+class _Moves:
+    """
+    Writes G0 / G1 moves, leaving out the X, Y, Z and F values that are the
+    same as the last ones written (they are modal in G-code). F is shared by
+    G0 and G1, as in Marlin and Klipper. E (relative extrusion) is always written.
+    """
+
+    def __init__(self):
+        self.last = {}
+
+    def forget(self):
+        """The position is unknown (e.g. after the start G-code): write every value next."""
+        self.last = {}
+
+    def move(self, command, f=None, x=None, y=None, z=None, e=None):
+        words = [command]
+        for key, text in (("F", f), ("X", x), ("Y", y), ("Z", z)):
+            if text is not None and self.last.get(key) != text:
+                words.append(key + text)
+                self.last[key] = text
+        if e is not None and (len(words) > 1 or e != "0.00000"):
+            words.append("E" + e)
+        if len(words) == 1:
+            return ""          # nothing moves
+        return " ".join(words) + "\n"
+
+
 class GCode:
     """
     G-code of a printed object for one printer.
@@ -68,14 +101,15 @@ class GCode:
         settings = [self.path_settings(p) for p in self.paths]
         self._check_volumetric_speed(settings)
         start, end, skip_heating = self._start_end_gcode(settings[0])
+        moves = _Moves()
         out = [start, self._initial_settings(settings[0], skip_heating),
-               self._travel_to_first_point(self.paths[0], settings[0])]
+               self._travel_to_first_point(self.paths[0], settings[0], moves)]
         for i, (path, s) in enumerate(zip(self.paths, settings)):
             if i > 0:
                 out.append(self._setting_changes(s, settings[i - 1]))
-            out.append(self._print_path(path, s))
+            out.append(self._print_path(path, s, moves))
             if i < len(self.paths) - 1:
-                out.append(self._travel(path, s, self.paths[i + 1]))
+                out.append(self._travel(path, s, self.paths[i + 1], moves))
         out.append(end)
         return "".join(out)
 
@@ -185,13 +219,16 @@ class GCode:
         txt += 'M83 ;relative extrusion mode \n'
         return txt
 
-    def _travel_to_first_point(self, path, s) -> str:
-        """The move to the first point of the first path."""
+    def _xy(self, x, y):
+        """Machine coordinates (formatted) of a point of the object."""
         v = self.resolved.values
-        return (f'G1 F{_feed(s["travel_speed"])} '
-                f'X{path.x[0] + v["x_origin"]} '
-                f'Y{path.y[0] + v["y_origin"]} '
-                f'Z{path.z[0]}\n')
+        return _mm(x + v["x_origin"]), _mm(y + v["y_origin"])
+
+    def _travel_to_first_point(self, path, s, moves) -> str:
+        """The move to the first point of the first path (the position is unknown before)."""
+        moves.forget()
+        x, y = self._xy(path.x[0], path.y[0])
+        return moves.move("G0", _feed(s["travel_speed"]), x, y, _mm(path.z[0]))
 
     def _setting_changes(self, s, previous) -> str:
         """Temperature / fan commands for the values that differ from the previous path's."""
@@ -216,41 +253,39 @@ class GCode:
         return (4 * v["nozzle_diameter"] * s["layer_height"] * distances
                 / (np.pi * v["filament_diameter"] ** 2) * multipliers)
 
-    def _print_path(self, path, s) -> str:
+    def _print_path(self, path, s, moves) -> str:
         """The printing moves of a path."""
         v = self.resolved.values
-        feeds = (np.broadcast_to(s["print_speed"], len(path.x))[:-1] * 60).tolist()
-        xs = (path.x[1:] + v["x_origin"]).tolist()
-        ys = (path.y[1:] + v["y_origin"]).tolist()
-        zs = path.z[1:].tolist()
-        es = self._extrusion(path, s).tolist()
-        return "".join(f'G1 F{f:.10g} X{x:.5f} Y{y:.5f} Z{z:.5f} E{e:.5f}\n'
-                       for f, x, y, z, e in zip(feeds, xs, ys, zs, es))
+        feeds = [f"{f:.10g}" for f in (np.broadcast_to(s["print_speed"], len(path.x))[:-1] * 60).tolist()]
+        xs = [_mm(x) for x in (path.x[1:] + v["x_origin"]).tolist()]
+        ys = [_mm(y) for y in (path.y[1:] + v["y_origin"]).tolist()]
+        zs = [_mm(z) for z in path.z[1:].tolist()]
+        es = [f"{e:.5f}" for e in self._extrusion(path, s).tolist()]
+        return "".join(moves.move("G1", f, x, y, z, e) for f, x, y, z, e in zip(feeds, xs, ys, zs, es))
 
-    def _travel(self, path, s, next_path) -> str:
+    def _travel(self, path, s, next_path, moves) -> str:
         """
-        The travel from the end of path to the start of next_path. Its settings
+        The travel from the end of path to the start of next_path, through the
+        points of travel_path, in absolute coordinates. Its settings
         (retraction, z_hop, travel_path, travel_speed) are those of path.
         """
         feed = _feed(s["travel_speed"])
-        txt = 'G91\n'
+        hop = s["z_hop_distance"] if s["z_hop"] else 0.0
+        txt = ''
         if s["retraction"]:
             txt += f'G1 E{-s["retraction_distance"]}\n'
-        if s["z_hop"]:
-            txt += f'G0 Z{s["z_hop_distance"]}\n'
+        if hop:
+            txt += moves.move("G0", z=_mm(path.z[-1] + hop))
 
         tp = s["travel_path"]
-        waypoints = list(np.column_stack(tp)) if tp is not None else []
-        prev = (path.x[-1], path.y[-1], path.z[-1])
-        for wp in waypoints + [(next_path.x[0], next_path.y[0], next_path.z[0])]:
-            dx, dy, dz = wp[0] - prev[0], wp[1] - prev[1], wp[2] - prev[2]
-            txt += f'G0 F{feed} X{dx:.5f} Y{dy:.5f} Z{dz:.5f}\n'
-            prev = wp
+        points = [tuple(p) for p in np.column_stack(tp)] if tp is not None else []
+        points.append((next_path.x[0], next_path.y[0], next_path.z[0]))
+        for px, py, pz in points:
+            x, y = self._xy(px, py)
+            txt += moves.move("G0", feed, x, y, _mm(pz + hop))
 
-        if s["z_hop"]:
-            txt += f'G0 Z{-s["z_hop_distance"]}\n'
+        if hop:
+            txt += moves.move("G0", z=_mm(next_path.z[0]))
         if s["retraction"]:
             txt += f'G1 E{s["unretraction_distance"]}\n'
-        # Some printers (e.g. Bambu Lab) also switch E to absolute with G90, so set M83 again
-        txt += 'G90 \nM83 \n'
         return txt

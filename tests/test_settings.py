@@ -238,9 +238,11 @@ class GCodeSettingsTest(MachineTestBase):
     def test_retraction_and_z_hop(self):
         body = self.body(self.save(gc.GCode(cylinder(layers=2), {
             "machine": A1_MINI, "retraction": True, "z_hop": True})))
-        self.assertIn("G1 E-0.8\n", body)      # retraction_length of the machine
-        self.assertIn("G0 Z0.4\n", body)       # z_hop of the machine
-        self.assertIn("G1 E0.8\n", body)
+        # retract, lift by the machine's z_hop (0.4) over the end of layer 1 (z 0.2),
+        # travel lifted to above the start of layer 2 (X/Y are the same, so only Z
+        # is written), lower to layer 2 (z 0.4), unretract
+        self.assertIn("G1 E-0.8\nG0 Z0.600\nG0 F42000 Z0.800\nG0 Z0.400\nG1 E0.8\n", body)
+        self.assertNotIn("G91", body)
 
     def test_empty_object(self):
         with self.assertRaises(ValueError):
