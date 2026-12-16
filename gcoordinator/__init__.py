@@ -1,6 +1,6 @@
 from gcoordinator.path_generator   import Path, sort_paths
 from gcoordinator.path_transformer import Transform
-from gcoordinator.infill_generator import Infill, gyroid_infill, line_infill
+from gcoordinator.infill_generator import Infill
 from gcoordinator.gcode_generator  import GCode
 from gcoordinator.settings         import Settings, SettingsError
 from gcoordinator.settings         import resolve_settings, show_settings, list_bed_types

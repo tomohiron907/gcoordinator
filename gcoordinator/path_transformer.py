@@ -1,179 +1,135 @@
+"""
+Transformations of Paths. Each takes a Path or a (nested) list of Paths and
+returns new Paths of the same shape; the settings of each Path are kept.
+
+    wall = gc.Transform.move(wall, x=10)
+    layer = gc.Transform.rotate(layer, np.pi / 6)
+"""
+
 import numpy as np
+
 from gcoordinator.path_generator import Path
 
 
+def _with_coords(path, x, y, z):
+    """A new Path at the given coordinates, with the settings of path."""
+    return Path(x, y, z, **path.settings)
+
+
+def _map(paths, fn):
+    """Apply fn to every Path of paths, keeping the nesting of the lists."""
+    if isinstance(paths, Path):
+        return fn(paths)
+    if isinstance(paths, (list, tuple)):
+        return [_map(p, fn) for p in paths]
+    raise TypeError(f"expected a Path or a list of Paths, got {type(paths).__name__}")
+
+
+def _rotate_xy(x, y, angle, center):
+    cx, cy = center
+    c, s = np.cos(angle), np.sin(angle)
+    dx, dy = x - cx, y - cy
+    return cx + c * dx - s * dy, cy + s * dx + c * dy
+
+
+def _offset_path(path, distance):
+    polygon = path.coords
+    closed = np.allclose(polygon[0], polygon[-1])
+    n = len(polygon)
+    out_x, out_y = [], []
+    for i in range(n):
+        if closed:
+            p1 = polygon[(i - 1) % (n - 1)]
+            p2 = polygon[i % (n - 1)]
+            p3 = polygon[(i + 1) % (n - 1)]
+        elif i == 0:
+            p1, p2, p3 = 2 * polygon[0] - polygon[1], polygon[0], polygon[1]
+        elif i == n - 1:
+            p1, p2, p3 = polygon[i - 1], polygon[i], 2 * polygon[i] - polygon[i - 1]
+        else:
+            p1, p2, p3 = polygon[i - 1], polygon[i], polygon[i + 1]
+        v1 = p2[:2] - p1[:2]
+        v2 = p3[:2] - p2[:2]
+        a = np.array([v1[1], -v1[0]]) / np.linalg.norm(v1)
+        b = np.array([v2[1], -v2[0]]) / np.linalg.norm(v2)
+        # move the vertex along the bisector of the two edge normals, far
+        # enough that both edges end up `distance` away
+        phi = np.arccos(np.clip(np.dot(a, b), -1, 1))
+        length = distance / np.sin((np.pi - phi) / 2)
+        normal = (a + b) / np.linalg.norm(a + b)
+        point = p2[:2] + length * normal
+        out_x.append(point[0])
+        out_y.append(point[1])
+    return _with_coords(path, out_x, out_y, path.z)
+
+
 class Transform:
-    def __init__(self):
-        pass
-    
+    """Transformations of Paths (see the module docstring)."""
+
     @staticmethod
-    def stretch(path, x_stretch_ratio, y_stretch_ratio, z_stretch_ratio):
-            """
-            Stretches a given path by the specified ratios along each axis.
-
-            Args:
-                path (Path): The path to be stretched.
-                x_stretch_ratio (float): The ratio by which to stretch the path along the x-axis.
-                y_stretch_ratio (float): The ratio by which to stretch the path along the y-axis.
-                z_stretch_ratio (float): The ratio by which to stretch the path along the z-axis.
-
-            Returns:
-                Path: The stretched path.
-            """
-            x = x_stretch_ratio * path.x
-            y = y_stretch_ratio * path.y
-            z = z_stretch_ratio * path.z
-            output_path = Path(x, y, z)
-            return output_path
-        
-    @staticmethod
-    def rotate_xy(path, theta):
-            """
-            Rotates a 2D path around the origin by a given angle.
-
-            Args:
-                path (Path): The path to be rotated.
-                theta (float): The angle (in radians) by which to rotate the path.
-
-            Returns:
-                Path: The rotated path.
-            """
-            x = np.cos(theta)*path.x + np.sin(theta)*path.y
-            y = -np.sin(theta)*path.x + np.cos(theta)*path.y
-            z = path.z
-            rotated_path = Path(x, y, z)
-            return  rotated_path
-    
-    @staticmethod
-    def move(arg, x=0.0, y=0.0, z=0.0, roll=0.0, pitch=0.0, yaw=0.0):
+    def move(paths, x=0.0, y=0.0, z=0.0):
         """
-        Moves a Path or list of Path object in 3D space by the specified amounts of translation and rotation.
-        
-        Args:
-            arg (Path or list of Path): The Path or list of Path object to be transformed.
-            x (float): The amount of translation along the x-axis.
-            y (float): The amount of translation along the y-axis.
-            z (float): The amount of translation along the z-axis.
-            roll (float): The amount of rotation around the x-axis, in radians.
-            pitch (float): The amount of rotation around the y-axis, in radians.
-            yaw (float): The amount of rotation around the z-axis, in radians.
-        
-        Returns:
-            Path or list of Path: The transformed Path or list of Path object.
-        """
-        if isinstance(arg, Path):
-            path = Transform.move_path(arg, x, y, z, roll, pitch, yaw)
-            return path
-        elif isinstance(arg, (list, tuple)):
-            return [Transform.move(p, x, y, z, roll, pitch, yaw) for p in arg]
-        raise TypeError(f"expected a Path or a list of Paths, got {type(arg).__name__}")
-        
-    @staticmethod
-    def move_path(path, x=0.0, y=0.0, z=0.0, roll=0.0, pitch=0.0, yaw=0.0):
-        """
-        Moves a given path by a specified translation vector and rotation angles.
+        Translate.
 
         Args:
-            path (Path): The path to be moved.
-            x (float): The x-component of the translation vector. Defaults to 0.
-            y (float): The y-component of the translation vector. Defaults to 0.
-            z (float): The z-component of the translation vector. Defaults to 0.
-            roll (float): The roll angle in radians. Defaults to 0.
-            pitch (float): The pitch angle in radians. Defaults to 0.
-            yaw (float): The yaw angle in radians. Defaults to 0.
+            paths: a Path or (nested) list of Paths.
+            x, y, z (float): the translation in mm.
 
         Returns:
-            Path: The moved path.
-
+            the moved Path(s), in the same shape as paths.
         """
-        translation_vector = np.array([x, y, z])
-
-        rotation_matrix = np.array([[np.cos(yaw) * np.cos(pitch),
-                                    np.cos(yaw) * np.sin(pitch) * np.sin(roll) - np.sin(yaw) * np.cos(roll),
-                                    np.cos(yaw) * np.sin(pitch) * np.cos(roll) + np.sin(yaw) * np.sin(roll)],
-                                    [np.sin(yaw) * np.cos(pitch),
-                                    np.sin(yaw) * np.sin(pitch) * np.sin(roll) + np.cos(yaw) * np.cos(roll),
-                                    np.sin(yaw) * np.sin(pitch) * np.cos(roll) - np.cos(yaw) * np.sin(roll)],
-                                    [-np.sin(pitch),
-                                    np.cos(pitch) * np.sin(roll),
-                                    np.cos(pitch) * np.cos(roll)]])
-
-        path_coords = np.array(path.coords)
-        translated_coords = path_coords + translation_vector
-        transformed_coords = np.dot(rotation_matrix, np.transpose(translated_coords))
-        x_coords = transformed_coords[0]
-        y_coords = transformed_coords[1]
-        z_coords = transformed_coords[2]
-        moved_path = Path(x_coords, y_coords, z_coords)
-        return moved_path
+        return _map(paths, lambda p: _with_coords(p, p.x + x, p.y + y, p.z + z))
 
     @staticmethod
-    def offset(path, offset_distance):
+    def rotate(paths, angle, center=(0.0, 0.0)):
         """
-        Computes the offset polygon of a given path by moving each vertex along its normal vector by the offset_distance.
+        Rotate around a vertical axis (in the XY plane), counterclockwise.
 
         Args:
-            path (Path): The path to offset.
-            offset_distance (float): The distance to offset the path by.
+            paths: a Path or (nested) list of Paths.
+            angle (float): the angle in radians (positive: counterclockwise).
+            center ((float, float)): the XY point to rotate around; default: the origin.
 
         Returns:
-            Path: The offset path.
-        
+            the rotated Path(s), in the same shape as paths.
         """
-        # Generate the offset polygon by computing the normal vectors of each vertex
-        # and moving each vertex along its normal vector by the distance d
-        polygon = path.coords
-        offset_polygon = np.array([])
-        offset_point_x = []
-        offset_point_y = []
-        offset_point_z = []
-        for i in range( len(polygon)):
-            # Compute the normal vector of the current vertex
-            if np.allclose(polygon[0] , polygon[-1]):
-                # closed curve
-                p1 = polygon[(i-1)%(len(polygon)-1)]
-                p2 = polygon[i%(len(polygon)-1)]
-                p3 = polygon[(i+1)%(len(polygon)-1)]
-            else:
-                # open curve
-                if i == 0:
-                    # Processing of the starting point of an open curve
-                    p1 = 2 * polygon[i] - polygon[i+1]
-                    p2 = polygon[i]
-                    p3 = polygon[i+1]
-                elif i == len(polygon)-1:
-                    # End of open curve
-                    p1 = polygon[i-1]
-                    p2 = polygon[i]
-                    p3 = 2 * polygon[i] - polygon[i-1]
-                else:
-                    # Midpoint of open curve
-                    p1 = polygon[i-1]
-                    p2 = polygon[i]
-                    p3 = polygon[i+1]
-            v1 = np.array([p2[0]-p1[0], p2[1]-p1[1]])
-            v2 = np.array([p3[0]-p2[0], p3[1]-p2[1]])
-            n = np.array([v1[1], -v1[0]])
-            m = np.array([v2[1], -v2[0]])
-            n /= np.linalg.norm(n)
-            m /= np.linalg.norm(m)
-            if np.dot(n, m) > 1:
-                n_dot_m = 1
-            elif np.dot(n, m) < -1:
-                n_dot_m = -1
-            else:
-                n_dot_m = np.dot(n, m)
-            phi = np.arccos(n_dot_m)
-            theta = 2 * np.pi - phi - np.pi
-            l = offset_distance / np.sin(theta /2)
+        def rotate_path(p):
+            x, y = _rotate_xy(p.x, p.y, angle, center)
+            return _with_coords(p, x, y, p.z)
+        return _map(paths, rotate_path)
 
-            normal = n + m
-            normal /= np.linalg.norm(normal)
-            # Move the current vertex along its normal vector by the distance l
-            offset_point = np.array([p2[0], p2[1]]) + l*normal
-            offset_point_x.append(offset_point[0])
-            offset_point_y.append(offset_point[1])
-            offset_point_z.append(polygon[i, 2])
-        offset_path = Path(offset_point_x, offset_point_y, offset_point_z)
+    @staticmethod
+    def scale(paths, sx, sy=None, sz=1.0, center=(0.0, 0.0)):
+        """
+        Scale in X, Y (and optionally Z) around a point.
 
-        return offset_path
+        Args:
+            paths: a Path or (nested) list of Paths.
+            sx (float): the X scale factor.
+            sy (float, optional): the Y scale factor; default: sx.
+            sz (float): the Z scale factor; default 1 (the layers stay where they are).
+            center ((float, float)): the XY point that stays in place; default: the origin.
+
+        Returns:
+            the scaled Path(s), in the same shape as paths.
+        """
+        sy = sx if sy is None else sy
+        cx, cy = center
+        return _map(paths, lambda p: _with_coords(p, cx + (p.x - cx) * sx, cy + (p.y - cy) * sy,
+                                                  p.z * sz))
+
+    @staticmethod
+    def offset(paths, distance):
+        """
+        Offset each Path in the XY plane by distance (mm). A closed path (its first
+        and last points are the same) whose points go counterclockwise grows with a
+        positive distance and shrinks with a negative one.
+
+        Args:
+            paths: a Path or (nested) list of Paths.
+            distance (float): the offset in mm.
+
+        Returns:
+            the offset Path(s), in the same shape as paths.
+        """
+        return _map(paths, lambda p: _offset_path(p, distance))
