@@ -266,16 +266,11 @@ class GCode:
         if i == len(self.paths) - 1:
             return [(w, x + v["x_origin"], y + v["y_origin"], z) for w, x, y, z in moves]
         nxt = self.paths[i + 1]
-        hop = s["z_hop_distance"] if s["z_hop"] else 0.0
-        tx, ty, tz = [path.x[-1]], [path.y[-1]], [path.z[-1] + hop]
-        if s["travel_path"] is not None:
-            tx += list(s["travel_path"][0])
-            ty += list(s["travel_path"][1])
-            tz += list(s["travel_path"][2] + hop)
-        tx.append(nxt.x[0])
-        ty.append(nxt.y[0])
-        tz.append(nxt.z[0] + hop)
-        moves.append(("travel after it", np.array(tx), np.array(ty), np.array(tz)))
+        tx, ty, tz = self._travel_points(path, s, nxt)
+        _, hop = self._retract_and_hop(path, s, tx, ty)
+        tx, ty = np.concatenate([[path.x[-1]], tx]), np.concatenate([[path.y[-1]], ty])
+        tz = np.concatenate([[path.z[-1]], tz]) + hop
+        moves.append(("travel after it", tx, ty, tz))
         return [(w, x + v["x_origin"], y + v["y_origin"], z) for w, x, y, z in moves]
 
     def _check_printable_volume(self, settings) -> None:
@@ -414,6 +409,28 @@ class GCode:
         es = [f"{e:.5f}" for e in self._extrusion(path, s).tolist()]
         return "".join(moves.move("G1", f, x, y, z, e) for f, x, y, z, e in zip(feeds, xs, ys, zs, es))
 
+    @staticmethod
+    def _travel_points(path, s, next_path):
+        """(x, y, z) of the points a travel goes through after path: travel_path, then next_path's start."""
+        tp = s["travel_path"]
+        tx = [] if tp is None else list(tp[0])
+        ty = [] if tp is None else list(tp[1])
+        tz = [] if tp is None else list(tp[2])
+        return (np.array(tx + [next_path.x[0]], dtype=float), np.array(ty + [next_path.y[0]], dtype=float),
+                np.array(tz + [next_path.z[0]], dtype=float))
+
+    @staticmethod
+    def _retract_and_hop(path, s, tx, ty):
+        """
+        (retract, z hop height) of the travel after path through the points tx, ty:
+        none for a travel shorter than retraction_minimum_travel (in X/Y).
+        """
+        x = np.concatenate([[path.x[-1]], tx])
+        y = np.concatenate([[path.y[-1]], ty])
+        if float(np.hypot(np.diff(x), np.diff(y)).sum()) < s["retraction_minimum_travel"]:
+            return False, 0.0
+        return bool(s["retraction"]), (s["z_hop_distance"] if s["z_hop"] else 0.0)
+
     def _travel(self, path, s, next_path, moves) -> str:
         """
         The travel from the end of path to the start of next_path, through the
@@ -421,22 +438,20 @@ class GCode:
         (retraction, z_hop, travel_path, travel_speed) are those of path.
         """
         feed = _feed(s["travel_speed"])
-        hop = s["z_hop_distance"] if s["z_hop"] else 0.0
+        tx, ty, tz = self._travel_points(path, s, next_path)
+        retract, hop = self._retract_and_hop(path, s, tx, ty)
         txt = ''
-        if s["retraction"]:
+        if retract:
             txt += f'G1 E{-s["retraction_distance"]}\n'
         if hop:
             txt += moves.move("G0", z=_mm(path.z[-1] + hop))
 
-        tp = s["travel_path"]
-        points = [tuple(p) for p in np.column_stack(tp)] if tp is not None else []
-        points.append((next_path.x[0], next_path.y[0], next_path.z[0]))
-        for px, py, pz in points:
+        for px, py, pz in zip(tx.tolist(), ty.tolist(), tz.tolist()):
             x, y = self._xy(px, py)
             txt += moves.move("G0", feed, x, y, _mm(pz + hop))
 
         if hop:
             txt += moves.move("G0", z=_mm(next_path.z[0]))
-        if s["retraction"]:
+        if retract:
             txt += f'G1 E{s["unretraction_distance"]}\n'
         return txt

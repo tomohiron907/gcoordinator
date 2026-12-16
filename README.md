@@ -150,7 +150,7 @@ or in code: `gc.GCode(paths, machine="...", filament="Bambu PETG Basic")` or
 - Values are resolved in this order, later winning: preset (printer, filament, process) → settings → Path setting.
 - `gc.show_settings(settings)` lists every value in effect and where it came from.
 - Units: mm, mm/s, °C; `fan_speed` in percent.
-- Settings: `machine`, `filament`, `bed_type`, `origin` (`[x, y]`, default: bed center), `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`, `filament_diameter`, `extrusion_multiplier`, `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`.
+- Settings: `machine`, `filament`, `bed_type`, `origin` (`[x, y]`, default: bed center), `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`, `filament_diameter`, `extrusion_multiplier`, `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`, `retraction_minimum_travel` (travels shorter than this, in mm, are made without retraction and z hop; default: the printer's, e.g. 1 mm).
   The nozzle diameter and bed size come from the printer.
 - Only values are taken from the presets, not slicer rules (first layer speeds, cooling by layer time, ...): a value set on a Path is always used as it is.
   `print_speed` defaults to the process' outer wall speed and `fan_speed` to the filament's maximum fan speed.
@@ -319,7 +319,7 @@ gcode.save("cylinder.gcode")
 - 値は，プリセット（プリンタ，フィラメント，プロセス）→ 設定 → Pathの設定 の順に，後のものが優先されます．
 - `gc.show_settings(settings)`で，使われる全ての値とその出どころを確認できます．
 - 単位はmm，mm/s，℃です．`fan_speed`は%です．
-- 設定できる項目：`machine`，`filament`，`bed_type`，`origin`（`[x, y]`，省略時はベッド中央），`layer_height`，`print_speed`，`travel_speed`，`fan_speed`，`nozzle_temperature`，`bed_temperature`，`filament_diameter`，`extrusion_multiplier`，`retraction`，`retraction_distance`，`unretraction_distance`，`z_hop`，`z_hop_distance`．
+- 設定できる項目：`machine`，`filament`，`bed_type`，`origin`（`[x, y]`，省略時はベッド中央），`layer_height`，`print_speed`，`travel_speed`，`fan_speed`，`nozzle_temperature`，`bed_temperature`，`filament_diameter`，`extrusion_multiplier`，`retraction`，`retraction_distance`，`unretraction_distance`，`z_hop`，`z_hop_distance`，`retraction_minimum_travel`（これより短い移動（mm）では引き戻しとz hopをしない．省略時はプリンタの値，例えば1 mm）．
   ノズル径とベッドサイズはプリンタから取得されます．
 - プリセットから取り込むのは値だけで，スライサーの規則（1層目の速度，層の時間によるファン制御など）は取り込みません．Pathに設定した値は必ずそのまま使われます．
   `print_speed`の既定値はプロセスの外壁速度，`fan_speed`はフィラメントの最大ファン速度です．

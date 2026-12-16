@@ -53,7 +53,9 @@ class PrintableAreaTest(MachineTestBase):
         top, top2 = ring(10, 179.8), ring(10, 179.9)
         self.gcode([top, top2])
         self.assert_refused([top, top2], "travel after path 0", "printable height",
-                            settings={"z_hop": True})
+                            settings={"z_hop": True, "retraction_minimum_travel": 0})
+        # a travel too short to lift the nozzle stays below it
+        self.gcode([top, top2], settings={"z_hop": True})
 
     def test_round_bed(self):
         g = gc.GCode([ring(80, 0.2)], machine=A1_MINI)

@@ -95,27 +95,29 @@ The same can be written in code:
 Values are resolved in this order, later winning: preset (printer, filament, process),
 settings, Path setting. Units are mm, mm/s and °C; ``fan_speed`` is in percent.
 
-============================  =================================================================
-Setting                       Default
-============================  =================================================================
-``machine``                   (required) ``gc.list_machines(search="...")``
-``filament``                  the printer's default; ``gc.list_filaments(machine)``
-``bed_type``                  the printer's default; ``gc.list_bed_types()``
-``origin``                    ``[x, y]``; the bed center
-``layer_height``              process preset
-``print_speed``               process preset (outer wall speed)
-``travel_speed``              process preset
-``fan_speed``                 filament preset (maximum fan speed)
-``nozzle_temperature``        filament preset
-``bed_temperature``           filament preset, for the bed type
-``filament_diameter``         filament preset
-``extrusion_multiplier``      filament preset (flow ratio)
-``retraction``                ``false``
-``retraction_distance``       filament or printer preset
-``unretraction_distance``     ``retraction_distance``
-``z_hop``                     ``false``
-``z_hop_distance``            filament or printer preset
-============================  =================================================================
+===============================  =================================================================
+Setting                          Default
+===============================  =================================================================
+``machine``                      (required) ``gc.list_machines(search="...")``
+``filament``                     the printer's default; ``gc.list_filaments(machine)``
+``bed_type``                     the printer's default; ``gc.list_bed_types()``
+``origin``                       ``[x, y]``; the bed center
+``layer_height``                 process preset
+``print_speed``                  process preset (outer wall speed)
+``travel_speed``                 process preset
+``fan_speed``                    filament preset (maximum fan speed)
+``nozzle_temperature``           filament preset
+``bed_temperature``              filament preset, for the bed type
+``filament_diameter``            filament preset
+``extrusion_multiplier``         filament preset (flow ratio)
+``retraction``                   ``false``
+``retraction_distance``          filament or printer preset
+``unretraction_distance``        ``retraction_distance``
+``z_hop``                        ``false``
+``z_hop_distance``               filament or printer preset
+``retraction_minimum_travel``    printer preset (e.g. 1 mm); shorter travels are made without
+                                 retraction and z hop
+===============================  =================================================================
 
 The nozzle diameter and the bed size come from the printer. Only values are taken from the
 presets, not slicer rules such as first layer speeds or cooling by layer time, so a value

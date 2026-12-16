@@ -57,6 +57,7 @@ SETTINGS = {
     "unretraction_distance": ("nonneg", "mm",   "length pushed back after a travel; default: retraction_distance"),
     "z_hop":                 ("bool",   "",     "lift the nozzle when traveling between paths"),
     "z_hop_distance":        ("nonneg", "mm",   "z hop height"),
+    "retraction_minimum_travel": ("nonneg", "mm", "shorter travels are made without retraction and z hop"),
 }
 
 # Defaults when neither the presets nor the settings give a value
@@ -73,13 +74,14 @@ BUILTIN_DEFAULTS = {
     "retraction_distance": 0.8,
     "z_hop": False,
     "z_hop_distance": 0.4,
+    "retraction_minimum_travel": 1.0,
 }
 
 # Settings a Path may override (gc.Path(..., print_speed=30))
 PATH_SETTINGS = (
     "layer_height", "print_speed", "travel_speed", "fan_speed", "nozzle_temperature",
     "bed_temperature", "extrusion_multiplier", "retraction", "retraction_distance",
-    "unretraction_distance", "z_hop", "z_hop_distance",
+    "unretraction_distance", "z_hop", "z_hop_distance", "retraction_minimum_travel",
 )
 
 # Values in effect for the whole object, the same for every Path
@@ -323,6 +325,8 @@ def _preset_defaults(machine, filament, process, bed_type):
     take("retraction_distance", filament, "filament_retraction_length", "filament")
     take("z_hop_distance", machine, "z_hop", "machine")
     take("z_hop_distance", filament, "filament_z_hop", "filament")
+    take("retraction_minimum_travel", machine, "retraction_minimum_travel", "machine")
+    take("retraction_minimum_travel", filament, "filament_retraction_minimum_travel", "filament")
     take("layer_height", process, "layer_height", "process")
     take("print_speed", process, "outer_wall_speed", "process")
     take("travel_speed", process, "travel_speed", "process")

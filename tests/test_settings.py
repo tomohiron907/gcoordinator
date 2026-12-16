@@ -206,12 +206,29 @@ class GCodeSettingsTest(MachineTestBase):
 
     def test_retraction_and_z_hop(self):
         body = self.body(self.save(gc.GCode(cylinder(layers=2), {
-            "machine": A1_MINI, "retraction": True, "z_hop": True})))
+            "machine": A1_MINI, "retraction": True, "z_hop": True, "retraction_minimum_travel": 0})))
         # retract, lift by the machine's z_hop (0.4) over the end of layer 1 (z 0.2),
         # travel lifted to above the start of layer 2 (X/Y are the same, so only Z
         # is written), lower to layer 2 (z 0.4), unretract
         self.assertIn("G1 E-0.8\nG0 Z0.600\nG0 F42000 Z0.800\nG0 Z0.400\nG1 E0.8\n", body)
         self.assertNotIn("G91", body)
+
+    def test_short_travels_are_not_retracted(self):
+        # the layers start at the same X/Y: a travel of 0 mm, shorter than the default 1 mm
+        settings = {"machine": A1_MINI, "retraction": True, "z_hop": True}
+        body = self.body(self.save(gc.GCode(cylinder(layers=2), settings)))
+        self.assertNotIn("G1 E-", body)
+        self.assertNotIn("Z0.600", body)
+        # a 5 mm travel is
+        a = gc.Path([0, 10], [0, 0], [0.2, 0.2])
+        b = gc.Path([10, 10], [5, 15], [0.2, 0.2])
+        body = self.body(self.save(gc.GCode([a, b], settings)))
+        self.assertIn("G1 E-0.8\n", body)
+        # but not when retraction_minimum_travel is longer
+        a.retraction_minimum_travel = 6       # a Path's travel settings are those of the travel after it
+        body = self.body(self.save(gc.GCode([a, b], settings)))
+        self.assertNotIn("G1 E-", body)
+        self.assertEqual(gc.resolve_settings(settings).values["retraction_minimum_travel"], 1.0)
 
     def test_empty_object(self):
         with self.assertRaises(ValueError):
