@@ -85,7 +85,7 @@ PATH_SETTINGS = (
 # Values in effect for the whole object, the same for every Path
 OBJECT_VALUES = ("nozzle_diameter", "filament_diameter", "x_origin", "y_origin")
 
-# Speeds above this are probably still in mm/min (gcoordinator < 1.0)
+# Speeds above this are probably in mm/min (G-code F values) by mistake
 _SUSPICIOUS_SPEED = 1000
 
 
@@ -168,59 +168,10 @@ class Settings:
             raise SettingsError(f"{path} is not valid JSON: {e}") from e
         if not isinstance(data, dict):
             raise SettingsError(f"{path} must contain a JSON object")
-        if "Print" in data or "Hardware" in data:
-            raise SettingsError(
-                f"{path} is a settings file of gcoordinator < 1.0. Convert it with "
-                f"gc.Settings.from_legacy({str(path)!r}).save('settings.json') "
-                "and check the result: speeds are now in mm/s and the fan speed in percent.")
         try:
             return cls(**data)
         except SettingsError as e:
             raise SettingsError(f"{path}: {e}") from e
-
-    @classmethod
-    def from_legacy(cls, data):
-        """
-        Convert the settings of gcoordinator < 1.0 (a dict or a JSON file path):
-        speeds mm/min -> mm/s, fan 0-255 -> percent, Hardware.machine -> machine.
-        The nozzle diameter, bed size and kinematics are dropped (they come from
-        the printer). Every value of the old file is kept, so all of them
-        override the presets: remove the ones you want from the presets.
-        """
-        if not isinstance(data, dict):
-            with open(data, encoding="utf-8") as f:
-                data = json.load(f)
-        p = data.get("Print", {})
-
-        def get(*keys):
-            node = p
-            for k in keys:
-                if not isinstance(node, dict) or k not in node:
-                    return None
-                node = node[k]
-            return node
-
-        speed = lambda v: None if v is None else round(v / 60, 3)   # noqa: E731
-        fan = get("fan_speed", "fan_speed")
-        origin = get("origin")
-        values = {
-            "machine": (data.get("Hardware") or {}).get("machine"),
-            "origin": [origin["x"], origin["y"]] if isinstance(origin, dict) and "x" in origin else None,
-            "layer_height": get("layer", "layer_height"),
-            "print_speed": speed(get("speed", "print_speed")),
-            "travel_speed": speed(get("speed", "travel_speed")),
-            "fan_speed": None if fan is None else round(fan / 255 * 100, 1),
-            "nozzle_temperature": get("temperature", "nozzle_temperature"),
-            "bed_temperature": get("temperature", "bed_temperature"),
-            "filament_diameter": get("nozzle", "filament_diameter"),
-            "extrusion_multiplier": get("extrusion_option", "extrusion_multiplier"),
-            "retraction": get("travel_option", "retraction"),
-            "retraction_distance": get("travel_option", "retraction_distance"),
-            "unretraction_distance": get("travel_option", "unretraction_distance"),
-            "z_hop": get("travel_option", "z_hop"),
-            "z_hop_distance": get("travel_option", "z_hop_distance"),
-        }
-        return cls(**values)
 
     def save(self, path):
         with open(path, "w", encoding="utf-8") as f:

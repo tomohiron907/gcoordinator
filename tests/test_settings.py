@@ -67,36 +67,13 @@ class SettingsObjectTest(unittest.TestCase):
             with self.assertRaises(SettingsError):
                 Settings.load(path)
 
-    def test_legacy_file(self):
-        legacy = {
-            "Print": {
-                "nozzle": {"nozzle_diameter": 0.4, "filament_diameter": 1.75},
-                "layer": {"layer_height": 0.2},
-                "speed": {"print_speed": 2400, "travel_speed": 6000},
-                "origin": {"x": 100, "y": 100},
-                "fan_speed": {"fan_speed": 255},
-                "temperature": {"nozzle_temperature": 240, "bed_temperature": 60},
-                "travel_option": {"retraction": False, "retraction_distance": 4.0,
-                                  "unretraction_distance": 4.0, "z_hop": False, "z_hop_distance": 1.0},
-                "extrusion_option": {"extrusion_multiplier": 1.5},
-            },
-            "Hardware": {"machine": A1_MINI, "bed_size": {"bed_size_x": 210}},
-            "Kinematics": {},
-        }
+    def test_old_file_format_is_an_unknown_setting(self):
         with tempfile_dir() as d:
             path = os.path.join(d, "old.json")
             with open(path, "w") as f:
-                json.dump(legacy, f)
-            with self.assertRaises(SettingsError) as cm:
+                json.dump({"Print": {}, "Hardware": {}}, f)
+            with self.assertRaisesRegex(SettingsError, "unknown setting 'Print'"):
                 Settings.load(path)
-            self.assertIn("from_legacy", str(cm.exception))
-            s = Settings.from_legacy(path)
-        self.assertEqual(s["machine"], A1_MINI)
-        self.assertEqual((s["print_speed"], s["travel_speed"]), (40, 100))   # mm/min -> mm/s
-        self.assertEqual(s["fan_speed"], 100)                               # 255 -> 100 %
-        self.assertEqual(s["origin"], [100, 100])
-        self.assertEqual(s["extrusion_multiplier"], 1.5)
-        self.assertNotIn("nozzle_diameter", s)
 
     def test_as_settings(self):
         self.assertEqual(gc.settings.as_settings({"print_speed": 30})["print_speed"], 30)
