@@ -31,7 +31,7 @@ Based on the information provided so far, the code for outputting G-code using t
     import gcoordinator as gc
     import numpy as np
 
-    gc.load_settings('path/to/your/settings.json')
+    settings = gc.Settings.load('path/to/your/settings.json')
 
     full_object = []
     for layer in range(10):
@@ -46,5 +46,5 @@ Based on the information provided so far, the code for outputting G-code using t
     gc.preview(full_object)
 
 
-    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+    gcode = gc.GCode(full_object, settings)
     gcode.save('path/to/your/test.gcode')

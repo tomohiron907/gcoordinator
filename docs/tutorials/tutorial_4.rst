@@ -54,74 +54,75 @@ Additionally, you can individually configure other settings for each path, such 
     if height == 0:
         wall.extrusion_multiplier = 1.2
         wall.retraction = True
-        wall.print_speed = 3000
+        wall.print_speed = 50      # mm/s
 
 
 
 gcoordinator (Python library)
 -----------------------------
 
-The print settings can be configured in the same way as in the GUI application.
-In the gcoordinator library, the basic settings applied to all paths are managed through the following JSON. 
-Specific configurations for individual paths are also done in the code, as mentioned earlier.
-
-:download:`base_settings.json <../../gcoordinator/settings/base_settings.json>`
-
+The library takes the default print settings from the presets of your printer and filament
+(`OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_ profiles). A settings file names them
+and holds only the values to change:
 
 .. code-block:: JSON
 
     {
-        "Print":{
-            "nozzle": {
-                "filament_diameter": 1.75
-            },
-            "layer": {
-                "layer_height": 0.2
-            },
-            "speed": {
-                "print_speed": 10000,
-                "travel_speed": 15000
-            },
-            "fan_speed": {
-                "fan_speed": 255
-            },
-            "temperature": {
-                "nozzle_temperature": 200,
-                "bed_temperature": 50
-            },
-            "travel_option": {
-                "retraction": false,
-                "retraction_distance": 2.0,
-                "unretraction_distance": 2.0,
-                "z_hop": false,
-                "z_hop_distance": 0.4
-            },
-            "extrusion_option": {
-                "extrusion_multiplier": 1.0,
-                "absolute_extrusion": false
-            }
-        },
-        "Hardware": {
-            "machine": "Bambu Lab A1 mini 0.4 nozzle"
-        }
+        "machine": "Bambu Lab A1 mini 0.4 nozzle",
+        "filament": "Bambu PETG Basic",
+        "bed_type": "Cool Plate",
+        "nozzle_temperature": 245,
+        "print_speed": 60
     }
-
-The printer is named in ``Hardware.machine`` (or with ``gc.GCode(full_object, machine=...)``).
-Its bed size and nozzle diameter come from the printer, so they are not part of the settings.
-Objects are placed at the center of the bed; to place them elsewhere, add
-
-.. code-block:: JSON
-
-    "origin": {"x": 100, "y": 100}
-
-to ``Print``. ``Print.nozzle.nozzle_diameter``, ``Hardware.bed_size``, ``Hardware.kinematics``
-and ``Kinematics`` of older settings files are ignored with a warning.
-
-By downloading and adjusting the JSON file, specifying its path in advance allows it to be loaded as the global print settings.
 
 .. code-block:: python
 
     import gcoordinator as gc
-    gc.load_settings("path/to/base_settings.json")
 
-When using a GUI application, there's no need to specify the JSON path, as the values of the parameter tree are retrieved directly.
+    settings = gc.Settings.load("settings.json")
+    gcode = gc.GCode(full_object, settings)
+    gcode.save("output.gcode")
+    gc.show_settings(settings)   # every value in effect and where it came from
+
+The same can be written in code:
+
+.. code-block:: python
+
+    settings = gc.Settings(machine="Bambu Lab A1 mini 0.4 nozzle",
+                           filament="Bambu PETG Basic", nozzle_temperature=245)
+    gcode = gc.GCode(full_object, settings)
+
+Values are resolved in this order, later winning: preset (printer, filament, process),
+settings, Path attribute, per segment value. Units are mm, mm/s and °C; ``fan_speed`` is in percent.
+
+============================  =================================================================
+Setting                       Default
+============================  =================================================================
+``machine``                   (required) ``gc.list_machines(search="...")``
+``filament``                  the printer's default; ``gc.list_filaments(machine)``
+``bed_type``                  the printer's default; ``gc.list_bed_types()``
+``origin``                    ``[x, y]``; the bed center
+``layer_height``              process preset
+``print_speed``               process preset (outer wall speed)
+``travel_speed``              process preset
+``fan_speed``                 filament preset (maximum fan speed)
+``nozzle_temperature``        filament preset
+``bed_temperature``           filament preset, for the bed type
+``filament_diameter``         filament preset
+``extrusion_multiplier``      filament preset (flow ratio)
+``retraction``                ``false``
+``retraction_distance``       filament or printer preset
+``unretraction_distance``     ``retraction_distance``
+``z_hop``                     ``false``
+``z_hop_distance``            filament or printer preset
+============================  =================================================================
+
+The nozzle diameter and the bed size come from the printer. Only values are taken from the
+presets, not slicer rules such as first layer speeds or cooling by layer time, so a value
+set on a Path is always used as it is.
+
+Settings files of gcoordinator before 1.0 can be converted:
+
+.. code-block:: python
+
+    gc.Settings.from_legacy("old_settings.json").save("settings.json")

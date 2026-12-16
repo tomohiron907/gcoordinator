@@ -1,6 +1,32 @@
 Release Notes
 =============
 
+gcoordinator ver1.0.0 (unreleased)
+----------------------------------
+
+The printer is now required, and the print settings come from its presets.
+This release is not compatible with earlier ones.
+
+- ``gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")``: the start/end G-code,
+  bed size and nozzle diameter come from the printer's OrcaSlicer profile, and the default
+  temperatures, speeds, fan, retraction and flow from its filament and process presets.
+  ``filament="Bambu PETG Basic"`` and ``bed_type="Cool Plate"`` choose the filament and the bed.
+- Settings are passed explicitly: ``gc.GCode(full_object, gc.Settings.load("settings.json"))``.
+  ``gc.load_settings()`` and the ``.temp_config.json`` file are gone.
+- The settings file is flat and holds only the values to change from the presets.
+  Convert an old file with ``gc.Settings.from_legacy("old.json").save("settings.json")``.
+- Units: speeds in mm/s (were mm/min), ``fan_speed`` in percent (was 0-255).
+- ``gc.show_settings()`` lists the values in effect and where each came from;
+  ``gc.list_filaments(machine)`` and ``gc.list_bed_types()`` list the choices.
+- Printers OrcaSlicer does not know, or modified ones, are defined with ``machine.json``
+  (see the Start, End G-code tutorial).
+- ``GCode`` no longer modifies the Paths given to it, so the same Paths can be exported for
+  several printers or settings.
+- Fixed: after a path with another temperature or fan speed, the next path's value is set again.
+- The heating at the start uses the first path's temperatures.
+- The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
+
+
 gcoordinator ver0.0.24
 ----------------------
 

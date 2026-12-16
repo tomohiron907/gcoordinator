@@ -2,7 +2,7 @@ import math
 import numpy as np
 import gcoordinator as gc
 
-gc.load_settings("sample_settings/settings.json")
+settings = gc.Settings.load("sample_settings/settings.json")   # Bambu Lab A1 mini, PLA
 
 LAYER = 40
 
@@ -18,5 +18,5 @@ for height in range(LAYER):
     full_object.append(infill)
 gc.preview(full_object)
 
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode = gc.GCode(full_object, settings)
 gcode.save('fcylinder.gcode')
