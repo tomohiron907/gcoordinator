@@ -66,7 +66,7 @@ def _implicit(boundary, equation, step, settings):
     field = equation(X, Y, z_height) * mask
     infill = [Path(v[:, 0], v[:, 1], np.full(len(v), z_height), **settings)
               for v in contour_generator(x=x, y=y, z=field).lines(0.0)]
-    return sort_paths(infill)
+    return sort_paths(infill, reverse=True)
 
 
 def _clip_scanline(y_val, polygons, lo_x, hi_x):
@@ -117,7 +117,7 @@ def _lines(boundary, families, settings):
                     [z_height, z_height],
                     **settings,
                 ))
-    return sort_paths(infill)
+    return sort_paths(infill, reverse=True)
 
 
 class Infill:

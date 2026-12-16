@@ -57,7 +57,7 @@ unless the settings give another `origin`.
 
 `paths` is a list of all the Paths, in printing order; it may contain lists of Paths (such as
 the result of `gc.Infill`). The nozzle travels from the end of each Path to the start of the next.
-`gc.sort_paths(paths)` reorders Paths to shorten the travels.
+`gc.sort_paths(paths)` reorders Paths to shorten the travels (`reverse=True` may also print a Path backwards; Infill does this, so its lines zigzag).
 
 ## Settings of a Path
 A Path can override any per-path setting, for itself only:
@@ -239,7 +239,7 @@ wall = gc.Path(x, y, z)
 設定で`origin`を指定しない限り，(0, 0)はベッドの中央です．
 
 `paths`は，印刷する全てのPathを印刷順に並べたリストです．`gc.Infill`の結果のようなPathのリストを入れ子で含めても構いません．
-各Pathの終点から次のPathの始点へは自動でトラベルします．`gc.sort_paths(paths)`で，トラベルが短くなるように並べ替えられます．
+各Pathの終点から次のPathの始点へは自動でトラベルします．`gc.sort_paths(paths)`で，トラベルが短くなるように並べ替えられます（`reverse=True`ではPathを逆向きにも印刷します．インフィルはこれでジグザグに印刷されます）．
 
 ## Pathの設定
 Pathごとの設定は，そのPathだけ上書きできます．

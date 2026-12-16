@@ -169,13 +169,27 @@ def flatten(paths):
     return out
 
 
-def sort_paths(paths):
+def _reversed(path):
+    """The path printed from its end to its start, with the same settings."""
+    settings = dict(path.settings)
+    for key in PER_POINT_SETTINGS:
+        value = settings.get(key)
+        if value is not None and np.ndim(value) > 0:
+            # value i is for the segment from point i to i + 1; the last one is unused
+            value = np.asarray(value)
+            settings[key] = np.concatenate([value[:-1][::-1], value[-1:]])
+    return Path(path.x[::-1], path.y[::-1], path.z[::-1], **settings)
+
+
+def sort_paths(paths, reverse=False):
     """
     The paths in nearest neighbor order: starting with the first, each next path
     is the one whose start is closest to the end of the previous one.
 
     Args:
         paths: a Path or (nested) list of Paths.
+        reverse (bool): also print a path backwards (end first) when its end is
+            closer, as for infill lines; such a path is a new, reversed Path.
 
     Returns:
         list of Path (the same Path objects, reordered).
@@ -186,12 +200,20 @@ def sort_paths(paths):
     starts = np.array([p.start_coord for p in remaining])
     ends = np.array([p.end_coord for p in remaining])
     left = np.ones(len(remaining), dtype=bool)
-    order = [0]
+    order, flipped = [0], [False]
     left[0] = False
     for _ in range(len(remaining) - 1):
-        d = np.linalg.norm(starts - ends[order[-1]], axis=1)
+        here = starts[order[-1]] if flipped[-1] else ends[order[-1]]
+        d = np.linalg.norm(starts - here, axis=1)
         d[~left] = np.inf
-        i = int(np.argmin(d))
+        i, flip = int(np.argmin(d)), False
+        if reverse:
+            d_end = np.linalg.norm(ends - here, axis=1)
+            d_end[~left] = np.inf
+            j = int(np.argmin(d_end))
+            if d_end[j] < d[i]:
+                i, flip = j, True
         order.append(i)
+        flipped.append(flip)
         left[i] = False
-    return [remaining[i] for i in order]
+    return [_reversed(remaining[i]) if f else remaining[i] for i, f in zip(order, flipped)]

@@ -70,7 +70,8 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 
 ## Other functions
 
-- `gc.sort_paths(paths) -> list`: nearest-neighbor order, starting with the first Path.
+- `gc.sort_paths(paths, reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
+  `reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
 - `gc.preview(paths)`: show the paths (G-coordinator app or the gcoordinator VSCode extension).
 
 ## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)
