@@ -25,6 +25,15 @@ from gcoordinator.machines  import (MachineProfileError, list_filaments, list_ma
                                     show_machine_gcode)
 from gcoordinator.preview   import preview
 
+
+
+def __getattr__(name):
+    # names of gcoordinator 0.x: explain what replaced them
+    from gcoordinator import _v0
+    _v0.raise_if_removed("module", name)
+    raise AttributeError(f"module 'gcoordinator' has no attribute '{name}'")
+
+
 __all__ = [
     "Path", "sort_paths", "Transform", "Infill", "GCode", "preview",
     "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",

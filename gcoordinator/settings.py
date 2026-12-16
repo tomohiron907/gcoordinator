@@ -168,6 +168,9 @@ class Settings:
             raise SettingsError(f"{path} is not valid JSON: {e}") from e
         if not isinstance(data, dict):
             raise SettingsError(f"{path} must contain a JSON object")
+        if "Print" in data or "Hardware" in data:
+            from gcoordinator import _v0
+            raise SettingsError(_v0.old_settings_file(path))
         try:
             return cls(**data)
         except SettingsError as e:

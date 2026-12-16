@@ -2,6 +2,7 @@ import warnings
 
 import numpy as np
 
+from gcoordinator import _v0
 from gcoordinator.path import flatten
 from gcoordinator.settings import resolve_settings
 
@@ -87,8 +88,12 @@ class GCode:
             if text is not None and not isinstance(text, str):
                 raise TypeError(f"{name} must be the G-code text (str), got {type(text).__name__}; "
                                 "read a file with open(path).read()")
-        self.start_gcode = start_gcode
-        self.end_gcode = end_gcode
+        self._start_gcode = start_gcode
+        self._end_gcode = end_gcode
+
+    def __getattr__(self, name):
+        _v0.raise_if_removed("GCode", name)
+        raise AttributeError(f"'GCode' object has no attribute '{name}'")
 
     # -- public -------------------------------------------------------------
 
@@ -155,7 +160,7 @@ class GCode:
         printer's start G-code heats the bed/nozzle itself, the heating
         commands of _initial_settings() are skipped.
         """
-        needed = tuple(w for w, text in (("start", self.start_gcode), ("end", self.end_gcode))
+        needed = tuple(w for w, text in (("start", self._start_gcode), ("end", self._end_gcode))
                        if text is None)
         rendered = {}
         if needed:
@@ -171,12 +176,12 @@ class GCode:
                      f';===== end of start gcode =====\n')
             skip_heating = self.machine.start_heats(rendered['start'])
         else:
-            start = self.start_gcode
+            start = self._start_gcode
         if 'end' in rendered:
             end = (f'\n;===== end gcode: {name} ({self.machine.end_source}) =====\n'
                    f'{rendered["end"]}\n')
         else:
-            end = self.end_gcode
+            end = self._end_gcode
         return start, end, skip_heating
 
     def _check_volumetric_speed(self, settings) -> None:

@@ -12,6 +12,7 @@ import difflib
 
 import numpy as np
 
+from gcoordinator import _v0
 from gcoordinator.settings import OBJECT_VALUES, PATH_SETTINGS, SettingsError, check_value
 
 # settings that also take one value per point (segment i, from point i to
@@ -107,6 +108,7 @@ class Path:
         # only called when the normal lookup fails: settings the path does not give
         if name in _ALL_SETTINGS:
             return self.__dict__.get("settings", {}).get(name)
+        _v0.raise_if_removed("Path", name)
         raise AttributeError(f"'Path' object has no attribute '{name}'")
 
     def __repr__(self):
@@ -115,6 +117,9 @@ class Path:
 
 
 def _unknown_setting_message(name):
+    old = _v0.message("Path", name)
+    if old:
+        return old
     if name in OBJECT_VALUES:
         where = {
             "nozzle_diameter": "it comes from the printer (machine)",

@@ -8,6 +8,7 @@ returns new Paths of the same shape; the settings of each Path are kept.
 
 import numpy as np
 
+from gcoordinator import _v0
 from gcoordinator.path import Path
 
 
@@ -63,11 +64,11 @@ def _offset_path(path, distance):
     return _with_coords(path, out_x, out_y, path.z)
 
 
-class Transform:
+class Transform(metaclass=_v0.RemovedNames):
     """Transformations of Paths (see the module docstring)."""
 
     @staticmethod
-    def move(paths, x=0.0, y=0.0, z=0.0):
+    def move(paths, x=0.0, y=0.0, z=0.0, **rotation):
         """
         Translate.
 
@@ -78,6 +79,10 @@ class Transform:
         Returns:
             the moved Path(s), in the same shape as paths.
         """
+        if rotation:
+            if set(rotation) <= {"roll", "pitch", "yaw"}:
+                raise TypeError(_v0.message_text(_v0.MOVE_ROTATION))
+            raise TypeError(f"Transform.move() got unexpected keyword arguments: {', '.join(rotation)}")
         return _map(paths, lambda p: _with_coords(p, p.x + x, p.y + y, p.z + z))
 
     @staticmethod

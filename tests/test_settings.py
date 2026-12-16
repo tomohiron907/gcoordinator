@@ -67,14 +67,6 @@ class SettingsObjectTest(unittest.TestCase):
             with self.assertRaises(SettingsError):
                 Settings.load(path)
 
-    def test_old_file_format_is_an_unknown_setting(self):
-        with tempfile_dir() as d:
-            path = os.path.join(d, "old.json")
-            with open(path, "w") as f:
-                json.dump({"Print": {}, "Hardware": {}}, f)
-            with self.assertRaisesRegex(SettingsError, "unknown setting 'Print'"):
-                Settings.load(path)
-
     def test_as_settings(self):
         self.assertEqual(gc.settings.as_settings({"print_speed": 30})["print_speed"], 30)
         self.assertEqual(gc.settings.as_settings(None).to_dict(), {})
