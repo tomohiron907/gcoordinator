@@ -172,14 +172,21 @@ class GCodeSettingsTest(MachineTestBase):
         return out.split(";===== end of start gcode =====")[1].split(";===== end gcode:")[0]
 
     def test_units(self):
-        g = gc.GCode(cylinder(layers=2), machine=A1_MINI)
-        paths = g.full_object
+        paths = cylinder(layers=2)
         paths[0].print_speed = 25            # mm/s
         paths[0].fan_speed = 50              # %
-        body = self.body(self.save(g))
+        body = self.body(self.save(gc.GCode(paths, machine=A1_MINI)))
         self.assertIn("G1 F1500 X", body)    # 25 mm/s
         self.assertIn("M106 S128", body)     # 50 %
         self.assertIn("G0 F42000 X", body)   # travel 700 mm/s
+
+    def test_travel_uses_the_settings_of_the_path_before_it(self):
+        paths = cylinder(layers=2)
+        paths[0].travel_speed = 100
+        paths[1].travel_speed = 200          # the last path has no travel after it
+        body = self.body(self.save(gc.GCode(paths, machine=A1_MINI)))
+        self.assertIn("G0 F6000 X", body)
+        self.assertNotIn("G0 F12000 X", body)
 
     def test_segment_speed(self):
         paths = cylinder(layers=1)
@@ -194,7 +201,7 @@ class GCodeSettingsTest(MachineTestBase):
         self.assertIsNone(paths[0].nozzle_temperature)
         # the same paths with other settings
         g = gc.GCode(paths, {"machine": A1_MINI, "nozzle_temperature": 230})
-        self.assertEqual(g.full_object[0].nozzle_temperature, 230)
+        self.assertEqual(g.path_settings(paths[0])["nozzle_temperature"], 230)
         self.assertIsNone(paths[0].nozzle_temperature)
 
     def test_path_value_wins_and_reverts(self):

@@ -65,10 +65,7 @@ def path_settings():
 
 
 def gcode_text(paths, **kwargs):
-    g = gc.GCode(paths, machine=A1_MINI, **kwargs)
-    g.save("out.gcode")
-    with open("out.gcode", encoding="utf-8", newline="") as f:
-        return f.read()
+    return gc.GCode(paths, machine=A1_MINI, **kwargs).to_string()
 
 
 CASES = {

@@ -349,7 +349,7 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn("Bambu PETG Basic", gc.list_filaments(A1_MINI_02))
         g = gc.GCode(cylinder(), machine=A1_MINI_02, filament="Bambu PETG Basic")
         self.assertEqual(g.resolved.filament_name, "Bambu PETG Basic @System")
-        self.assertEqual(g.default_settings["nozzle_temperature"], 240)
+        self.assertEqual(g.resolved.values["nozzle_temperature"], 240)
 
     def test_unknown_filament(self):
         with self.assertRaises(gc.MachineProfileError) as cm:
@@ -369,29 +369,25 @@ class A1MiniProfileTest(MachineTestBase):
         with self.assertRaises(gc.SettingsError):
             gc.GCode(cylinder(), machine=A1_MINI, bed_type="Glass")
 
-    def test_explicit_files_win(self):
-        with open("my_start.txt", "w") as f:
-            f.write("; my start\n")
-        g = gc.GCode(cylinder(), machine=A1_MINI)
-        g.start_gcode("my_start.txt")
+    def test_explicit_start_gcode_wins(self):
+        g = gc.GCode(cylinder(), machine=A1_MINI, start_gcode="; my start\n")
         out = self.save(g)
         self.assertTrue(out.startswith("; my start\n"))
         self.assertIn("M109 S220", out)              # gcoordinator heats again
         self.assertIn(f";===== end gcode: {A1_MINI}", out)  # end G-code still from the machine
 
-    def test_explicit_file_avoids_unrenderable_template(self):
-        # a start template that cannot be rendered is not needed when a file replaces it
+    def test_explicit_start_gcode_avoids_unrenderable_template(self):
+        # a start template that cannot be rendered is not needed when text replaces it
         d = gc.machines.override_dir(A1_MINI)
         os.makedirs(d)
         with open(os.path.join(d, "start_gcode.txt"), "w") as f:
             f.write("M190 S[no_such_variable]\n")
         with self.assertRaises(gc.MachineProfileError):
             self.save(gc.GCode(cylinder(), machine=A1_MINI))
-        with open("my_start.txt", "w") as f:
-            f.write("; my start\n")
-        g = gc.GCode(cylinder(), machine=A1_MINI)
-        g.start_gcode("my_start.txt")
+        g = gc.GCode(cylinder(), machine=A1_MINI, start_gcode="; my start\n")
         self.assertTrue(self.save(g).startswith("; my start\n"))
+        with self.assertRaisesRegex(TypeError, "G-code text"):
+            gc.GCode(cylinder(), machine=A1_MINI, start_gcode=123)
 
     def test_settings_file(self):
         path = self.write_settings(machine=A1_MINI, bed_temperature=75, origin=[50, 60])
@@ -425,14 +421,14 @@ class A1MiniProfileTest(MachineTestBase):
                          [(0, 0), (300, 0), (300, 300), (0, 300)])
 
     def test_nozzle_diameter_from_machine(self):
-        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI).default_settings["nozzle_diameter"], 0.4)
-        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI_02).default_settings["nozzle_diameter"], 0.2)
+        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI).resolved.values["nozzle_diameter"], 0.4)
+        self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI_02).resolved.values["nozzle_diameter"], 0.2)
 
     def test_custom_machine(self):
         self.make_custom_machine("My Own Printer")
         self.assertIn("My Own Printer", gc.list_machines())
         g = gc.GCode(cylinder(), machine="My Own Printer")
-        self.assertEqual(g.default_settings["nozzle_diameter"], 0.6)
+        self.assertEqual(g.resolved.values["nozzle_diameter"], 0.6)
         self.assertIsNone(g.resolved.filament_name)
         out = self.save(g)
         self.assertIn("; start My Own Printer bed 60", out)   # gcoordinator defaults
@@ -441,7 +437,7 @@ class A1MiniProfileTest(MachineTestBase):
         # only printer-independent filaments fit a custom machine
         self.assertEqual(gc.list_filaments("My Own Printer"), ["Bambu PETG Basic", "Generic PLA"])
         g = gc.GCode(cylinder(), machine="My Own Printer", filament="Generic PLA")
-        self.assertEqual(g.default_settings["nozzle_temperature"], 215)
+        self.assertEqual(g.resolved.values["nozzle_temperature"], 215)
 
     def test_custom_machine_needs_machine_json(self):
         self.make_custom_machine("My Own Printer", machine_json=False)
@@ -454,7 +450,7 @@ class A1MiniProfileTest(MachineTestBase):
         self.write_machine_json("A1 mini 1.2", {"inherits": A1_MINI, "nozzle_diameter": 1.2})
         self.assertIn("A1 mini 1.2", gc.list_machines())
         g = gc.GCode(cylinder(), machine="A1 mini 1.2")
-        self.assertEqual(g.default_settings["nozzle_diameter"], 1.2)
+        self.assertEqual(g.resolved.values["nozzle_diameter"], 1.2)
         out = self.save(g)
         start = start_part(out)
         self.assertIn(f";===== start gcode: A1 mini 1.2 (inherited from '{A1_MINI}': OrcaSlicer vTEST)", start)
