@@ -30,6 +30,8 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 
 - (0, 0) is the bed center unless the settings give `origin=[x, y]` (machine coordinates of the object's (0, 0)).
 - z is absolute height in mm; put layer k (k = 0, 1, ...) at `(k + 1) * layer_height`.
+- The extrusion is computed from the `layer_height` setting (default: the process preset, e.g. 0.2),
+  not from the z values: if the layers are 0.3 mm apart, set `layer_height=0.3` too.
 - Each Path is printed from its first point to its last; a closed loop repeats its first point at the end
   (`np.linspace(0, 2*np.pi, n)` does this).
 - The nozzle travels from the end of each Path to the start of the next.
@@ -38,7 +40,8 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 
 - x, y, z: 1-D sequences of the same length, at least 2 points.
 - Properties: `coords` ((n, 3) array), `start_coord`, `end_coord`, `center`, `settings` (dict of the settings it gives).
-- Settings (keyword arguments or attributes, `p.print_speed = 30`; unset ones read `None`):
+- Settings (keyword arguments or attributes, `p.print_speed = 30`; unset ones read `None`;
+  `p.print_speed = None` removes it, so the default applies again):
   `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`,
   `extrusion_multiplier`, `retraction` (bool), `retraction_distance`, `unretraction_distance`,
   `z_hop` (bool), `z_hop_distance`, `retraction_minimum_travel`, `travel_path`.
@@ -49,7 +52,9 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
   A Path's `extrusion_multiplier` replaces the filament preset's flow ratio.
 - `retraction`, `z_hop`, `travel_speed`, `travel_path` apply to the travel AFTER the Path.
 - `travel_path = gc.Travel(xs, ys, zs)`: the route of that travel (no extrusion; >= 1 point; a tuple
-  (xs, ys, zs) also works). Then the next Path's start. Its z values are used as given: no z hop added.
+  (xs, ys, zs) also works). Then the next Path's start. Its z values are used as given: no z hop added,
+  and the moves between points are straight lines, so to leave or reach a Path vertically, add the
+  point above its end / the next start.
   `Transform.move/rotate/scale` take a Travel, and move a Path's travel_path with it.
   Never put a Travel in the list of Paths (TypeError); a Path as travel_path is an error too.
 - Unknown names and invalid values raise errors (AttributeError with "did you mean", SettingsError).
@@ -57,8 +62,22 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 
 ## gc.Infill (each returns a list of Paths, nearest-neighbor ordered)
 
-Boundary: a Path or a list of Paths; several Paths form one region by the even-odd rule (inner path = hole).
-Extra keyword arguments are Path settings set on every infill Path (e.g. `print_speed=60`).
+Boundary: closed Path(s) at the layer's z; the infill is at the same z. A list of Paths is one region
+by the even-odd rule: `[outer, hole]` fills the ring between them and leaves the hole empty.
+The infill does not take the boundary Paths' settings: extra keyword arguments are Path settings
+set on every infill Path (e.g. `print_speed=60`).
+The infill reaches the boundary line itself (the wall's center line). To keep it off the walls,
+shrink the region: offset the outer wall inward and the hole's wall outward (closed counterclockwise
+loops, as `np.linspace(0, 2*np.pi, n)` makes them):
+
+```python
+t = np.linspace(0, 2 * np.pi, 100)
+z = np.full_like(t, 0.2)
+outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z)
+hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z)
+region = [gc.Transform.offset(outer, -0.4), gc.Transform.offset(hole, 0.4)]   # 0.4 = nozzle diameter
+layer = [outer, hole, gc.Infill.gyroid(region, infill_distance=4, print_speed=60)]
+```
 
 - `gc.Infill.gyroid(boundary, infill_distance=1, value=0, **settings)`
 - `gc.Infill.schwartz_p(boundary, infill_distance=1, value=0, **settings)`
@@ -86,7 +105,9 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 ## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)
 
 - A printer is required: `machine=` or `"machine"` in the settings.
-- `.save(file_path)`, `.to_string()`, `.resolved` (settings in effect; `.resolved.show()` prints them).
+- `.save(file_path)`, `.to_string()`, `.resolved` (settings in effect; `.resolved.show()` prints them),
+  `.path_settings(path)` (every setting in effect for a Path), `.print_info()` (first layer bounding
+  box, max z, layer count).
 - `.save("x.gcode.3mf")` (Bambu Lab printers only): a Bambu Lab print file for Bambu Connect, with
   layer / progress info for the printer's screen. Other printers raise ValueError; use `.gcode`.
 - `start_gcode` / `end_gcode`: G-code text replacing the printer's start/end G-code.
@@ -99,7 +120,8 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 
 Resolution, later wins: built-in defaults < OrcaSlicer presets (printer, filament, process) < settings < Path settings.
 
-- `gc.Settings(**values)`, `gc.Settings.load("settings.json")`, `.save(path)`, `.updated(**values)`; or pass a dict or a JSON path to GCode.
+- `gc.Settings(**values)`, `gc.Settings.load("settings.json")`, `.save(path)`, `.updated(**values)`,
+  `.get(key)`, `.to_dict()`; or pass a dict or a JSON path to GCode.
 - Keys: `machine`, `filament`, `bed_type`, `origin` ([x, y]), `layer_height`, `print_speed`, `travel_speed`,
   `fan_speed`, `nozzle_temperature`, `bed_temperature`, `filament_diameter`, `extrusion_multiplier`,
   `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`,
@@ -139,4 +161,5 @@ Example settings.json:
 - Closed loops need the first point repeated at the end.
 - Coordinates are relative to the bed center: a 180 mm bed allows x and y in -90..90 (minus the object's size).
 - Infill of a ring: pass `[outer, inner]` as one boundary, not two separate calls.
+- Layers spaced differently from `layer_height` without setting it: wrong extrusion, no error.
 - There is no PathList: use plain lists; to set a setting on many Paths, loop: `for p in paths: p.print_speed = 20`.
