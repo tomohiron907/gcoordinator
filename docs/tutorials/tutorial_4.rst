@@ -138,6 +138,8 @@ A Path overrides the settings for itself only, with keyword arguments or attribu
 - The line is as wide as the nozzle; make it wider or narrower with ``extrusion_multiplier``.
   A Path's value replaces the filament preset's flow ratio.
 - ``retraction``, ``z_hop``, ``travel_speed`` and ``travel_path`` apply to the travel after the Path.
+  ``travel_path`` is a ``gc.Travel(x, y, z)``: the points the travel goes through, without
+  printing, before the start of the next Path. Its heights are used as they are (no z hop).
 - A misspelled setting name or an invalid value is an error.
 - ``nozzle_diameter``, ``filament_diameter`` and ``origin`` are the same for the whole object
   and cannot be set on a Path.

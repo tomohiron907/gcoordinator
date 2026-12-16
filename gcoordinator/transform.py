@@ -1,6 +1,7 @@
 """
 Transformations of Paths. Each takes a Path or a (nested) list of Paths and
 returns new Paths of the same shape; the settings of each Path are kept.
+move, rotate and scale also take a Travel (and a Path's travel_path moves with it).
 
     wall = gc.Transform.move(wall, x=10)
     layer = gc.Transform.rotate(layer, np.pi / 6)
@@ -9,18 +10,30 @@ returns new Paths of the same shape; the settings of each Path are kept.
 import numpy as np
 
 from gcoordinator import _v0
-from gcoordinator.path import Path
+from gcoordinator.path import Path, Travel
 
 
 def _with_coords(path, x, y, z):
-    """A new Path at the given coordinates, with the settings of path."""
+    """A new Path (or Travel) at the given coordinates, with the settings of path."""
+    if isinstance(path, Travel):
+        return Travel(x, y, z)
     return Path(x, y, z, **path.settings)
 
 
-def _map(paths, fn):
-    """Apply fn to every Path of paths, keeping the nesting of the lists."""
-    if isinstance(paths, Path):
+def _map(paths, fn, travel=True):
+    """
+    Apply fn to every Path (and Travel) of paths, keeping the nesting of the
+    lists. A Path's travel_path is transformed with it.
+    """
+    if isinstance(paths, Travel):
+        if not travel:
+            raise TypeError("this transform does not take a gc.Travel")
         return fn(paths)
+    if isinstance(paths, Path):
+        out = fn(paths)
+        if travel and paths.travel_path is not None:
+            out.travel_path = fn(paths.travel_path)
+        return out
     if isinstance(paths, (list, tuple)):
         return [_map(p, fn) for p in paths]
     raise TypeError(f"expected a Path or a list of Paths, got {type(paths).__name__}")
@@ -137,4 +150,4 @@ class Transform(metaclass=_v0.RemovedNames):
         Returns:
             the offset Path(s), in the same shape as paths.
         """
-        return _map(paths, lambda p: _offset_path(p, distance))
+        return _map(paths, lambda p: _offset_path(p, distance), travel=False)

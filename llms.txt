@@ -44,7 +44,11 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 - `print_speed` and `extrusion_multiplier` may be arrays as long as x (segment i, point i -> i+1, uses value i).
 - Line width = nozzle diameter; make lines wider/narrower with `extrusion_multiplier` (1.5 = 50% more).
   A Path's `extrusion_multiplier` replaces the filament preset's flow ratio.
-- `retraction`, `z_hop`, `travel_speed`, `travel_path=(xs, ys, zs)` apply to the travel AFTER the Path.
+- `retraction`, `z_hop`, `travel_speed`, `travel_path` apply to the travel AFTER the Path.
+- `travel_path = gc.Travel(xs, ys, zs)`: the route of that travel (no extrusion; >= 1 point; a tuple
+  (xs, ys, zs) also works). Then the next Path's start. Its z values are used as given: no z hop added.
+  `Transform.move/rotate/scale` take a Travel, and move a Path's travel_path with it.
+  Never put a Travel in the list of Paths (TypeError); a Path as travel_path is an error too.
 - Unknown names and invalid values raise errors (AttributeError with "did you mean", SettingsError).
   `nozzle_diameter`, `filament_diameter`, `x_origin`/`y_origin` cannot be set on a Path.
 

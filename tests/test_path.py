@@ -91,6 +91,44 @@ class PathSettingsTest(unittest.TestCase):
         self.assertEqual(p.travel_path[0].tolist(), [1, 2])
         with self.assertRaises(gc.SettingsError):
             p.travel_path = ([1, 2], [3], [5, 5])
+        self.assertIsInstance(p.travel_path, gc.Travel)       # (x, y, z) becomes a Travel
+
+    def test_travel(self):
+        t = gc.Travel([0, 10], [0, 5], [3, 3])
+        self.assertEqual(t.coords.tolist(), [[0, 0, 3], [10, 5, 3]])
+        x, y, z = t
+        self.assertEqual(z.tolist(), [3, 3])
+        self.assertEqual(gc.Travel(1, 2, 3).coords.tolist(), [[1, 2, 3]])   # one point is fine
+        p = square()
+        p.travel_path = t
+        self.assertIs(p.travel_path, t)
+        self.assertEqual(pickle.loads(pickle.dumps(p)).travel_path.x.tolist(), [0, 10])
+        with self.assertRaisesRegex(ValueError, "same length"):
+            gc.Travel([0, 1], [0], [3, 3])
+        with self.assertRaisesRegex(gc.SettingsError, "a Path is printed"):
+            p.travel_path = square()
+
+    def test_travel_is_not_printed(self):
+        t = gc.Travel([0, 10], [0, 5], [3, 3])
+        for paths in ([square(), t], t):
+            with self.assertRaisesRegex(TypeError, "travel_path"):
+                flatten(paths)               # GCode, sort_paths and preview read paths with it
+            with self.assertRaisesRegex(TypeError, "travel_path"):
+                gc.sort_paths(paths)
+
+    def test_transform_travel(self):
+        t = gc.Travel([0, 10], [0, 0], [3, 3])
+        self.assertEqual(gc.Transform.move(t, x=1, z=1).coords.tolist(), [[1, 0, 4], [11, 0, 4]])
+        np.testing.assert_allclose(gc.Transform.rotate(t, np.pi / 2).coords, [[0, 0, 3], [0, 10, 3]],
+                                   atol=1e-12)
+        with self.assertRaises(TypeError):
+            gc.Transform.offset(t, 1)
+        # a Path's travel_path moves with it
+        p = square()
+        p.travel_path = t
+        moved = gc.Transform.move(p, x=5)
+        self.assertEqual(moved.travel_path.x.tolist(), [5, 15])
+        self.assertEqual(p.travel_path.x.tolist(), [0, 10])          # the original is unchanged
 
     def test_copy_and_pickle(self):
         p = gc.Path([0, 1], [0, 0], [0.2, 0.2], print_speed=30)

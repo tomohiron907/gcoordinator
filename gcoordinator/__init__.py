@@ -16,7 +16,7 @@ gcoordinator: write 3D printing paths in Python and turn them into G-code::
     gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("cylinder.gcode")
 """
 
-from gcoordinator.path      import Path, sort_paths
+from gcoordinator.path      import Path, Travel, sort_paths
 from gcoordinator.transform import Transform
 from gcoordinator.infill    import Infill
 from gcoordinator.gcode     import GCode, PrintableAreaError
@@ -35,7 +35,7 @@ def __getattr__(name):
 
 
 __all__ = [
-    "Path", "sort_paths", "Transform", "Infill", "GCode", "PrintableAreaError", "preview",
+    "Path", "Travel", "sort_paths", "Transform", "Infill", "GCode", "PrintableAreaError", "preview",
     "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",
     "list_machines", "list_vendors", "list_filaments", "list_bed_types", "show_machine_gcode",
 ]

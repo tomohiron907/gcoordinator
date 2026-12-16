@@ -7,7 +7,7 @@ gcoordinator.path module
 ------------------------
 
 .. automodule:: gcoordinator.path
-   :members: Path, sort_paths
+   :members: Path, Travel, sort_paths
 
 gcoordinator.infill module
 --------------------------

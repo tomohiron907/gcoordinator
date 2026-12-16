@@ -413,9 +413,9 @@ class GCode:
     def _travel_points(path, s, next_path):
         """(x, y, z) of the points a travel goes through after path: travel_path, then next_path's start."""
         tp = s["travel_path"]
-        tx = [] if tp is None else list(tp[0])
-        ty = [] if tp is None else list(tp[1])
-        tz = [] if tp is None else list(tp[2])
+        tx = [] if tp is None else list(tp.x)
+        ty = [] if tp is None else list(tp.y)
+        tz = [] if tp is None else list(tp.z)
         return (np.array(tx + [next_path.x[0]], dtype=float), np.array(ty + [next_path.y[0]], dtype=float),
                 np.array(tz + [next_path.z[0]], dtype=float))
 
@@ -423,13 +423,15 @@ class GCode:
     def _retract_and_hop(path, s, tx, ty):
         """
         (retract, z hop height) of the travel after path through the points tx, ty:
-        none for a travel shorter than retraction_minimum_travel (in X/Y).
+        none for a travel shorter than retraction_minimum_travel (in X/Y), and
+        no z hop on a travel_path (its heights are used as they are).
         """
         x = np.concatenate([[path.x[-1]], tx])
         y = np.concatenate([[path.y[-1]], ty])
         if float(np.hypot(np.diff(x), np.diff(y)).sum()) < s["retraction_minimum_travel"]:
             return False, 0.0
-        return bool(s["retraction"]), (s["z_hop_distance"] if s["z_hop"] else 0.0)
+        hop = s["z_hop_distance"] if s["z_hop"] and s["travel_path"] is None else 0.0
+        return bool(s["retraction"]), hop
 
     def _travel(self, path, s, next_path, moves) -> str:
         """

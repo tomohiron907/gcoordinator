@@ -64,6 +64,9 @@ G-code
   temperature or fan speed is followed by the next path's value.
 - ``gcode.save("object.gcode.3mf")`` writes a Bambu Lab print file (Bambu Lab printers), to
   send with Bambu Connect; the printer shows the layer number, progress and time left.
+- ``gc.Travel(x, y, z)``: the route of a travel, set as a Path's ``travel_path`` (a tuple
+  ``(x, y, z)`` still works). The heights of a travel_path are used as they are: no z hop is
+  added. ``Transform.move/rotate/scale`` take a Travel and move a Path's travel_path with it.
 - Infill lines are printed in alternating directions (``gc.sort_paths(paths, reverse=True)``),
   so the travels between them are short.
 - ``retraction_minimum_travel``: travels shorter than this (default: the printer's, e.g. 1 mm)

@@ -69,8 +69,16 @@ wall.nozzle_temperature = 220      # attributes work too
   the segment from point i to point i+1 uses value i.
 - To make lines thicker or thinner, change `extrusion_multiplier` (e.g. `1.5` for a 50% wider line).
   It replaces the filament preset's flow ratio, it is not multiplied by it.
-- `retraction`, `z_hop`, `travel_speed` and `travel_path` (points the travel goes through, as
-  `(x, y, z)` sequences) apply to the travel **after** the Path.
+- `retraction`, `z_hop`, `travel_speed` and `travel_path` apply to the travel **after** the Path.
+- `travel_path` is the route of that travel, a `gc.Travel` (points the nozzle moves through without
+  printing; built like a Path, and `Transform.move/rotate/scale` take it):
+  ```python
+  t = np.linspace(0, np.pi, 20)
+  wall.travel_path = gc.Travel(20 * np.cos(t), 20 * np.sin(t), z + 2 + np.sin(t))   # an arc above the part
+  ```
+  The travel goes through its points, then to the start of the next Path. Its heights are used as
+  they are (no z hop is added); add a point above the next start to come straight down on it.
+  A Travel never goes in the list of Paths.
 - A misspelled setting is an error (`print_sped` → "did you mean 'print_speed'?"), and so is an invalid value.
 - `nozzle_diameter`, `filament_diameter` and `origin` are the same for the whole object: they come from the printer and the settings.
 
@@ -249,7 +257,14 @@ wall.nozzle_temperature = 220      # 属性として設定することもでき�
 ```
 - `print_speed`と`extrusion_multiplier`には，点ごとの値（`x`と同じ長さの配列）も指定できます．点iから点i+1までの区間には値iが使われます．
 - 線を太く・細くするには`extrusion_multiplier`を変えます（例：`1.5`で線幅1.5倍）．フィラメントのプリセットのflow ratioとは掛け合わされず，置き換わります．
-- `retraction`，`z_hop`，`travel_speed`，`travel_path`（トラベルで経由する点．`(x, y, z)`の座標列）は，そのPathの**後**のトラベルに使われます．
+- `retraction`，`z_hop`，`travel_speed`，`travel_path`は，そのPathの**後**のトラベルに使われます．
+- `travel_path`はそのトラベルの経路で，`gc.Travel`で指定します（樹脂を出さずに通る点の列．Pathと同じ形で作れ，`Transform.move/rotate/scale`も使えます）．
+  ```python
+  t = np.linspace(0, np.pi, 20)
+  wall.travel_path = gc.Travel(20 * np.cos(t), 20 * np.sin(t), z + 2 + np.sin(t))   # 造形物の上を弧を描いて移動
+  ```
+  トラベルはその点を順に通り，次のPathの始点へ向かいます．高さは指定どおりに使われ，z hopは足されません．次の始点の真上から下ろしたいときは，その真上の点を加えてください．
+  Travelは印刷するPathのリストには入れません．
 - 設定名のタイプミスはエラーになります（`print_sped` → "did you mean 'print_speed'?"）．不正な値もエラーになります．
 - `nozzle_diameter`，`filament_diameter`，`origin`は造形物全体で共通なので，Pathには設定できません（プリンタと設定から決まります）．
 
