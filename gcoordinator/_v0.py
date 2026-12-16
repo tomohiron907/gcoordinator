@@ -1,19 +1,39 @@
 """
-Errors that explain what changed for code written for gcoordinator 0.x.
+Errors that explain what changed for code written for gcoordinator 0.x, and
+warnings for the 0.x names that still work under their new names.
 
-Nothing here does anything but raise a clearer error. To drop the help, delete
-this module and the few lines that use it (grep for "_v0").
+Nothing here does anything but explain. To drop the help, delete this module
+and the few lines that use it (grep for "_v0").
 """
 
+import warnings
+
 _PREFIX = "changed in gcoordinator 1.0: "
+
+
+def warn_renamed(old, new, where, stacklevel=3):
+    """Warn that the 0.x name old (still accepted) is now new."""
+    warnings.warn(f"{_PREFIX}{where}: '{old}' is now '{new}'. '{old}' still works for now "
+                  f"but will be removed; write '{new}'", FutureWarning, stacklevel=stacklevel)
+
+
+def renamed_kwarg(kwargs, old, new, current, where):
+    """
+    The value of keyword argument new: kwargs[old] (removed from kwargs, with a
+    warning) when the 0.x name old was used, else current.
+    """
+    if old not in kwargs:
+        return current
+    warn_renamed(old, new, where, stacklevel=4)
+    return kwargs.pop(old)
 
 _MODULE = {
     "PathList": "PathList is removed; use a plain list of Paths (nested lists are fine). "
                 "gc.sort_paths(paths) orders them to shorten travels, and a setting is set on "
                 "many Paths with a loop: for p in paths: p.print_speed = 20",
     "gui_export": "gc.gui_export() is removed; use gc.preview(paths)",
-    "gyroid_infill": "gc.gyroid_infill() is removed; use gc.Infill.gyroid(boundary, infill_distance=...)",
-    "line_infill": "gc.line_infill() is removed; use gc.Infill.line(boundary, infill_distance=..., angle=...)",
+    "gyroid_infill": "gc.gyroid_infill() is removed; use gc.Infill.gyroid(boundary, spacing=...)",
+    "line_infill": "gc.line_infill() is removed; use gc.Infill.line(boundary, spacing=..., angle=...)",
     "load_settings": "gc.load_settings() is removed; name the printer when making the G-code: "
                      "gc.GCode(paths, machine=\"...\") or gc.GCode(paths, gc.Settings.load(\"settings.json\")). "
                      "Settings files are flat and hold only the values to change; speeds are in mm/s "

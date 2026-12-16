@@ -45,7 +45,7 @@ for layer in range(40):
     hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z, print_speed=30)    # wall of the hole
     paths.append(outer)
     paths.append(hole)
-    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # the hole stays empty
+    paths.append(gc.Infill.gyroid([outer, hole], spacing=5))   # the hole stays empty
 
 gc.preview(paths)
 
@@ -64,7 +64,7 @@ unless the settings give another `origin`.
 
 `paths` is a list of all the Paths, in printing order; it may contain lists of Paths (such as
 the result of `gc.Infill`). The nozzle travels from the end of each Path to the start of the next.
-`gc.sort_paths(paths)` reorders Paths to shorten the travels (`reverse=True` may also print a Path backwards; Infill does this, so its lines zigzag).
+`gc.sort_paths(paths)` reorders Paths to shorten the travels (`allow_reverse=True` may also print a Path backwards; Infill does this, so its lines zigzag).
 
 ## Settings of a Path
 A Path can override any per-path setting, for itself only:
@@ -91,12 +91,12 @@ wall.nozzle_temperature = 220      # attributes work too
 
 ## Infill
 ```python
-infill = gc.Infill.gyroid(wall, infill_distance=5)
-infill = gc.Infill.line([outer, hole], infill_distance=2, angle=np.pi / 4, print_speed=60)
+infill = gc.Infill.gyroid(wall, spacing=5)
+infill = gc.Infill.line([outer, hole], spacing=2, angle=np.pi / 4, print_speed=60)
 ```
 The boundary is a Path or a list of Paths. Several Paths make one region by the even-odd rule:
 a path inside another is a hole, a path inside a hole is an island.
-Patterns: `gyroid`, `schwartz_p`, `custom_implicit` (your own f(X, Y, z) = 0), `line`, `grid`, `triangle`.
+Patterns: `gyroid`, `schwartz_p`, `implicit` (your own f(X, Y, z) = 0), `line`, `grid`, `triangle`.
 Each returns a list of Paths in nearest neighbor order; keyword settings (`print_speed=60`) are set on every infill Path.
 
 ## Transform
@@ -244,7 +244,7 @@ for layer in range(40):
     hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z, print_speed=30)    # 穴の壁
     paths.append(outer)
     paths.append(hole)
-    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # 穴の部分は空く
+    paths.append(gc.Infill.gyroid([outer, hole], spacing=5))   # 穴の部分は空く
 
 gc.preview(paths)
 
@@ -261,7 +261,7 @@ wall = gc.Path(x, y, z)
 設定で`origin`を指定しない限り，(0, 0)はベッドの中央です．
 
 `paths`は，印刷する全てのPathを印刷順に並べたリストです．`gc.Infill`の結果のようなPathのリストを入れ子で含めても構いません．
-各Pathの終点から次のPathの始点へは自動でトラベルします．`gc.sort_paths(paths)`で，トラベルが短くなるように並べ替えられます（`reverse=True`ではPathを逆向きにも印刷します．インフィルはこれでジグザグに印刷されます）．
+各Pathの終点から次のPathの始点へは自動でトラベルします．`gc.sort_paths(paths)`で，トラベルが短くなるように並べ替えられます（`allow_reverse=True`ではPathを逆向きにも印刷します．インフィルはこれでジグザグに印刷されます）．
 
 ## Pathの設定
 Pathごとの設定は，そのPathだけ上書きできます．
@@ -284,11 +284,11 @@ wall.nozzle_temperature = 220      # 属性として設定することもでき�
 
 ## インフィル
 ```python
-infill = gc.Infill.gyroid(wall, infill_distance=5)
-infill = gc.Infill.line([outer, hole], infill_distance=2, angle=np.pi / 4, print_speed=60)
+infill = gc.Infill.gyroid(wall, spacing=5)
+infill = gc.Infill.line([outer, hole], spacing=2, angle=np.pi / 4, print_speed=60)
 ```
 境界にはPath 1つか，Pathのリストを渡します．複数のPathは偶奇規則で1つの領域になります（他のPathの内側にあるPathは穴，穴の中のPathは島）．
-パターン：`gyroid`，`schwartz_p`，`custom_implicit`（自分で書いたf(X, Y, z) = 0），`line`，`grid`，`triangle`．
+パターン：`gyroid`，`schwartz_p`，`implicit`（自分で書いたf(X, Y, z) = 0），`line`，`grid`，`triangle`．
 結果は近い順に並べたPathのリストです．キーワード引数で渡した設定（`print_speed=60`など）は，全てのインフィルのPathに設定されます．
 
 ## Transform

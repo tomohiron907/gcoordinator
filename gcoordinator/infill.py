@@ -5,14 +5,14 @@ The boundary is a Path or a list of Paths. Several Paths make one region by the
 even-odd rule: a path inside another one is a hole, a path inside a hole is an
 island, separate paths are separate parts.
 
-    infill = gc.Infill.gyroid([outer, hole], infill_distance=5)
+    infill = gc.Infill.gyroid([outer, hole], spacing=5)
 
 Each method returns a list of Paths in nearest neighbor order. Settings given
 as keyword arguments (print_speed=60, ...) are set on every infill Path.
 
 Two kinds of patterns:
 
-  Implicit surface (gyroid, schwartz_p, custom_implicit): the zero contour of
+  Implicit surface (gyroid, schwartz_p, implicit): the zero contour of
     f(X, Y, z) on a grid over the layer, masked by the boundary.
   Line pattern (line, grid, triangle): families of parallel straight lines
     clipped by the boundary (every infill Path is a 2-point segment).
@@ -21,6 +21,7 @@ Two kinds of patterns:
 import numpy as np
 from contourpy import contour_generator
 
+from gcoordinator import _v0
 from gcoordinator.path import Path, flatten, sort_paths
 
 
@@ -66,7 +67,7 @@ def _implicit(boundary, equation, step, settings):
     field = equation(X, Y, z_height) * mask
     infill = [Path(v[:, 0], v[:, 1], np.full(len(v), z_height), **settings)
               for v in contour_generator(x=x, y=y, z=field).lines(0.0)]
-    return sort_paths(infill, reverse=True)
+    return sort_paths(infill, allow_reverse=True)
 
 
 def _clip_scanline(y_val, polygons, lo_x, hi_x):
@@ -117,71 +118,75 @@ def _lines(boundary, families, settings):
                     [z_height, z_height],
                     **settings,
                 ))
-    return sort_paths(infill, reverse=True)
+    return sort_paths(infill, allow_reverse=True)
 
 
 class Infill:
     """
     Infill patterns (see the module docstring).
 
-        infill = gc.Infill.gyroid(wall, infill_distance=2)
-        infill = gc.Infill.line([outer, hole], infill_distance=2, angle=np.pi / 4)
+        infill = gc.Infill.gyroid(wall, spacing=2)
+        infill = gc.Infill.line([outer, hole], spacing=2, angle=np.pi / 4)
     """
 
     @staticmethod
-    def gyroid(boundary, infill_distance=1, value=0, **settings):
+    def gyroid(boundary, spacing=1, iso_level=0, **settings):
         """
         Gyroid (TPMS) infill; the pattern changes with the layer height.
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            infill_distance (float): spacing of the gyroid surfaces in mm.
-            value (float): iso-level offset; 0 gives the mid-surface.
+            spacing (float): spacing of the gyroid surfaces in mm.
+            iso_level (float): shifts the surface (between -1 and 1); 0 gives the mid-surface.
             **settings: Path settings for every infill Path (print_speed=60, ...).
 
         Returns:
             list of Path, in nearest neighbor order.
         """
+        spacing = _v0.renamed_kwarg(settings, "infill_distance", "spacing", spacing, "Infill.gyroid()")
+        iso_level = _v0.renamed_kwarg(settings, "value", "iso_level", iso_level, "Infill.gyroid()")
         theta = np.pi / 4
-        p = np.pi * np.cos(theta) * np.sqrt(2) / infill_distance
+        p = np.pi * np.cos(theta) * np.sqrt(2) / spacing
 
         def equation(X, Y, z):
             rot_x = X * np.cos(theta) + Y * np.sin(theta)
             rot_y = -X * np.sin(theta) + Y * np.cos(theta)
             return (np.sin(rot_x * p) * np.cos(rot_y * p) + np.sin(rot_y * p) * np.cos(z * p)
-                    + np.sin(z * p) * np.cos(rot_x * p) - value)
+                    + np.sin(z * p) * np.cos(rot_x * p) - iso_level)
         return _implicit(boundary, equation, 0.4, settings)
 
     @staticmethod
-    def schwartz_p(boundary, infill_distance=1, value=0, **settings):
+    def schwartz_p(boundary, spacing=1, iso_level=0, **settings):
         """
         Schwartz P (TPMS) infill; the pattern changes with the layer height.
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            infill_distance (float): period of the surface in mm.
-            value (float): iso-level offset; 0 gives the mid-surface.
+            spacing (float): period of the surface in mm.
+            iso_level (float): shifts the surface (between -3 and 3); 0 gives the mid-surface.
             **settings: Path settings for every infill Path.
 
         Returns:
             list of Path, in nearest neighbor order.
         """
-        p = 2 * np.pi / infill_distance
+        spacing = _v0.renamed_kwarg(settings, "infill_distance", "spacing", spacing, "Infill.schwartz_p()")
+        iso_level = _v0.renamed_kwarg(settings, "value", "iso_level", iso_level, "Infill.schwartz_p()")
+        p = 2 * np.pi / spacing
 
         def equation(X, Y, z):
-            return np.cos(X * p) + np.cos(Y * p) + np.cos(z * p) - value
+            return np.cos(X * p) + np.cos(Y * p) + np.cos(z * p) - iso_level
         return _implicit(boundary, equation, 0.4, settings)
 
     @staticmethod
-    def custom_implicit(boundary, equation_fn, resolution=0.4, **settings):
+    def implicit(boundary, f=None, grid_step=0.4, **settings):
         """
         Infill along the zero contour of a function of your own.
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            equation_fn: f(X, Y, z) -> array of X's shape, where X, Y are meshgrid
+            f: f(X, Y, z) -> array of X's shape, where X, Y are meshgrid
                 arrays and z is the layer height; the infill follows f = 0.
-            resolution (float): grid step in mm (smaller: finer and slower).
+            grid_step (float): grid step in mm (smaller: finer and slower).
             **settings: Path settings for every infill Path.
 
         Returns:
@@ -195,53 +200,68 @@ class Infill:
                         + np.sin(2*Y*p) * np.cos(z*p) * np.sin(X*p)
                         + np.sin(2*z*p) * np.cos(X*p) * np.sin(Y*p) - 0.3)
 
-            infill = gc.Infill.custom_implicit(wall, lidinoid, resolution=0.3)
+            infill = gc.Infill.implicit(wall, lidinoid, grid_step=0.3)
         """
-        return _implicit(boundary, equation_fn, resolution, settings)
+        f = _v0.renamed_kwarg(settings, "equation_fn", "f", f, "Infill.implicit()")
+        grid_step = _v0.renamed_kwarg(settings, "resolution", "grid_step", grid_step, "Infill.implicit()")
+        if f is None:
+            raise TypeError("Infill.implicit() needs f, the function f(X, Y, z) whose zero contour is followed")
+        return _implicit(boundary, f, grid_step, settings)
 
     @staticmethod
-    def line(boundary, infill_distance=1, angle=np.pi / 4, **settings):
+    def custom_implicit(boundary, *args, **kwargs):
+        """0.x name of Infill.implicit (warns)."""
+        _v0.warn_renamed("Infill.custom_implicit()", "Infill.implicit()", "Infill")
+        for old, new in (("equation_fn", "f"), ("resolution", "grid_step")):
+            if old in kwargs:
+                kwargs[new] = _v0.renamed_kwarg(kwargs, old, new, None, "Infill.implicit()")
+        return Infill.implicit(boundary, *args, **kwargs)
+
+    @staticmethod
+    def line(boundary, spacing=1, angle=np.pi / 4, **settings):
         """
         Parallel lines.
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            infill_distance (float): spacing of the lines in mm.
+            spacing (float): spacing of the lines in mm.
             angle (float): direction of the lines from the X axis, in radians.
             **settings: Path settings for every infill Path.
 
         Returns:
             list of 2-point Paths, in nearest neighbor order.
         """
-        return _lines(boundary, [(angle, infill_distance)], settings)
+        spacing = _v0.renamed_kwarg(settings, "infill_distance", "spacing", spacing, "Infill.line()")
+        return _lines(boundary, [(angle, spacing)], settings)
 
     @staticmethod
-    def grid(boundary, infill_distance=1, **settings):
+    def grid(boundary, spacing=1, **settings):
         """
         Lines along X and along Y.
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            infill_distance (float): spacing of the lines in mm.
+            spacing (float): spacing of the lines in mm.
             **settings: Path settings for every infill Path.
 
         Returns:
             list of 2-point Paths, in nearest neighbor order.
         """
-        return _lines(boundary, [(0.0, infill_distance), (np.pi / 2, infill_distance)], settings)
+        spacing = _v0.renamed_kwarg(settings, "infill_distance", "spacing", spacing, "Infill.grid()")
+        return _lines(boundary, [(0.0, spacing), (np.pi / 2, spacing)], settings)
 
     @staticmethod
-    def triangle(boundary, infill_distance=1, **settings):
+    def triangle(boundary, spacing=1, **settings):
         """
         Lines at 0, 60 and 120 degrees (a triangular grid).
 
         Args:
             boundary: a Path or list of Paths (the region; inner paths are holes).
-            infill_distance (float): spacing of the lines of each direction in mm.
+            spacing (float): spacing of the lines of each direction in mm.
             **settings: Path settings for every infill Path.
 
         Returns:
             list of 2-point Paths, in nearest neighbor order.
         """
-        d = infill_distance
+        d = _v0.renamed_kwarg(settings, "infill_distance", "spacing", spacing, "Infill.triangle()")
         return _lines(boundary, [(0.0, d), (np.pi / 3, d), (2 * np.pi / 3, d)], settings)

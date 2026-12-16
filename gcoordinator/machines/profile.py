@@ -421,10 +421,10 @@ def list_filaments(machine):
     return get_machine(machine).filament_names()
 
 
-def show_machine_gcode(name, settings=None):
+def show_machine_gcode(machine, settings=None):
     """
     Print the start/end G-code of a machine rendered with the given settings
-    (a Settings, dict or settings file; its "machine" is replaced by `name`)
+    (a Settings, dict or settings file; its "machine" is replaced by `machine`)
     and a dummy 50 mm object at the bed center.
 
     Returns:
@@ -432,6 +432,7 @@ def show_machine_gcode(name, settings=None):
     """
     from gcoordinator.settings import resolve_settings
 
+    name = machine
     resolved = resolve_settings(settings, machine=name)
     profile = resolved.machine
     values = dict(resolved.values, bed_type=resolved.bed_type)

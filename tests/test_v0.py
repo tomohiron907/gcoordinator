@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+import warnings
 
 import numpy as np
 
@@ -82,3 +83,57 @@ class V0ErrorsTest(MachineTestBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenamedNamesTest(unittest.TestCase):
+    """0.x names that were renamed still work, with a FutureWarning naming the new one."""
+
+    def setUp(self):
+        t = np.linspace(0, 2 * np.pi, 60)
+        self.wall = gc.Path(20 * np.cos(t), 20 * np.sin(t), np.full_like(t, 0.4))
+
+    def assert_renamed(self, old, new, call, expected):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = call()
+        messages = [str(w.message) for w in caught if issubclass(w.category, FutureWarning)]
+        self.assertTrue(any(f"'{old}' is now '{new}'" in m for m in messages), messages)
+        self.assertTrue(all(w.filename == __file__ for w in caught), [w.filename for w in caught])
+        if isinstance(expected, list):
+            self.assertEqual([p.coords.tolist() for p in result], [p.coords.tolist() for p in expected])
+        else:
+            self.assertEqual(np.asarray(result).tolist(), np.asarray(expected).tolist())
+
+    def test_infill_distance(self):
+        for name in ("gyroid", "schwartz_p", "line", "grid", "triangle"):
+            method = getattr(gc.Infill, name)
+            with self.subTest(name):
+                self.assert_renamed("infill_distance", "spacing",
+                                    lambda: method(self.wall, infill_distance=4),
+                                    method(self.wall, spacing=4))
+
+    def test_value(self):
+        self.assert_renamed("value", "iso_level", lambda: gc.Infill.gyroid(self.wall, spacing=4, value=0.3),
+                            gc.Infill.gyroid(self.wall, spacing=4, iso_level=0.3))
+
+    def test_custom_implicit(self):
+        def f(X, Y, z):
+            return np.sin(X) - Y / 5
+        expected = gc.Infill.implicit(self.wall, f, grid_step=0.5)
+        self.assert_renamed("Infill.custom_implicit()", "Infill.implicit()",
+                            lambda: gc.Infill.custom_implicit(self.wall, f, resolution=0.5), expected)
+        self.assert_renamed("equation_fn", "f",
+                            lambda: gc.Infill.custom_implicit(self.wall, equation_fn=f, grid_step=0.5), expected)
+        self.assert_renamed("resolution", "grid_step",
+                            lambda: gc.Infill.implicit(self.wall, f, resolution=0.5), expected)
+
+    def test_start_end_coord(self):
+        self.assert_renamed("start_coord", "start", lambda: self.wall.start_coord, self.wall.start)
+        self.assert_renamed("end_coord", "end", lambda: self.wall.end_coord, self.wall.end)
+
+    def test_new_names_do_not_warn(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            gc.Infill.gyroid(self.wall, spacing=4, iso_level=0.1)
+            gc.Infill.implicit(self.wall, lambda X, Y, z: X - Y, grid_step=0.5)
+            self.wall.start, self.wall.end

@@ -59,12 +59,12 @@ class InfillSettingsTest(unittest.TestCase):
     def test_settings_are_set_on_every_infill_path(self):
         t = np.linspace(0, 2 * np.pi, 40)
         wall = gc.Path(10 * np.cos(t), 10 * np.sin(t), np.full_like(t, 0.2))
-        for infill in (gc.Infill.gyroid(wall, infill_distance=3, print_speed=60),
-                       gc.Infill.grid(wall, infill_distance=3, print_speed=60)):
+        for infill in (gc.Infill.gyroid(wall, spacing=3, print_speed=60),
+                       gc.Infill.grid(wall, spacing=3, print_speed=60)):
             self.assertTrue(infill)
             self.assertTrue(all(p.settings == {"print_speed": 60} for p in infill))
         with self.assertRaises(AttributeError):
-            gc.Infill.line(wall, infill_distance=3, print_sped=60)
+            gc.Infill.line(wall, spacing=3, print_sped=60)
 
 
 if __name__ == "__main__":

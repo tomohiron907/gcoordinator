@@ -22,8 +22,8 @@ class PathCoordinatesTest(unittest.TestCase):
         p = square()
         p.x = p.x * 3
         self.assertEqual(p.coords[2, 0], 30)
-        self.assertEqual(p.end_coord[0], 0)
-        self.assertEqual(p.start_coord.tolist(), [0, 0, 0.2])
+        self.assertEqual(p.end[0], 0)
+        self.assertEqual(p.start.tolist(), [0, 0, 0.2])
         self.assertAlmostEqual(p.center[0], 12)
 
     def test_checks_the_points(self):
@@ -152,7 +152,7 @@ class SortAndFlattenTest(unittest.TestCase):
         self.assertEqual(gc.sort_paths([]), [])
 
     def test_list_iterates_many_times(self):
-        paths = gc.Infill.line(square(size=20), infill_distance=2)
+        paths = gc.Infill.line(square(size=20), spacing=2)
         self.assertIsInstance(paths, list)
         self.assertEqual(len(list(paths)), len(list(paths)))
 
@@ -163,8 +163,8 @@ class InfillBoundaryTest(unittest.TestCase):
         z = np.full_like(t, 0.2)
         outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z)
         hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z)
-        for infill in (gc.Infill.gyroid([outer, hole], infill_distance=4),
-                       gc.Infill.line([outer, hole], infill_distance=2)):
+        for infill in (gc.Infill.gyroid([outer, hole], spacing=4),
+                       gc.Infill.line([outer, hole], spacing=2)):
             r = np.hypot(np.concatenate([p.x for p in infill]), np.concatenate([p.y for p in infill]))
             self.assertGreater(r.min(), 9.9)
             self.assertLess(r.max(), 30.01)
@@ -181,16 +181,16 @@ class SortPathsTest(unittest.TestCase):
         self.assertEqual(gc.sort_paths([a, c, b]), [a, b, c])        # the same objects
 
     def test_reverse_zigzags(self):
-        out = gc.sort_paths(self.lines(), reverse=True)
-        self.assertEqual([p.start_coord[0] for p in out], [0, 10, 0])
-        self.assertEqual([p.end_coord[0] for p in out], [10, 0, 10])
+        out = gc.sort_paths(self.lines(), allow_reverse=True)
+        self.assertEqual([p.start[0] for p in out], [0, 10, 0])
+        self.assertEqual([p.end[0] for p in out], [10, 0, 10])
 
     def test_reverse_keeps_settings(self):
         a, b, c = self.lines()
         b.print_speed = np.array([20.0, 99.0])          # segment 0 at 20 mm/s; the last value is unused
         b.fan_speed = 50
         c3 = gc.Path([0, 5, 10], [2, 2, 2], [0.2, 0.2, 0.2], extrusion_multiplier=[1.0, 2.0, 9.0])
-        out = gc.sort_paths([a, b, c3], reverse=True)
+        out = gc.sort_paths([a, b, c3], allow_reverse=True)
         self.assertEqual(out[1].x.tolist(), [10, 0])
         self.assertEqual(out[1].fan_speed, 50)
         np.testing.assert_array_equal(out[1].print_speed, [20.0, 99.0])
@@ -203,8 +203,8 @@ class SortPathsTest(unittest.TestCase):
 
     def test_infill_lines_alternate(self):
         square = gc.Path([-10, 10, 10, -10, -10], [-10, -10, 10, 10, -10], [0.2] * 5)
-        lines = gc.Infill.line(square, infill_distance=1, angle=0)
-        travel = sum(np.linalg.norm(lines[i + 1].start_coord - lines[i].end_coord)
+        lines = gc.Infill.line(square, spacing=1, angle=0)
+        travel = sum(np.linalg.norm(lines[i + 1].start - lines[i].end)
                      for i in range(len(lines) - 1))
         self.assertLess(travel, 1.5 * len(lines))      # about one line spacing per travel
 

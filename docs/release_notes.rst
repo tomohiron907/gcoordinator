@@ -33,7 +33,7 @@ Paths
   (replacing ``segment_print_speed`` / ``segment_extrusion_multiplier``).
 - ``nozzle_diameter``, ``filament_diameter`` and the origin are no longer Path settings: they are
   the same for the whole object. Change the line width with ``extrusion_multiplier``.
-- ``coords``, ``start_coord``, ``end_coord`` and ``center`` follow ``x``, ``y``, ``z`` when they change.
+- ``coords``, ``start``, ``end`` and ``center`` follow ``x``, ``y``, ``z`` when they change.
 - ``PathList`` is removed: use plain (nested) lists. ``gc.sort_paths(paths)`` orders Paths to
   shorten travels. The recommended name of the list of everything to print is ``paths``.
 - The travel after a Path takes all its settings (``retraction``, ``z_hop``, ``travel_path`` and
@@ -43,7 +43,7 @@ Infill and Transform
 
 - The infill boundary is a Path or a list of Paths; inner paths are holes (even-odd rule).
   Infill methods return a sorted list of Paths and take Path settings as keyword arguments
-  (``gc.Infill.grid(wall, infill_distance=2, print_speed=60)``).
+  (``gc.Infill.grid(wall, spacing=2, print_speed=60)``).
 - ``Transform.move`` / ``rotate`` / ``scale`` / ``offset`` take a Path or a list of Paths and keep
   the settings of each Path. ``move`` only translates; ``rotate(paths, angle, center)`` turns
   counterclockwise around ``center``. Removed: ``stretch``, ``rotate_xy``, ``move_path``,
@@ -68,7 +68,10 @@ G-code
 - ``gc.Travel(x, y, z)``: the route of a travel, set as a Path's ``travel_path`` (a tuple
   ``(x, y, z)`` still works). The heights of a travel_path are used as they are: no z hop is
   added. ``Transform.move/rotate/scale`` take a Travel and move a Path's travel_path with it.
-- Infill lines are printed in alternating directions (``gc.sort_paths(paths, reverse=True)``),
+- Renamed (the 0.x names still work, with a FutureWarning): ``infill_distance`` is now ``spacing``,
+  ``value`` (gyroid, schwartz_p) ``iso_level``, ``Infill.custom_implicit(equation_fn, resolution)``
+  ``Infill.implicit(f, grid_step)``, and ``Path.start_coord`` / ``end_coord`` ``start`` / ``end``.
+- Infill lines are printed in alternating directions (``gc.sort_paths(paths, allow_reverse=True)``),
   so the travels between them are short.
 - ``retraction_minimum_travel``: travels shorter than this (default: the printer's, e.g. 1 mm)
   are made without retraction and z hop, so retraction can be turned on for the whole object.

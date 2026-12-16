@@ -134,7 +134,7 @@ class GCode:
         values.update(path.settings)
         return values
 
-    def print_info(self) -> dict:
+    def _print_info(self) -> dict:
         """
         Values of the object that start/end G-code templates may use, in machine
         coordinates: the first layer's bounding box, the maximum Z, the layer
@@ -236,7 +236,7 @@ class GCode:
         rendered = {}
         if needed:
             values = dict(self.resolved.values, bed_type=self.resolved.bed_type)
-            rendered = self.machine.render(values, self.print_info(),
+            rendered = self.machine.render(values, self._print_info(),
                                            filament=self.resolved.filament, which=needed)
         name = self.machine.name
 

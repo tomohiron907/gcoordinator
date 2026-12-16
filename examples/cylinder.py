@@ -17,7 +17,7 @@ for layer in range(40):
     paths.append(outer)
     paths.append(hole)
     # the boundary [outer, hole] is one region: the hole stays empty
-    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))
+    paths.append(gc.Infill.gyroid([outer, hole], spacing=5))
 
 gc.preview(paths)
 

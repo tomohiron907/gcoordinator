@@ -20,7 +20,7 @@ for layer in range(40):
     outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z, print_speed=30)
     hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z)
     paths += [outer, hole]
-    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # hole stays empty
+    paths.append(gc.Infill.gyroid([outer, hole], spacing=5))   # hole stays empty
 
 gc.preview(paths)              # optional: shows them in the G-coordinator app / VSCode extension
 gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
@@ -39,7 +39,7 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 ## gc.Path(x, y, z, **settings)
 
 - x, y, z: 1-D sequences of the same length, at least 2 points.
-- Properties: `coords` ((n, 3) array), `start_coord`, `end_coord`, `center`, `settings` (dict of the settings it gives).
+- Properties: `coords` ((n, 3) array), `start`, `end` (first / last point), `center`, `settings` (dict of the settings it gives).
 - Settings (keyword arguments or attributes, `p.print_speed = 30`; unset ones read `None`;
   `p.print_speed = None` removes it, so the default applies again):
   `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`,
@@ -76,16 +76,18 @@ z = np.full_like(t, 0.2)
 outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z)
 hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z)
 region = [gc.Transform.offset(outer, -0.4), gc.Transform.offset(hole, 0.4)]   # 0.4 = nozzle diameter
-layer = [outer, hole, gc.Infill.gyroid(region, infill_distance=4, print_speed=60)]
+layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
 ```
 
-- `gc.Infill.gyroid(boundary, infill_distance=1, value=0, **settings)`
-- `gc.Infill.schwartz_p(boundary, infill_distance=1, value=0, **settings)`
-- `gc.Infill.custom_implicit(boundary, equation_fn, resolution=0.4, **settings)`: infill along f(X, Y, z) = 0,
-  `equation_fn(X, Y, z)` gets meshgrid arrays and the layer height and returns an array like X.
-- `gc.Infill.line(boundary, infill_distance=1, angle=np.pi/4, **settings)`
-- `gc.Infill.grid(boundary, infill_distance=1, **settings)`
-- `gc.Infill.triangle(boundary, infill_distance=1, **settings)`
+`spacing` is the distance between infill lines / surfaces in mm.
+
+- `gc.Infill.gyroid(boundary, spacing=1, iso_level=0, **settings)`: `iso_level` shifts the surface (-1..1)
+- `gc.Infill.schwartz_p(boundary, spacing=1, iso_level=0, **settings)`
+- `gc.Infill.implicit(boundary, f, grid_step=0.4, **settings)`: infill along f(X, Y, z) = 0;
+  `f(X, Y, z)` gets meshgrid arrays and the layer height and returns an array like X; `grid_step` in mm.
+- `gc.Infill.line(boundary, spacing=1, angle=np.pi/4, **settings)`
+- `gc.Infill.grid(boundary, spacing=1, **settings)`
+- `gc.Infill.triangle(boundary, spacing=1, **settings)`
 
 ## gc.Transform (take a Path or nested list of Paths, return the same shape, keep settings)
 
@@ -97,7 +99,7 @@ layer = [outer, hole, gc.Infill.gyroid(region, infill_distance=4, print_speed=60
 ## Other functions
 
 - `gc.sort_paths(paths, reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
-  `reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
+  `allow_reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
 - `gc.preview(paths)`: show the paths in the G-coordinator app or the gcoordinator VSCode extension;
   without either it only prints that it could not connect (harmless).
 - `gc.guide()`: print this page.
@@ -106,8 +108,7 @@ layer = [outer, hole, gc.Infill.gyroid(region, infill_distance=4, print_speed=60
 
 - A printer is required: `machine=` or `"machine"` in the settings.
 - `.save(file_path)`, `.to_string()`, `.resolved` (settings in effect; `.resolved.show()` prints them),
-  `.path_settings(path)` (every setting in effect for a Path), `.print_info()` (first layer bounding
-  box, max z, layer count).
+  `.path_settings(path)` (every setting in effect for a Path).
 - `.save("x.gcode.3mf")` (Bambu Lab printers only): a Bambu Lab print file for Bambu Connect, with
   layer / progress info for the printer's screen. Other printers raise ValueError; use `.gcode`.
 - `start_gcode` / `end_gcode`: G-code text replacing the printer's start/end G-code.
@@ -141,7 +142,7 @@ Example settings.json:
 
 - `gc.list_machines(search="a1 mini")`, `gc.list_machines(vendor="BBL")`, `gc.list_vendors()`
 - `gc.list_filaments(machine)`: names without OrcaSlicer's "@..." suffix, e.g. "Bambu PETG Basic", "Generic PLA"
-- `gc.list_bed_types()`, `gc.show_machine_gcode(machine)`
+- `gc.list_bed_types()`, `gc.show_machine_gcode(machine, settings=None)`
 - Custom or modified printers: `machine.json` (+ `start_gcode.txt`, `end_gcode.txt`) in `gc.machines.override_dir("<name>")`,
   e.g. `{"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}` or
   `{"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}`.
@@ -163,3 +164,6 @@ Example settings.json:
 - Infill of a ring: pass `[outer, inner]` as one boundary, not two separate calls.
 - Layers spaced differently from `layer_height` without setting it: wrong extrusion, no error.
 - There is no PathList: use plain lists; to set a setting on many Paths, loop: `for p in paths: p.print_speed = 20`.
+- Names of 0.x that were renamed still work but warn (FutureWarning): `infill_distance` -> `spacing`,
+  `value` -> `iso_level`, `custom_implicit` -> `implicit` (`equation_fn` -> `f`, `resolution` -> `grid_step`),
+  `start_coord` / `end_coord` -> `start` / `end`. Write the new names.

@@ -47,7 +47,7 @@ class Path:
 
     Attributes:
         coords: (n, 3) array of the points.
-        start_coord, end_coord: the first and the last point.
+        start, end: the first and the last point ((3,) arrays).
         center: the mean of the points.
     """
 
@@ -77,12 +77,22 @@ class Path:
         return np.column_stack([self.x, self.y, self.z])
 
     @property
-    def start_coord(self):
+    def start(self):
         return np.array([self.x[0], self.y[0], self.z[0]])
 
     @property
-    def end_coord(self):
+    def end(self):
         return np.array([self.x[-1], self.y[-1], self.z[-1]])
+
+    @property
+    def start_coord(self):
+        _v0.warn_renamed("start_coord", "start", "Path", stacklevel=3)
+        return self.start
+
+    @property
+    def end_coord(self):
+        _v0.warn_renamed("end_coord", "end", "Path", stacklevel=3)
+        return self.end
 
     @property
     def center(self):
@@ -249,15 +259,15 @@ def _reversed(path):
     return Path(path.x[::-1], path.y[::-1], path.z[::-1], **settings)
 
 
-def sort_paths(paths, reverse=False):
+def sort_paths(paths, allow_reverse=False):
     """
     The paths in nearest neighbor order: starting with the first, each next path
     is the one whose start is closest to the end of the previous one.
 
     Args:
         paths: a Path or (nested) list of Paths.
-        reverse (bool): also print a path backwards (end first) when its end is
-            closer, as for infill lines; such a path is a new, reversed Path.
+        allow_reverse (bool): also print a path backwards (end first) when its
+            end is closer, as for infill lines; such a path is a new, reversed Path.
 
     Returns:
         list of Path (the same Path objects, reordered).
@@ -265,8 +275,8 @@ def sort_paths(paths, reverse=False):
     remaining = flatten(paths)
     if not remaining:
         return []
-    starts = np.array([p.start_coord for p in remaining])
-    ends = np.array([p.end_coord for p in remaining])
+    starts = np.array([p.start for p in remaining])
+    ends = np.array([p.end for p in remaining])
     left = np.ones(len(remaining), dtype=bool)
     order, flipped = [0], [False]
     left[0] = False
@@ -275,7 +285,7 @@ def sort_paths(paths, reverse=False):
         d = np.linalg.norm(starts - here, axis=1)
         d[~left] = np.inf
         i, flip = int(np.argmin(d)), False
-        if reverse:
+        if allow_reverse:
             d_end = np.linalg.norm(ends - here, axis=1)
             d_end[~left] = np.inf
             j = int(np.argmin(d_end))

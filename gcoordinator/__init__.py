@@ -16,7 +16,7 @@ Example::
         z = np.full_like(t, (layer + 1) * 0.2)
         wall = gc.Path(20 * np.cos(t), 20 * np.sin(t), z, print_speed=30)
         paths.append(wall)
-        paths.append(gc.Infill.gyroid(wall, infill_distance=5))
+        paths.append(gc.Infill.gyroid(wall, spacing=5))
 
     gc.preview(paths)
     gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("cylinder.gcode")

@@ -29,7 +29,7 @@ def cylinder_with_gyroid():
     for layer in range(3):
         wall = gc.Path(*circle(20, (layer + 1) * 0.2))
         paths.append(wall)
-        paths.append(gc.Infill.gyroid(wall, infill_distance=5))
+        paths.append(gc.Infill.gyroid(wall, spacing=5))
     return paths
 
 
@@ -41,10 +41,10 @@ def plate_with_hole():
         hole = gc.Path(*circle(8, z))
         paths += [outer, hole]
         boundary = [outer, hole]
-        paths.append(gc.Infill.line(boundary, infill_distance=3, angle=np.pi / 4 + layer * np.pi / 2))
-        paths.append(gc.Infill.grid(boundary, infill_distance=6))
-        paths.append(gc.Infill.triangle(boundary, infill_distance=8))
-        paths.append(gc.Infill.schwartz_p(boundary, infill_distance=6))
+        paths.append(gc.Infill.line(boundary, spacing=3, angle=np.pi / 4 + layer * np.pi / 2))
+        paths.append(gc.Infill.grid(boundary, spacing=6))
+        paths.append(gc.Infill.triangle(boundary, spacing=8))
+        paths.append(gc.Infill.schwartz_p(boundary, spacing=6))
     return paths
 
 
