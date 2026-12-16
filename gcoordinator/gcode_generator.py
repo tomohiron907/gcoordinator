@@ -1,10 +1,10 @@
-import copy
 import warnings
+from types import SimpleNamespace
 
 import numpy as np
 
 from gcoordinator.kinematics.kin_cartesian import Cartesian
-from gcoordinator.path_generator import Path, flatten_path_list
+from gcoordinator.path_generator import Path, flatten
 from gcoordinator.settings import PATH_SETTINGS, resolve_settings
 from gcoordinator.utils.coords import get_distances_between_coords
 
@@ -39,7 +39,7 @@ class GCode:
                  filament: str = None, bed_type: str = None) -> None:
         """
         Args:
-            full_object (list): Paths / PathLists in printing order.
+            full_object (list): a Path or (nested) list of Paths, in printing order.
             settings: a Settings, a dict, a settings JSON file path, or None.
             machine (str, optional): the printer (gc.list_machines()); overrides settings.
             filament (str, optional): the filament (gc.list_filaments(machine)); overrides settings.
@@ -55,11 +55,10 @@ class GCode:
         self.machine = self.resolved.machine
         self.default_settings = dict(self.resolved.values)
 
-        # Path attribute > settings > preset; the user's Paths are left untouched
-        self.full_object = [copy.copy(p) for p in flatten_path_list(full_object)]
+        # Path setting > settings > preset; the user's Paths are left untouched
+        self.full_object = [_resolve_path(p, self.default_settings) for p in flatten(full_object)]
         if not self.full_object:
             raise ValueError("full_object contains no Path")
-        self.apply_defaults_to_instances(self.full_object, self.default_settings)
 
         self.gcode = None
         self.start_gcode_path = None
@@ -261,10 +260,14 @@ class GCode:
         return (4 * path.nozzle_diameter * path.layer_height * distances
                 / (np.pi * path.filament_diameter ** 2) * path.extrusion_multiplier)
 
-    @staticmethod
-    def apply_defaults_to_instances(full_object, default_settings) -> None:
-        """Fill the attributes a Path leaves at None with the defaults."""
-        for path in full_object:
-            for key in PATH_SETTINGS:
-                if getattr(path, key, None) is None:
-                    setattr(path, key, default_settings[key])
+
+def _resolve_path(path, defaults):
+    """The coordinates and every setting in effect of a path (Path setting > defaults)."""
+    values = dict(defaults, travel_path=None)
+    values.update(path.settings)
+    for key in ("print_speed", "extrusion_multiplier"):
+        per_point = np.ndim(values[key]) > 0
+        values["segment_" + key] = values[key] if per_point else None
+        if per_point:
+            values[key] = defaults[key]
+    return SimpleNamespace(x=path.x, y=path.y, z=path.z, coords=path.coords, **values)

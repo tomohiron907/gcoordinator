@@ -183,7 +183,7 @@ class GCodeSettingsTest(MachineTestBase):
 
     def test_segment_speed(self):
         paths = cylinder(layers=1)
-        paths[0].segment_print_speed = np.linspace(10, 20, len(paths[0].x))
+        paths[0].print_speed = np.linspace(10, 20, len(paths[0].x))
         body = self.body(self.save(gc.GCode(paths, machine=A1_MINI)))
         self.assertIn("G1 F600 X", body)     # 10 mm/s
         self.assertNotIn("G1 F12000 X", body)

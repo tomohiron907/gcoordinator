@@ -15,7 +15,7 @@ bed (plate) type, and holds only the values to change from their presets:
 Each value is resolved, later winning:
 
     gcoordinator default < OrcaSlicer preset (printer, filament, process)
-        < settings < Path attribute < per segment value (segment_print_speed, ...)
+        < settings < Path setting (a number, or one value per point)
 
 Only plain values are taken from the presets, never slicer rules (first layer
 speeds, cooling by layer time, ...), so a value given on a Path is always used
@@ -27,6 +27,8 @@ import json
 import math
 import os
 import warnings
+
+import numpy as np
 
 from gcoordinator.machines import orca
 from gcoordinator.machines.orca import BED_TYPES, MachineProfileError
@@ -73,20 +75,23 @@ BUILTIN_DEFAULTS = {
     "z_hop_distance": 0.4,
 }
 
-# Values gcoordinator resolves for every Path (Path attribute names)
+# Settings a Path may override (gc.Path(..., print_speed=30))
 PATH_SETTINGS = (
-    "nozzle_diameter", "filament_diameter", "layer_height", "print_speed", "travel_speed",
-    "x_origin", "y_origin", "fan_speed", "nozzle_temperature", "bed_temperature",
-    "retraction", "retraction_distance", "unretraction_distance", "z_hop", "z_hop_distance",
-    "extrusion_multiplier",
+    "layer_height", "print_speed", "travel_speed", "fan_speed", "nozzle_temperature",
+    "bed_temperature", "extrusion_multiplier", "retraction", "retraction_distance",
+    "unretraction_distance", "z_hop", "z_hop_distance",
 )
+
+# Values in effect for the whole object, the same for every Path
+OBJECT_VALUES = ("nozzle_diameter", "filament_diameter", "x_origin", "y_origin")
 
 # Speeds above this are probably still in mm/min (gcoordinator < 1.0)
 _SUSPICIOUS_SPEED = 1000
 
 
 def _is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return (isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, (bool, np.bool_))
+            and math.isfinite(v))
 
 
 def _check(key, value):
@@ -98,15 +103,20 @@ def _check(key, value):
         if key in ("nozzle_diameter", "bed_size"):
             msg = f"'{key}' comes from the printer (machine) and cannot be set"
         raise SettingsError(msg + ". Known settings: " + ", ".join(SETTINGS))
+    return check_value(key, value, stacklevel=5)
+
+
+def check_value(key, value, stacklevel=4):
+    """Check the value of a known setting (SETTINGS) and return it."""
     kind, unit, _ = SETTINGS[key]
     if kind == "name":
         if not isinstance(value, str) or not value.strip():
             raise SettingsError(f"{key} must be a non-empty string, got {value!r}")
         return value
     if kind == "bool":
-        if not isinstance(value, bool):
-            raise SettingsError(f"{key} must be true or false, got {value!r}")
-        return value
+        if not isinstance(value, (bool, np.bool_)):
+            raise SettingsError(f"{key} must be True or False, got {value!r}")
+        return bool(value)
     if kind == "point":
         if isinstance(value, dict) and set(value) == {"x", "y"}:
             value = [value["x"], value["y"]]
@@ -123,7 +133,7 @@ def _check(key, value):
         raise SettingsError(f"{key} is in percent (0-100), got {value!r}")
     if unit == "mm/s" and value > _SUSPICIOUS_SPEED:
         warnings.warn(f"{key} = {value} mm/s is very fast; speeds are in mm/s (not mm/min)",
-                      stacklevel=4)
+                      stacklevel=stacklevel)
     return value
 
 
@@ -278,7 +288,8 @@ class ResolvedSettings:
         filament_name (str | None): the filament preset (full OrcaSlicer name).
         filament (dict): the filament preset values.
         bed_type (str): OrcaSlicer bed type name.
-        values (dict): per Path defaults (PATH_SETTINGS).
+        values (dict): the values in effect: the Path defaults (PATH_SETTINGS) and
+            the values of the whole object (OBJECT_VALUES).
         sources (dict): for each key of values: "settings", "machine preset", ...
         preset_values (dict): the preset's value of a key, where there is one.
         max_volumetric_speed (float | None): the filament's limit in mm³/s.
@@ -313,7 +324,7 @@ class ResolvedSettings:
         ]
         units = {k: SETTINGS[k][1] for k in SETTINGS}
         units.update(nozzle_diameter="mm", x_origin="mm", y_origin="mm")
-        for key in PATH_SETTINGS:
+        for key in OBJECT_VALUES + PATH_SETTINGS:
             rows.append({"key": key, "value": self.values[key], "unit": units.get(key, ""),
                          "source": self.sources[key], "preset": self.preset_values.get(key)})
         return rows
@@ -448,7 +459,7 @@ def resolve_settings(settings=None, *, machine=None, filament=None, bed_type=Non
 
     return ResolvedSettings(
         machine=profile, filament_name=filament_name, filament=filament_preset, bed_type=bed,
-        values={k: values[k] for k in PATH_SETTINGS}, sources=sources,
+        values={k: values[k] for k in OBJECT_VALUES + PATH_SETTINGS}, sources=sources,
         preset_values=preset_values, settings=settings,
         max_volumetric_speed=_preset_number(filament_preset, "filament_max_volumetric_speed"),
     )
@@ -465,6 +476,6 @@ def list_bed_types():
 
 
 __all__ = [
-    "BUILTIN_DEFAULTS", "MachineProfileError", "PATH_SETTINGS", "ResolvedSettings", "SETTINGS",
-    "Settings", "SettingsError", "as_settings", "list_bed_types", "resolve_settings", "show_settings",
+    "BUILTIN_DEFAULTS", "MachineProfileError", "OBJECT_VALUES", "PATH_SETTINGS", "ResolvedSettings",
+    "SETTINGS", "Settings", "SettingsError", "as_settings", "check_value", "list_bed_types", "resolve_settings", "show_settings",
 ]

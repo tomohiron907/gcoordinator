@@ -5,7 +5,7 @@ import urllib.error
 
 import numpy as np
 import msgpack
-from gcoordinator.path_generator import flatten_path_list
+from gcoordinator.path_generator import flatten
 
 
 def preview(full_object, port: int = 5163) -> None:
@@ -23,7 +23,7 @@ def preview(full_object, port: int = 5163) -> None:
     The same call therefore works with both frontends.
 
     Args:
-        full_object: A list of Path or PathList objects.
+        full_object: A Path or a (nested) list of Paths.
         port: The port number the VSCode extension is listening on (default: 5163).
 
     Returns:
@@ -65,7 +65,7 @@ def gui_export(full_object, port: int = 5163) -> None:
     Alias of preview(). Kept for backwards compatibility.
 
     Args:
-        full_object: A list of Path or PathList objects.
+        full_object: A Path or a (nested) list of Paths.
         port: The port number the VSCode extension is listening on (default: 5163).
 
     Returns:
@@ -80,12 +80,12 @@ def _pack_paths(full_object) -> bytes:
     (flat Float32 binary + path_lengths list).
 
     Args:
-        full_object: A list of Path or PathList objects.
+        full_object: A Path or a (nested) list of Paths.
 
     Returns:
         bytes: The MessagePack encoded preview data.
     """
-    paths = flatten_path_list(full_object)
+    paths = flatten(full_object)
     if not paths:
         print("[gcoordinator] preview: full_object is empty.")
 

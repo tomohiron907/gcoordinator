@@ -18,7 +18,7 @@ Infill patterns fall into two categories with different generation strategies:
 
 import numpy as np
 from contourpy import contour_generator
-from gcoordinator.path_generator import Path, PathList
+from gcoordinator.path_generator import Path, flatten, sort_paths
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -51,16 +51,15 @@ def _points_in_polygon(polygon_xy: np.ndarray, points: np.ndarray) -> np.ndarray
 # ─────────────────────────────────────────────────────────────────────────────
 
 class _InfillGenerator:
-    def __call__(self, path) -> PathList:
+    def __call__(self, path) -> list:
         raise NotImplementedError
 
     @staticmethod
-    def _to_path_list(path) -> PathList:
-        if isinstance(path, Path):
-            return PathList([path])
-        if isinstance(path, PathList):
-            return path
-        raise TypeError("path must be a Path or PathList object")
+    def _to_path_list(path) -> list:
+        paths = flatten(path)
+        if not paths:
+            raise ValueError("the infill boundary contains no Path")
+        return paths
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -78,7 +77,7 @@ class _ImplicitSurfaceInfillGenerator(_InfillGenerator):
     Subclasses must implement _equation().
     """
 
-    def __call__(self, path) -> PathList:
+    def __call__(self, path) -> list:
         path_list = self._to_path_list(path)
         x, y, X, Y, z_height = self._build_grid(path_list)
         equation = self._equation(X, Y, z_height)
@@ -92,23 +91,23 @@ class _ImplicitSurfaceInfillGenerator(_InfillGenerator):
         """Grid resolution: default adaptive 0.4 mm step."""
         return int((max_x - min_x) / 0.4), int((max_y - min_y) / 0.4)
 
-    def _build_grid(self, path_list: PathList):
-        all_x = np.concatenate([p.x for p in path_list.paths if len(p.x) > 0])
-        all_y = np.concatenate([p.y for p in path_list.paths if len(p.y) > 0])
+    def _build_grid(self, path_list: list):
+        all_x = np.concatenate([p.x for p in path_list if len(p.x) > 0])
+        all_y = np.concatenate([p.y for p in path_list if len(p.y) > 0])
         min_x, max_x = all_x.min(), all_x.max()
         min_y, max_y = all_y.min(), all_y.max()
         res_x, res_y = self._resolution(min_x, max_x, min_y, max_y)
-        z_height = path_list.paths[0].center[2]
+        z_height = path_list[0].center[2]
         x = np.linspace(min_x, max_x, res_x)
         y = np.linspace(min_y, max_y, res_y)
         X, Y = np.meshgrid(x, y)
         return x, y, X, Y, z_height
 
     @staticmethod
-    def _build_mask(path_list: PathList, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+    def _build_mask(path_list: list, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         points = np.column_stack((X.ravel(), Y.ravel()))
         result = None
-        for p in path_list.paths:
+        for p in path_list:
             polygon = np.column_stack([p.x, p.y])
             inside = _points_in_polygon(polygon, points).reshape(X.shape).astype(float)
             inside[inside == 1] = -1  # inside  → -1
@@ -118,7 +117,7 @@ class _ImplicitSurfaceInfillGenerator(_InfillGenerator):
         return result
 
     @staticmethod
-    def _contour_to_paths(x, y, z, z_height: float) -> PathList:
+    def _contour_to_paths(x, y, z, z_height: float) -> list:
         gen = contour_generator(x=x, y=y, z=z)
         paths = []
         for vertices in gen.lines(0.0):
@@ -126,7 +125,7 @@ class _ImplicitSurfaceInfillGenerator(_InfillGenerator):
             y_c = vertices[:, 1]
             z_c = np.full_like(x_c, z_height)
             paths.append(Path(x_c, y_c, z_c))
-        return PathList(paths)
+        return sort_paths(paths)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -153,11 +152,11 @@ class _LinePatternInfillGenerator(_InfillGenerator):
         """Return [(angle_rad, spacing), ...] for each family of parallel lines."""
         raise NotImplementedError
 
-    def __call__(self, path) -> PathList:
+    def __call__(self, path) -> list:
         path_list = self._to_path_list(path)
-        polygons = [np.column_stack([p.x, p.y]) for p in path_list.paths
+        polygons = [np.column_stack([p.x, p.y]) for p in path_list
                     if len(p.x) > 0]
-        z_height = float(path_list.paths[0].center[2])
+        z_height = float(path_list[0].center[2])
 
         infill_paths = []
         for angle, spacing in self._line_families():
@@ -191,7 +190,7 @@ class _LinePatternInfillGenerator(_InfillGenerator):
                         np.array([z_height, z_height]),
                     ))
 
-        return PathList(infill_paths)
+        return sort_paths(infill_paths)
 
     @staticmethod
     def _clip_scanline(y_val: float, polygons: list, lo_x: float, hi_x: float):
@@ -344,80 +343,90 @@ class Infill:
     """
 
     @staticmethod
-    def gyroid(path, infill_distance=1, value=0) -> PathList:
+    def gyroid(path, infill_distance=1, value=0) -> list:
         """
         Gyroid (TPMS) infill. Pattern varies with layer height.
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             infill_distance (float): Spacing between gyroid surfaces.
             value (float): Iso-level offset; 0 gives the mid-surface.
 
         Returns:
-            PathList: Generated infill paths.
+            list of Path: Generated infill paths, in nearest neighbor order.
         """
         return _GyroidInfillGenerator(infill_distance, value)(path)
 
     @staticmethod
-    def schwartz_p(path, infill_distance=1, value=0) -> PathList:
+    def schwartz_p(path, infill_distance=1, value=0) -> list:
         """
         Schwartz P (TPMS) infill. Pattern varies with layer height.
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             infill_distance (float): Spacing between surfaces.
             value (float): Iso-level offset; 0 gives the mid-surface.
 
         Returns:
-            PathList: Generated infill paths.
+            list of Path: Generated infill paths, in nearest neighbor order.
         """
         return _SchwartzPInfillGenerator(infill_distance, value)(path)
 
     @staticmethod
-    def line(path, infill_distance=1, angle=np.pi/4) -> PathList:
+    def line(path, infill_distance=1, angle=np.pi/4) -> list:
         """
         Parallel-line infill at a given angle.
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             infill_distance (float): Perpendicular spacing between lines.
             angle (float): Angle of the lines from the X-axis in radians.
 
         Returns:
-            PathList: Generated infill paths (each Path is a straight segment).
+            list of Path: Generated infill paths, in nearest neighbor order (each Path is a straight segment).
         """
         return _LineInfillGenerator(infill_distance, angle)(path)
 
     @staticmethod
-    def grid(path, infill_distance=1) -> PathList:
+    def grid(path, infill_distance=1) -> list:
         """
         Rectilinear grid infill (lines in X and Y).
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             infill_distance (float): Spacing between grid lines.
 
         Returns:
-            PathList: Generated infill paths (each Path is a straight segment).
+            list of Path: Generated infill paths, in nearest neighbor order (each Path is a straight segment).
         """
         return _GridInfillGenerator(infill_distance)(path)
 
     @staticmethod
-    def triangle(path, infill_distance=1) -> PathList:
+    def triangle(path, infill_distance=1) -> list:
         """
         Triangular grid infill (lines at 0°, 60°, 120°).
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             infill_distance (float): Perpendicular spacing within each line family.
 
         Returns:
-            PathList: Generated infill paths (each Path is a straight segment).
+            list of Path: Generated infill paths, in nearest neighbor order (each Path is a straight segment).
         """
         return _TriangleInfillGenerator(infill_distance)(path)
 
     @staticmethod
-    def custom_implicit(path, equation_fn, resolution=0.4) -> PathList:
+    def custom_implicit(path, equation_fn, resolution=0.4) -> list:
         """
         Infill defined by a user-supplied implicit surface equation.
 
@@ -425,7 +434,9 @@ class Infill:
         the infill pattern, clipped to the boundary.
 
         Args:
-            path (Path or PathList): Boundary of the infill region.
+            path (Path or list of Path): Boundary of the infill region
+                (several Paths make one region, even-odd rule: a path inside
+                another one is a hole).
             equation_fn (callable): A function with signature
                 ``(X: np.ndarray, Y: np.ndarray, z_height: float) -> np.ndarray``
                 that returns the scalar field evaluated on the meshgrid.
@@ -434,7 +445,7 @@ class Infill:
                 finer contours but take longer. Default: 0.4.
 
         Returns:
-            PathList: Generated infill paths.
+            list of Path: Generated infill paths, in nearest neighbor order.
 
         Example::
 
@@ -459,12 +470,12 @@ class Infill:
 # Backward-compatible module-level aliases
 # ─────────────────────────────────────────────────────────────────────────────
 
-def gyroid_infill(path, infill_distance=1, value=0) -> PathList:
+def gyroid_infill(path, infill_distance=1, value=0) -> list:
     """Backward-compatible alias for Infill.gyroid()."""
     return Infill.gyroid(path, infill_distance, value)
 
 
-def line_infill(path, infill_distance=1, angle=np.pi/4) -> PathList:
+def line_infill(path, infill_distance=1, angle=np.pi/4) -> list:
     """Backward-compatible alias for Infill.line()."""
     return Infill.line(path, infill_distance, angle)
 

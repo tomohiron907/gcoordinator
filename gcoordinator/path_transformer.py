@@ -1,5 +1,5 @@
 import numpy as np
-from gcoordinator.path_generator import Path, PathList
+from gcoordinator.path_generator import Path
 
 
 class Transform:
@@ -47,10 +47,10 @@ class Transform:
     @staticmethod
     def move(arg, x=0.0, y=0.0, z=0.0, roll=0.0, pitch=0.0, yaw=0.0):
         """
-        Moves a Path or PathList object in 3D space by the specified amounts of translation and rotation.
+        Moves a Path or list of Path object in 3D space by the specified amounts of translation and rotation.
         
         Args:
-            arg (Path or PathList): The Path or PathList object to be transformed.
+            arg (Path or list of Path): The Path or list of Path object to be transformed.
             x (float): The amount of translation along the x-axis.
             y (float): The amount of translation along the y-axis.
             z (float): The amount of translation along the z-axis.
@@ -59,14 +59,14 @@ class Transform:
             yaw (float): The amount of rotation around the z-axis, in radians.
         
         Returns:
-            Path or PathList: The transformed Path or PathList object.
+            Path or list of Path: The transformed Path or list of Path object.
         """
         if isinstance(arg, Path):
             path = Transform.move_path(arg, x, y, z, roll, pitch, yaw)
             return path
-        elif isinstance(arg, PathList):
-            path_list = Transform.move_pathlist(arg, x, y, z, roll, pitch, yaw)
-            return path_list
+        elif isinstance(arg, (list, tuple)):
+            return [Transform.move(p, x, y, z, roll, pitch, yaw) for p in arg]
+        raise TypeError(f"expected a Path or a list of Paths, got {type(arg).__name__}")
         
     @staticmethod
     def move_path(path, x=0.0, y=0.0, z=0.0, roll=0.0, pitch=0.0, yaw=0.0):
@@ -106,31 +106,6 @@ class Transform:
         z_coords = transformed_coords[2]
         moved_path = Path(x_coords, y_coords, z_coords)
         return moved_path
-
-    @staticmethod
-    def move_pathlist(pathlist, x=0, y=0, z=0, roll=0, pitch=0, yaw=0):
-        """
-        Moves a list of paths in 3D space according to the specified translation and rotation values.
-
-        Args:
-            pathlist (PathList): The list of paths to be transformed.
-            x (float): The amount to translate the paths along the x-axis.
-            y (float): The amount to translate the paths along the y-axis.
-            z (float): The amount to translate the paths along the z-axis.
-            roll (float): The amount to rotate the paths around the x-axis.
-            pitch (float): The amount to rotate the paths around the y-axis.
-            yaw (float): The amount to rotate the paths around the z-axis.
-
-        Returns:
-            PathList: A new PathList instance containing the transformed paths.
-        """
-        path_list_buffer = []
-        for path in pathlist.paths:
-            path = Transform.move_path(path, x, y, z, roll, pitch, yaw)
-            path_list_buffer.append(path)
-        path_list_instance = PathList(path_list_buffer)
-        path_list_buffer = []
-        return path_list_instance
 
     @staticmethod
     def offset(path, offset_distance):

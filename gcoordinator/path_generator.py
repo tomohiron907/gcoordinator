@@ -1,271 +1,192 @@
-import os
-import pickle
-import json
-from typing import Any
+"""
+Path: a polyline in 3D space, printed from its first point to its last.
+
+    wall = gc.Path(x, y, z, print_speed=30)
+
+Settings given to a Path override, for that path only, the settings in effect
+(the printer and filament presets, then the settings). gc.GCode fills in the
+ones a Path does not give.
+"""
+
+import difflib
+
 import numpy as np
-from gcoordinator.kinematics.kin_cartesian   import Cartesian
+
+from gcoordinator.settings import OBJECT_VALUES, PATH_SETTINGS, SettingsError, check_value
+
+# settings that also take one value per point (segment i, from point i to
+# point i + 1, uses value i; the last value is not used)
+PER_POINT_SETTINGS = ("print_speed", "extrusion_multiplier")
+
+# Path settings that have no default: the travel after the path goes through
+# these points, given as (x, y, z) sequences
+PATH_ONLY_SETTINGS = ("travel_path",)
+
+_ALL_SETTINGS = PATH_SETTINGS + PATH_ONLY_SETTINGS
+_COORDS = ("x", "y", "z")
 
 
 class Path:
     """
-    A class representing a path in 3D space.
+    A polyline in 3D space, printed from its first point to its last.
+
+    Args:
+        x, y, z: coordinates of the points (sequences of the same length, at
+            least 2 points), in mm, relative to the origin (the bed center by
+            default).
+        **settings: settings for this path only, e.g. print_speed=30.
+            Known names: see gc.Path.SETTINGS. print_speed and
+            extrusion_multiplier also take one value per point. travel_path
+            gives the points the travel after this path goes through, as
+            (x, y, z) sequences.
+
+    Settings can also be set and read as attributes (wall.print_speed = 30);
+    a setting the path does not give reads None. path.settings holds the
+    settings the path gives.
 
     Attributes:
-    -----------
-    x : numpy.ndarray
-        The x-coordinates of the path points.
-    y : numpy.ndarray
-        The y-coordinates of the path points.
-    z : numpy.ndarray
-        The z-coordinates of the path points.
-    rot : numpy.ndarray
-        The rotation at each point in the path, in radians.
-    tilt : numpy.ndarray
-        The tilt at each point in the path, in radians.
-    kinematics : str
-        Always 'Cartesian'.
-    
-    coords : numpy.ndarray
-        A 2D array of shape (n_points, 3) containing the (x, y, z) coordinates of the path points.
-    norms : numpy.ndarray
-        A 2D array of shape (n_points, 3) containing the (x, y, z) components of the normals at each point in the path.
-    center : numpy.ndarray
-        The center of the path, calculated as the mean of the path points.
-    start_coord : numpy.ndarray
-        The coordinates of the first point in the path.
-    end_coord : numpy.ndarray
-        The coordinates of the last point in the path.
-    
-    The settings below default to None: the values in effect (printer and
-    filament presets, then the settings) are used. Setting one on a Path
-    overrides them for that path.
-
-    nozzle_diameter : float
-        The diameter of the printer nozzle, in millimeters.
-    filament_diameter : float
-        The diameter of the printer filament, in millimeters.
-    layer_height : float
-        The height of each printed layer, in millimeters.
-    print_speed : float
-        The speed at which the printer extrudes filament, in millimeters per second.
-    travel_speed : float
-        The speed at which the printer moves between points, in millimeters per second.
-    x_origin : float
-        The x-coordinate of the origin of the printer's coordinate system, in millimeters.
-    y_origin : float
-        The y-coordinate of the origin of the printer's coordinate system, in millimeters.
-    fan_speed : float
-        The speed of the printer's cooling fan, as a percentage of its maximum speed.
-    nozzle_temperature : float
-        The temperature of the printer nozzle, in degrees Celsius.
-    bed_temperature : float
-        The temperature of the printer bed, in degrees Celsius.
-    retraction : bool
-        Whether to retract the filament between moves.
-    retraction_distance : float
-        The distance by which to retract the filament, in millimeters.
-    unretraction_distance : float
-        The distance by which to unretract the filament, in millimeters.
-    z_hop : bool
-        Whether to perform a Z-hop between moves.
-    z_hop_distance : float
-        The distance by which to Z-hop, in millimeters.
-    extrusion_multiplier : float
-        A multiplier for the amount of filament extruded, used to adjust for filament diameter variations.
-    segment_extrusion_multiplier : numpy.ndarray or None
-        Per-segment multiplier for filament extrusion. An array of the same length as x and y.
-        For segment i (from point i to i+1), the value at index i is used.
-        When both extrusion_multiplier and segment_extrusion_multiplier are specified,
-        segment_extrusion_multiplier takes precedence.
-    segment_print_speed : numpy.ndarray or None
-        Per-segment print speed. An array of the same length as x and y.
-        For segment i (from point i to i+1), the value at index i is used.
-        When both print_speed and segment_print_speed are specified,
-        segment_print_speed takes precedence.
-
-    Methods:
-    --------
-    apply_default_settings()
-        Applies the default settings to the object.
-    apply_optional_settings()
-        Applies the optional settings to the object.
-    
+        coords: (n, 3) array of the points.
+        start_coord, end_coord: the first and the last point.
+        center: the mean of the points.
     """
-    def __init__(self, x, y, z, rot=None, tilt=None, **kwargs):
-        # printers are Cartesian (the multi-axis kinematics are no longer selectable)
-        self.kinematics = 'Cartesian'
-        self.x = np.array(x)
-        self.y = np.array(y)
-        self.z = np.array(z)
 
-        if tilt is None:
-            self.tilt = np.full_like(x, 0)
-        else:
-            self.tilt = np.array(tilt)
-        if rot is None:
-            self.rot  = np.full_like(x, 0)
-        else:
-            self.rot  = np.array(rot)
-            
-        self.coords = np.column_stack([self.x, self.y, self.z])
-        self.norms = np.array([(0, 0, 1) for _ in range(len(self.coords))])
-        self.center = np.array([np.mean(self.x), np.mean(self.y), np.mean(self.z)])
-        self.start_coord = self.coords[0]
-        self.end_coord = self.coords[-1]
-        self.before_gcode = None
-        self.after_gcode = None
+    SETTINGS = _ALL_SETTINGS
 
-        # recalculate the coordinates and the norms according to the kinematics
-        if self.kinematics == 'Cartesian':
-            Cartesian.update_attrs(self)
-        # apply default settings to the object
-        self.apply_default_settings()
-        # apply optional settings to the object
-        self.optional_settings = kwargs
-        self.apply_optional_settings()
-
-    def apply_default_settings(self):
-        # When generating G-code, if the attribute of Path is None, 
-        # the default value will be used. 
-        # During the instantiation of the Path object, the default value is unknown, 
-        # so it is set to None.
-        self.nozzle_diameter       = None
-        self.filament_diameter     = None
-        self.layer_height          = None
-        self.print_speed           = None
-        self.travel_speed          = None
-        self.x_origin              = None
-        self.y_origin              = None
-        self.fan_speed             = None
-        self.nozzle_temperature    = None
-        self.bed_temperature       = None
-        self.retraction            = None
-        self.retraction_distance   = None
-        self.unretraction_distance = None
-        self.z_hop                 = None
-        self.z_hop_distance        = None
-        self.extrusion_multiplier          = None
-        self.segment_extrusion_multiplier  = None
-        self.segment_print_speed           = None
-        self.travel_path                   = None
-
-    def apply_optional_settings(self):
-        """
-        Applies optional settings to the current instance of the Path class.
-
-        This method iterates over the optional_settings dictionary and sets each key-value pair as an attribute of the
-        current instance of the PathGenerator class.
-
-        Args:
-            None
-
-        Returns:
-            None
-        """
-        for key, value in self.optional_settings.items():
+    def __init__(self, x, y, z, **settings):
+        coords = [np.array(v, dtype=float) for v in (x, y, z)]
+        for name, v in zip(_COORDS, coords):
+            if v.ndim != 1:
+                raise ValueError(f"Path {name} must be a 1-D sequence of numbers, got shape {v.shape}")
+        lengths = [len(v) for v in coords]
+        if len(set(lengths)) != 1:
+            raise ValueError(f"Path x, y and z must have the same length, got {lengths[0]}, "
+                             f"{lengths[1]} and {lengths[2]}")
+        if lengths[0] < 2:
+            raise ValueError(f"a Path needs at least 2 points, got {lengths[0]}")
+        for name, v in zip(_COORDS, coords):
+            object.__setattr__(self, name, v)
+        object.__setattr__(self, "settings", {})
+        for key, value in settings.items():
             setattr(self, key, value)
 
+    # -- coordinates ------------------------------------------------------
 
-class PathList:
-    """
-    A class representing a list of paths. This class has the same attributes of Path class.
-    The attributes are applied to all paths in the PathList.
+    @property
+    def coords(self):
+        return np.column_stack([self.x, self.y, self.z])
 
-    Attributes:
-        paths (list): A list of Path objects.
-        all attributes of Path class
+    @property
+    def start_coord(self):
+        return np.array([self.x[0], self.y[0], self.z[0]])
 
-    Methods:
-        __init__(self, paths): Initializes a PathList object with a list of Path objects.
-        __setattr__(self, name, value): Sets an attribute to all paths in the PathList.
-        sort_paths(self): Sorts the paths in the PathList object in order of proximity to the previous path's end point.
-    """
-    def __init__(self, paths):
-        self.paths = paths
-        self.index = 0 # index for __next__
-        if len(paths) != 0:
-            self.sort_paths()
+    @property
+    def end_coord(self):
+        return np.array([self.x[-1], self.y[-1], self.z[-1]])
+
+    @property
+    def center(self):
+        return np.array([np.mean(self.x), np.mean(self.y), np.mean(self.z)])
+
+    def __len__(self):
+        return len(self.x)
+
+    # -- settings ---------------------------------------------------------
 
     def __setattr__(self, name, value):
-        """
-        Sets an attribute to all paths in the PathList.
-
-        Args:
-            name (str): The name of the attribute to set.
-            value (any): The value to set the attribute to.
-
-        Returns:
-            None
-        """
-        if name == 'paths':
-            self.__dict__[name] = value
-            return
-        # set attribute to all paths in the PathList
-        for path in self.paths:
-            if hasattr(path, name):
-                setattr(path, name, value)
+        if name in _COORDS:
+            object.__setattr__(self, name, np.array(value, dtype=float))
+        elif name in _ALL_SETTINGS:
+            if value is None:
+                self.settings.pop(name, None)
             else:
-                self.__dict__[name] = value
-    
-    def __iter__(self):
-        return self
-
-    def __next__(self):
-        if self.index < len(self.paths):
-            current_path = self.paths[self.index]
-            self.index += 1
-            return current_path
+                self.settings[name] = _check_setting(name, value, len(self.x))
         else:
-            raise StopIteration()
+            raise AttributeError(_unknown_setting_message(name))
 
-    def sort_paths(self):
-        """
-        Sorts the paths in the PathList object in order of proximity to the previous path's end point.
+    def __getattr__(self, name):
+        # only called when the normal lookup fails: settings the path does not give
+        if name in _ALL_SETTINGS:
+            return self.__dict__.get("settings", {}).get(name)
+        raise AttributeError(f"'Path' object has no attribute '{name}'")
 
-        Args:
-            None
-
-        Returns:
-            None
-        """
-        sorted_paths = []
-        remaining_paths = self.paths.copy()
-
-        # Extract first path and add to sorted list
-        current_path = remaining_paths.pop(0)
-        sorted_paths.append(current_path)
-
-        while remaining_paths:
-            nearest_index = None
-            min_distance = float('inf')
-
-            # Find the path with the closest starting point among unsorted paths
-            for i, path in enumerate(remaining_paths):
-                distance = np.linalg.norm(current_path.end_coord - path.start_coord)
-                if distance < min_distance:
-                    min_distance = distance
-                    nearest_index = i
-
-            # Retrieve the closest path and add it to the sorted list
-            current_path = remaining_paths.pop(nearest_index)
-            sorted_paths.append(current_path)
-
-        self.paths = sorted_paths
+    def __repr__(self):
+        extra = "".join(f", {k}={v!r}" for k, v in self.settings.items())
+        return f"Path({len(self.x)} points{extra})"
 
 
-def flatten_path_list(full_object):
+def _unknown_setting_message(name):
+    if name in OBJECT_VALUES:
+        where = {
+            "nozzle_diameter": "it comes from the printer (machine)",
+            "filament_diameter": "set it in the settings (filament_diameter)",
+            "x_origin": "set the origin in the settings (origin=[x, y])",
+            "y_origin": "set the origin in the settings (origin=[x, y])",
+        }[name]
+        return f"'{name}' is the same for the whole object and cannot be set on a Path: {where}"
+    msg = f"unknown Path setting '{name}'"
+    hint = difflib.get_close_matches(name, _ALL_SETTINGS, n=1)
+    if hint:
+        msg += f" (did you mean '{hint[0]}'?)"
+    return msg + ". Path settings: " + ", ".join(_ALL_SETTINGS)
+
+
+def _check_setting(name, value, n_points):
+    if name == "travel_path":
+        try:
+            tp = [np.atleast_1d(np.array(v, dtype=float)) for v in value]
+        except (TypeError, ValueError):
+            tp = None
+        if tp is None or len(tp) != 3 or any(v.ndim != 1 for v in tp) or len({len(v) for v in tp}) != 1:
+            raise SettingsError("travel_path must be (x, y, z): three sequences of the same length, "
+                                f"got {value!r}")
+        return tuple(tp)
+    if name in PER_POINT_SETTINGS and np.ndim(value) > 0:
+        arr = np.array(value, dtype=float)
+        if arr.ndim != 1 or len(arr) != n_points:
+            raise SettingsError(
+                f"{name} must be a number or one value per point ({n_points} values, like x), "
+                f"got {arr.size} values")
+        for v in arr:
+            check_value(name, float(v), stacklevel=6)
+        return arr
+    return check_value(name, value, stacklevel=6)
+
+
+def flatten(paths):
+    """The Paths of paths (a Path or nested lists/tuples of Paths), in order."""
+    if isinstance(paths, Path):
+        return [paths]
+    if not isinstance(paths, (list, tuple)):
+        raise TypeError(f"expected a Path or a list of Paths, got {type(paths).__name__}")
+    out = []
+    for item in paths:
+        out.extend(flatten(item))
+    return out
+
+
+def sort_paths(paths):
     """
-    the full_object(list) is composed of Path and PathList.
-    when calcuate, PathList nedds to be flatten.
-    this function makes all elements in full_object to Path.
+    The paths in nearest neighbor order: starting with the first, each next path
+    is the one whose start is closest to the end of the previous one.
 
-    args    : list of Path and PathList
-    returns : list of Path
+    Args:
+        paths: a Path or (nested) list of Paths.
+
+    Returns:
+        list of Path (the same Path objects, reordered).
     """
-    flattened_paths = []
-    for item in full_object:
-        if isinstance(item, PathList):
-            flattened_paths.extend(flatten_path_list(item.paths))
-        elif isinstance(item, Path):
-            flattened_paths.append(item)
-    return flattened_paths
+    remaining = flatten(paths)
+    if not remaining:
+        return []
+    starts = np.array([p.start_coord for p in remaining])
+    ends = np.array([p.end_coord for p in remaining])
+    left = np.ones(len(remaining), dtype=bool)
+    order = [0]
+    left[0] = False
+    for _ in range(len(remaining) - 1):
+        d = np.linalg.norm(starts - ends[order[-1]], axis=1)
+        d[~left] = np.inf
+        i = int(np.argmin(d))
+        order.append(i)
+        left[i] = False
+    return [remaining[i] for i in order]

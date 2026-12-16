@@ -40,7 +40,7 @@ def plate_with_hole():
         outer = gc.Path(*circle(25, z))
         hole = gc.Path(*circle(8, z))
         paths += [outer, hole]
-        boundary = gc.PathList([outer, hole])
+        boundary = [outer, hole]
         paths.append(gc.Infill.line(boundary, infill_distance=3, angle=np.pi / 4 + layer * np.pi / 2))
         paths.append(gc.Infill.grid(boundary, infill_distance=6))
         paths.append(gc.Infill.triangle(boundary, infill_distance=8))
@@ -55,8 +55,8 @@ def path_settings():
         gc.Path(x, y, z),
         gc.Path(x + 40, y, z, print_speed=20, extrusion_multiplier=1.5, fan_speed=50,
                 nozzle_temperature=230),
-        gc.Path(x, y + 40, z, segment_print_speed=np.linspace(10, 30, n),
-                segment_extrusion_multiplier=np.linspace(0.5, 1.5, n), bed_temperature=70,
+        gc.Path(x, y + 40, z, print_speed=np.linspace(10, 30, n),
+                extrusion_multiplier=np.linspace(0.5, 1.5, n), bed_temperature=70,
                 travel_path=([30, 30], [50, 60], [2, 2])),
         gc.Path(x + 40, y + 40, z + 0.2, layer_height=0.4, retraction=False, z_hop=False),
         gc.Transform.offset(gc.Path(x, y, z + 0.2), 2),
