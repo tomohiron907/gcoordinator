@@ -75,6 +75,8 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 
 - A printer is required: `machine=` or `"machine"` in the settings.
 - `.save(file_path)`, `.to_string()`, `.resolved` (settings in effect; `.resolved.show()` prints them).
+- `.save("x.gcode.3mf")` (Bambu Lab printers only): a Bambu Lab print file for Bambu Connect, with
+  layer / progress info for the printer's screen. Other printers raise ValueError; use `.gcode`.
 - `start_gcode` / `end_gcode`: G-code text replacing the printer's start/end G-code.
 - Output: absolute XYZ, relative E (M83); unchanged X/Y/Z/F are left out; travels are G0.
 - Warns when a Path needs more flow than the filament's max volumetric speed.

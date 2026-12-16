@@ -116,6 +116,15 @@ and the `z_hop` lift), is outside the printer's printable area, at or below Z 0,
 height. `gc.PrintableAreaError` says which point and where the bed is. If your printer really reaches
 further than its profile says, define it with a `machine.json` (below).
 
+**Bambu Lab printers:** a name ending in `.gcode.3mf` writes a Bambu Lab print file, to send
+wirelessly with Bambu Connect instead of copying G-code to an SD card:
+```python
+gcode.save("cylinder.gcode.3mf")
+```
+It holds the G-code, the printer and filament, the estimated time and filament use, and a preview
+image; the printer's screen shows the layer number, progress and time left. (Opening it in Bambu
+Studio shows it, but Studio cannot print it yet.)
+
 ## Settings
 Name the printer, the filament and the bed (plate) type, and write only the values you
 want to change from the presets, in a settings file:
@@ -280,6 +289,12 @@ G-codeは絶対座標と相対押出（`M83`）で書かれ，前の行と同じ
 
 **安全機構：** Pathの点やトラベル（`travel_path`や`z_hop`で持ち上げた高さを含む）が，プリンタの印刷範囲の外，Z 0以下，印刷可能な高さより上にあるときは，G-codeを書き出さずに`gc.PrintableAreaError`になります．エラーには，どの点がどこにあり，ベッドがどの範囲かが示されます．
 プロファイルより実機の範囲が広い場合は，下の`machine.json`で範囲を指定したプリンタを定義してください．
+
+**Bambu Labのプリンタ：** 名前を`.gcode.3mf`で終えると，Bambu Labの印刷ファイルを書き出します．SDカードにG-codeを入れる代わりに，Bambu Connectで無線で送れます．
+```python
+gcode.save("cylinder.gcode.3mf")
+```
+G-code，プリンタとフィラメント，予測時間とフィラメント使用量，プレビュー画像が入り，プリンタの画面にはレイヤー番号，進捗，残り時間が表示されます．（Bambu Studioで開くと表示はできますが，まだStudioからは印刷できません．）
 
 ## 設定
 設定ファイルには，プリンタ，フィラメント，ベッド（プレート）の種類を名前で指定し，プリセットから変えたい値だけを書きます．

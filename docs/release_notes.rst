@@ -62,6 +62,8 @@ G-code
   several printers or settings.
 - The heating at the start uses the first path's temperatures, and a path with another
   temperature or fan speed is followed by the next path's value.
+- ``gcode.save("object.gcode.3mf")`` writes a Bambu Lab print file (Bambu Lab printers), to
+  send with Bambu Connect; the printer shows the layer number, progress and time left.
 - Safety check: when a point of a path or of a travel is outside the printer's printable area,
   at or below Z 0, or above its printable height, ``gc.PrintableAreaError`` is raised and no
   G-code is written.
