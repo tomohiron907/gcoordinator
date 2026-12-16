@@ -111,6 +111,11 @@ default temperatures, speeds and other values of its filament and process, are t
 The G-code uses absolute coordinates and relative extrusion (`M83`), and leaves out X, Y, Z and F
 values that are the same as on the line before.
 
+**Safety check:** no G-code is written when a point of a Path, or of a travel (including `travel_path`
+and the `z_hop` lift), is outside the printer's printable area, at or below Z 0, or above its printable
+height. `gc.PrintableAreaError` says which point and where the bed is. If your printer really reaches
+further than its profile says, define it with a `machine.json` (below).
+
 ## Settings
 Name the printer, the filament and the bed (plate) type, and write only the values you
 want to change from the presets, in a settings file:
@@ -272,6 +277,9 @@ gcode.save("cylinder.gcode")      # 文字列が欲しいときは text = gcode.
 [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)のプロファイルから取得されます（索引は同梱，プロファイルは初回にダウンロードしてキャッシュします）．
 
 G-codeは絶対座標と相対押出（`M83`）で書かれ，前の行と同じX，Y，Z，Fの値は省かれます．
+
+**安全機構：** Pathの点やトラベル（`travel_path`や`z_hop`で持ち上げた高さを含む）が，プリンタの印刷範囲の外，Z 0以下，印刷可能な高さより上にあるときは，G-codeを書き出さずに`gc.PrintableAreaError`になります．エラーには，どの点がどこにあり，ベッドがどの範囲かが示されます．
+プロファイルより実機の範囲が広い場合は，下の`machine.json`で範囲を指定したプリンタを定義してください．
 
 ## 設定
 設定ファイルには，プリンタ，フィラメント，ベッド（プレート）の種類を名前で指定し，プリセットから変えたい値だけを書きます．

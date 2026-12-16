@@ -3,6 +3,7 @@ import warnings
 import numpy as np
 
 from gcoordinator import _v0
+from gcoordinator.infill import _points_in_polygon
 from gcoordinator.path import flatten
 from gcoordinator.settings import resolve_settings
 
@@ -21,6 +22,10 @@ def _mm(value):
     """A coordinate in mm, to 1 µm."""
     text = f"{value:.3f}"
     return "0.000" if text == "-0.000" else text
+
+
+class PrintableAreaError(ValueError):
+    """The G-code would move the nozzle outside the printer's printable volume."""
 
 
 class _Moves:
@@ -100,6 +105,7 @@ class GCode:
     def to_string(self) -> str:
         """The G-code."""
         settings = [self.path_settings(p) for p in self.paths]
+        self._check_printable_volume(settings)
         self._check_volumetric_speed(settings)
         start, end, skip_heating = self._start_end_gcode(settings[0])
         moves = _Moves()
@@ -183,6 +189,85 @@ class GCode:
         else:
             end = self._end_gcode
         return start, end, skip_heating
+
+    def _moves_of_path(self, i, settings):
+        """
+        [(what, x, y, z)] of the moves of path i, in G-code coordinates: its points,
+        and the travel after it (the points it passes through, lifted by z_hop).
+        """
+        v = self.resolved.values
+        path, s = self.paths[i], settings[i]
+        moves = [("point", path.x, path.y, path.z)]
+        if i == len(self.paths) - 1:
+            return [(w, x + v["x_origin"], y + v["y_origin"], z) for w, x, y, z in moves]
+        nxt = self.paths[i + 1]
+        hop = s["z_hop_distance"] if s["z_hop"] else 0.0
+        tx, ty, tz = [path.x[-1]], [path.y[-1]], [path.z[-1] + hop]
+        if s["travel_path"] is not None:
+            tx += list(s["travel_path"][0])
+            ty += list(s["travel_path"][1])
+            tz += list(s["travel_path"][2] + hop)
+        tx.append(nxt.x[0])
+        ty.append(nxt.y[0])
+        tz.append(nxt.z[0] + hop)
+        moves.append(("travel after it", np.array(tx), np.array(ty), np.array(tz)))
+        return [(w, x + v["x_origin"], y + v["y_origin"], z) for w, x, y, z in moves]
+
+    def _check_printable_volume(self, settings) -> None:
+        """
+        Raise PrintableAreaError when a point of a path, or of the travel after
+        it, is outside the printer's printable area, at or below Z 0, or above
+        its printable height.
+        """
+        area = self.machine.printable_area_gcode()
+        height = self.machine.printable_height
+        polygon = np.array(area) if area else None
+        if polygon is not None:
+            lo, hi = polygon.min(axis=0), polygon.max(axis=0)
+            rectangular = all(any(np.isclose(c, b) for b in (lo[k], hi[k]))
+                              for p in polygon for k, c in enumerate(p))
+        tol = 1e-6
+
+        problems = []      # (path index, what, point index, reason)
+        for i in range(len(self.paths)):
+            for what, x, y, z in self._moves_of_path(i, settings):
+                bad = z <= tol
+                reason = np.where(bad, "Z is at or below the bed (Z must be > 0)", "")
+                if height:
+                    over = z > height + tol
+                    reason = np.where(over & ~bad, f"Z is above the printable height ({height:g} mm)", reason)
+                    bad = bad | over
+                if polygon is not None:
+                    out = (x < lo[0] - tol) | (x > hi[0] + tol) | (y < lo[1] - tol) | (y > hi[1] + tol)
+                    if not rectangular:
+                        out |= ~_points_in_polygon(polygon, np.column_stack([x, y]))
+                    reason = np.where(out & ~bad, "X/Y is outside the printable area", reason)
+                    bad = bad | out
+                for j in np.flatnonzero(bad):
+                    problems.append((i, what, int(j), str(reason[j]), x[j], y[j], z[j]))
+        if not problems:
+            return
+
+        # a printed point is more telling than the travel to it
+        problems.sort(key=lambda p: (p[1] != "point", p[0], p[2]))
+        i, what, j, reason, x, y, z = problems[0]
+        v = self.resolved.values
+        where = f"path {i}, point {j}" if what == "point" else f"the travel after path {i}"
+        msg = (f"{where} is outside what the printer '{self.machine.name}' can reach: {reason}. "
+               f"G-code position X{x:.3f} Y{y:.3f} Z{z:.3f} "
+               f"(object coordinates x {x - v['x_origin']:.3f}, y {y - v['y_origin']:.3f}).")
+        if polygon is not None:
+            msg += (f" Printable area: X {lo[0]:g}..{hi[0]:g}, Y {lo[1]:g}..{hi[1]:g}"
+                    + ("" if rectangular else " (not a rectangle)")
+                    + f"; the object's (0, 0) is at X{v['x_origin']:g} Y{v['y_origin']:g} (origin).")
+        if height:
+            msg += f" Printable height: {height:g} mm."
+        if len(problems) > 1:
+            msg += f" {len(problems) - 1} more point(s) are outside too."
+        msg += (" No G-code was written. Paths are relative to the bed center unless the settings "
+                "give another origin; if the printer really reaches further, define it with a "
+                "machine.json (see gc.machines.override_dir).")
+        raise PrintableAreaError(msg)
 
     def _check_volumetric_speed(self, settings) -> None:
         """Warn when a path needs more flow than the filament preset allows."""

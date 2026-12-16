@@ -162,6 +162,7 @@ class MachineProfile:
         self.end_source = end_source
 
         pts = orca.parse_points(machine.get("printable_area"))
+        self.printable_area = pts or None
         if pts:
             xs, ys = [p[0] for p in pts], [p[1] for p in pts]
             self.bed_min, self.bed_max = [min(xs), min(ys)], [max(xs), max(ys)]
@@ -197,6 +198,13 @@ class MachineProfile:
                 f"the profile of '{self.name}' has no printable_area; set \"origin\" in the settings")
         off = orca.extruder_offset(self.machine)
         return [self.bed_center[0] - off[0], self.bed_center[1] - off[1]]
+
+    def printable_area_gcode(self):
+        """The printable area as a polygon [(x, y), ...] in G-code coordinates, or None."""
+        if not self.printable_area:
+            return None
+        off = orca.extruder_offset(self.machine)
+        return [(x - off[0], y - off[1]) for x, y in self.printable_area]
 
     def filament_names(self):
         """Short names of the filaments usable on this printer, sorted."""

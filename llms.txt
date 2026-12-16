@@ -78,6 +78,8 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 - `start_gcode` / `end_gcode`: G-code text replacing the printer's start/end G-code.
 - Output: absolute XYZ, relative E (M83); unchanged X/Y/Z/F are left out; travels are G0.
 - Warns when a Path needs more flow than the filament's max volumetric speed.
+- Raises `gc.PrintableAreaError` (no G-code written) when a point or a travel (travel_path, z_hop lift)
+  is outside the printer's printable area, at or below Z 0, or above the printable height.
 
 ## Settings (whole object)
 
@@ -109,5 +111,6 @@ Example settings.json:
 - Speeds are mm/s, not G-code F values (mm/min).
 - `fan_speed` is 0-100 (percent), not 0-255.
 - Closed loops need the first point repeated at the end.
+- Coordinates are relative to the bed center: a 180 mm bed allows x and y in -90..90 (minus the object's size).
 - Infill of a ring: pass `[outer, inner]` as one boundary, not two separate calls.
 - There is no PathList: use plain lists; to set a setting on many Paths, loop: `for p in paths: p.print_speed = 20`.

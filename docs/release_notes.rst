@@ -62,6 +62,9 @@ G-code
   several printers or settings.
 - The heating at the start uses the first path's temperatures, and a path with another
   temperature or fan speed is followed by the next path's value.
+- Safety check: when a point of a path or of a travel is outside the printer's printable area,
+  at or below Z 0, or above its printable height, ``gc.PrintableAreaError`` is raised and no
+  G-code is written.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
 
 Package

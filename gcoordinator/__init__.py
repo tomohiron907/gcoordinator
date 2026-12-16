@@ -19,7 +19,7 @@ gcoordinator: write 3D printing paths in Python and turn them into G-code::
 from gcoordinator.path      import Path, sort_paths
 from gcoordinator.transform import Transform
 from gcoordinator.infill    import Infill
-from gcoordinator.gcode     import GCode
+from gcoordinator.gcode     import GCode, PrintableAreaError
 from gcoordinator.settings  import Settings, SettingsError, resolve_settings, show_settings, list_bed_types
 from gcoordinator.machines  import (MachineProfileError, list_filaments, list_machines, list_vendors,
                                     show_machine_gcode)
@@ -35,7 +35,7 @@ def __getattr__(name):
 
 
 __all__ = [
-    "Path", "sort_paths", "Transform", "Infill", "GCode", "preview",
+    "Path", "sort_paths", "Transform", "Infill", "GCode", "PrintableAreaError", "preview",
     "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",
     "list_machines", "list_vendors", "list_filaments", "list_bed_types", "show_machine_gcode",
 ]
