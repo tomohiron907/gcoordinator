@@ -3,9 +3,10 @@ Access to OrcaSlicer printer profiles.
 
 gcoordinator ships a small index (data/orca_index.json.gz) built from one pinned
 OrcaSlicer release: for each printer it records the profile files needed to
-resolve the printer, its default filament and its default process, in merge
-order (root ancestor first, "include"d template files before the profile that
-includes them, the printer itself last). At run time only those few JSON files are
+resolve the printer, its default filament and its default process, and for each
+filament preset its files and the printers it is made for. Files are listed in
+merge order (root ancestor first, "include"d template files before the profile
+that includes them, the profile itself last). At run time only those few JSON files are
 downloaded from raw.githubusercontent.com and cached. The profiles themselves
 are not bundled with gcoordinator.
 
@@ -32,6 +33,34 @@ INDEX_PATH = os.path.join(os.path.dirname(__file__), "data", "orca_index.json.gz
 
 class MachineProfileError(Exception):
     """Raised when a machine profile cannot be found, fetched or rendered."""
+
+
+# Bed (plate) types, as OrcaSlicer names them (PrintConfig.cpp s_keys_map_BedType),
+# with the filament option holding the bed temperature for each (get_bed_temp_key()).
+BED_TYPES = {
+    "Cool Plate": "cool_plate_temp",
+    "Engineering Plate": "eng_plate_temp",
+    "High Temp Plate": "hot_plate_temp",
+    "Textured PEI Plate": "textured_plate_temp",
+    "Textured Cool Plate": "textured_cool_plate_temp",
+    "Supertack Plate": "supertack_plate_temp",
+}
+# enum BedType order (PrintConfig.hpp); some profiles store the number
+_BED_TYPE_BY_NUMBER = {"1": "Cool Plate", "2": "Engineering Plate", "3": "High Temp Plate",
+                       "4": "Textured PEI Plate", "5": "Textured Cool Plate", "6": "Supertack Plate"}
+
+
+def normalize_bed_type(value):
+    """An OrcaSlicer bed type name, or None for an unknown / default value."""
+    if value is None:
+        return None
+    value = _BED_TYPE_BY_NUMBER.get(str(value), str(value))
+    return value if value in BED_TYPES else None
+
+
+def short_filament_name(name):
+    """'Bambu PETG Basic @BBL A1M 0.4 nozzle' -> 'Bambu PETG Basic'."""
+    return name.split(" @")[0]
 
 
 # ---------------------------------------------------------------------------
@@ -121,9 +150,46 @@ def load_machine_presets(name):
     machine = load_chain(entry["machine"], tag)
     if entry.get("default_bed_type"):
         machine.setdefault("default_bed_type", entry["default_bed_type"])
+    bed_type = normalize_bed_type(machine.get("default_bed_type"))
+    if bed_type:
+        machine["default_bed_type"] = bed_type
+    else:
+        machine.pop("default_bed_type", None)
     filament = load_chain(entry["filament"], tag) if entry.get("filament") else {}
     process = load_chain(entry["process"], tag) if entry.get("process") else {}
     return machine, filament, process
+
+
+_compat_cache = {}
+
+
+def compatible_filaments(machine_name):
+    """
+    Filament presets usable on an OrcaSlicer printer, as {short name: preset name}.
+    Presets made for the printer (listing it in compatible_printers) win over
+    the printer-independent ones of OrcaFilamentLibrary (empty compatible_printers).
+    """
+    index = load_index()
+    key = (id(index), machine_name)
+    if key not in _compat_cache:
+        explicit, universal = {}, {}
+        for name, entry in index.get("filaments", {}).items():
+            printers = entry.get("printers")
+            if not printers:
+                universal[short_filament_name(name)] = name
+            elif machine_name is not None and machine_name in printers:
+                explicit[short_filament_name(name)] = name
+        _compat_cache[key] = {**universal, **explicit}
+    return dict(_compat_cache[key])
+
+
+def load_filament_preset(name):
+    """The fully inherited filament preset of the given (full) preset name."""
+    index = load_index()
+    entry = index.get("filaments", {}).get(name)
+    if entry is None:
+        raise MachineProfileError(f"unknown filament preset: '{name}'")
+    return load_chain(entry["files"], index["tag"])
 
 
 # ---------------------------------------------------------------------------
@@ -265,8 +331,31 @@ def build_index(root, tag):
                 if fallback:
                     entry[kind] = tree.merge_order(kind, fallback, vendor)
                     problems.append(f"{vendor}/{name}: using compatible process '{fallback}'")
+        default_filament = first_name(merged.get("default_filament_profile"))
+        if default_filament and entry.get("filament"):
+            entry["default_filament"] = default_filament
         machines[name] = entry
-    return {"tag": tag, "format": 2, "machines": machines}, problems + [f"{r}: {e}" for r, e in tree.load_errors]
+
+    filaments = {}
+    for (kind, fname), entries in sorted(tree.by_key.items()):
+        if kind != "filament":
+            continue
+        for vendor, _rel, data in entries:
+            if str(data.get("instantiation", "")).lower() != "true" or fname in filaments:
+                continue
+            try:
+                fentry = {"files": tree.merge_order("filament", fname, vendor)}
+            except KeyError as e:
+                problems.append(f"{vendor}/{fname}: {e}")
+                continue
+            printers = [p for p in (data.get("compatible_printers") or []) if p in machines]
+            if data.get("compatible_printers") and not printers:
+                continue   # made only for printers that are not in the index
+            if printers:
+                fentry["printers"] = printers
+            filaments[fname] = fentry
+    return ({"tag": tag, "format": 3, "machines": machines, "filaments": filaments},
+            problems + [f"{r}: {e}" for r, e in tree.load_errors])
 
 
 # ---------------------------------------------------------------------------
@@ -330,6 +419,9 @@ def extruder_offset(machine):
 
 
 def parse_points(area):
+    """["0x0", "180x0", ...] or "0x0,180x0,..." (some Creality profiles) -> [(x, y), ...]"""
+    if isinstance(area, str):
+        area = area.split(",")
     pts = []
     for p in area or []:
         try:
@@ -401,10 +493,13 @@ def build_context(machine, filament, process, settings, print_info):
 
     Args:
         machine, filament, process (dict): Orca presets (may be empty).
-        settings (dict): gcoordinator default settings (get_default_settings()).
+        settings (dict): resolved gcoordinator values (mm/s, fan in percent)
+            and optionally "bed_type".
         print_info (dict): values computed from the object being printed:
             first_layer_print_min, first_layer_print_max ([x, y], machine coords),
-            max_layer_z, total_layer_count.
+            max_layer_z, total_layer_count, and optionally
+            first_nozzle_temperature / first_bed_temperature (of the first path,
+            for the *_initial_layer variables).
     """
     ctx = dict(ORCA_CODE_DEFAULTS)
     for preset in (process, filament, machine):
@@ -422,17 +517,28 @@ def build_context(machine, filament, process, settings, print_info):
 
     # --- gcoordinator settings under Orca / PrusaSlicer names ---------------
     T, B = settings["nozzle_temperature"], settings["bed_temperature"]
-    for k in ("nozzle_temperature", "nozzle_temperature_initial_layer",
-              "temperature", "first_layer_temperature"):
+    # the first layer is printed at the first path's temperatures
+    T1 = print_info.get("first_nozzle_temperature", T)
+    B1 = print_info.get("first_bed_temperature", B)
+    for k in ("nozzle_temperature", "temperature"):
         ctx[k] = vec(T)
-    for k in ("bed_temperature", "bed_temperature_initial_layer", "first_layer_bed_temperature"):
-        ctx[k] = vec(B)
-    ctx["bed_temperature_initial_layer_single"] = B
+    for k in ("nozzle_temperature_initial_layer", "first_layer_temperature"):
+        ctx[k] = vec(T1)
+    ctx["bed_temperature"] = vec(B)
+    for k in ("bed_temperature_initial_layer", "first_layer_bed_temperature"):
+        ctx[k] = vec(B1)
+    ctx["bed_temperature_initial_layer_single"] = B1
+    bed_type = normalize_bed_type(settings.get("bed_type")) \
+        or normalize_bed_type(machine.get("default_bed_type")) or "Cool Plate"
+    ctx["curr_bed_type"] = bed_type
+    # the plate specific variables of the current bed hold the bed temperature too
+    ctx[BED_TYPES[bed_type]] = vec(B)
+    ctx[BED_TYPES[bed_type] + "_initial_layer"] = vec(B1)
     ctx["filament_diameter"] = vec(settings["filament_diameter"])
     ctx["layer_height"] = settings["layer_height"]
     ctx["initial_layer_print_height"] = settings["layer_height"]
     ctx["first_layer_height"] = settings["layer_height"]
-    ctx["travel_speed"] = settings["travel_speed"] / 60  # Orca uses mm/s
+    ctx["travel_speed"] = settings["travel_speed"]   # mm/s, like Orca
     fan = settings.get("fan_speed")
     if fan is not None:
         ctx["fan_speed"] = fan
@@ -493,7 +599,6 @@ def build_context(machine, filament, process, settings, print_info):
     ctx["filament_settings_id"] = ctx["filament_preset"]
     ctx["plate_name"] = "gcoordinator"
     ctx["input_filename_base"] = "gcoordinator"
-    ctx["curr_bed_type"] = machine.get("default_bed_type") or "Cool Plate"
 
     now = datetime.datetime.now()
     for k in ("year", "month", "day", "hour", "minute", "second"):

@@ -16,9 +16,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import tempfile  # noqa: E402
+
 from gcoordinator.machines import macro, orca  # noqa: E402
 from gcoordinator.machines.profile import MachineProfile  # noqa: E402
-from gcoordinator.settings import get_default_settings, template_settings  # noqa: E402
+from gcoordinator.settings import resolve_settings  # noqa: E402
 
 
 def main():
@@ -29,23 +31,26 @@ def main():
     if args.profiles:
         os.environ["GCOORDINATOR_ORCA_PROFILES"] = args.profiles
 
+    # the Orca profiles only, not local start/end G-code files of this computer
+    os.environ["GCOORDINATOR_CONFIG_DIR"] = tempfile.mkdtemp(prefix="gcoordinator-survey-")
+
     index = orca.load_index()
-    settings = get_default_settings(template_settings)
     results = []
     for name, entry in sorted(index["machines"].items()):
         res = {"vendor": entry["vendor"], "machine": name}
         try:
-            machine, filament, process = orca.load_machine_presets(name)
-            profile = MachineProfile(name, machine, filament, process,
-                                     _text(machine.get("machine_start_gcode")),
-                                     _text(machine.get("machine_end_gcode")), "orca", "orca")
-            ctx = orca.build_context(machine, filament, process, settings, profile.dummy_print_info())
-            start = macro.render(profile.start_template, ctx)
-            macro.render(profile.end_template, ctx)
-            res.update(status="ok", heats=MachineProfile.start_heats(start))
-        except macro.MacroError as e:
-            res.update(status=e.category, error=str(e))
-        except (orca.MachineProfileError, OSError, ValueError) as e:
+            # the settings in effect with the printer's default filament, process and bed
+            resolved = resolve_settings(machine=name)
+            profile = resolved.machine
+            values = dict(resolved.values, bed_type=resolved.bed_type)
+            out = profile.render(values, profile.dummy_print_info(), filament=resolved.filament)
+            res.update(status="ok", heats=MachineProfile.start_heats(out["start"]))
+        except orca.MachineProfileError as e:
+            if isinstance(e.__cause__, macro.MacroError):
+                res.update(status=e.__cause__.category, error=str(e.__cause__))
+            else:
+                res.update(status="load_error", error=str(e))
+        except (OSError, ValueError) as e:
             res.update(status="load_error", error=str(e))
         results.append(res)
 

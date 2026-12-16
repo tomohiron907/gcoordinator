@@ -13,6 +13,7 @@ from gcoordinator.machines.orca import MachineProfileError
 from gcoordinator.machines.profile import (
     MachineProfile,
     get_machine,
+    list_filaments,
     list_machines,
     list_vendors,
     override_dir,
@@ -23,6 +24,7 @@ __all__ = [
     "MachineProfile",
     "MachineProfileError",
     "get_machine",
+    "list_filaments",
     "list_machines",
     "list_vendors",
     "override_dir",

@@ -5,8 +5,9 @@ Run with:  python -m unittest discover tests
 
 No network access is needed: a small copy of OrcaSlicer's A1 mini profile
 structure is created on the fly (inherited common profiles, start/end G-code in
-"include"d template files, the printer model holding the default bed type, and
-the default filament/process presets).
+"include"d template files, the printer model holding the default bed type, the
+default process, a PLA and a PETG preset made for the A1 mini, and
+printer-independent presets of OrcaFilamentLibrary).
 
 To also test against the real OrcaSlicer profiles, point
 GCOORDINATOR_TEST_ORCA_PROFILES at OrcaSlicer's resources/profiles directory
@@ -93,6 +94,7 @@ def make_profile_tree(root):
         "instantiation": "true", "printer_model": "Bambu Lab A1 mini",
         "nozzle_diameter": ["0.4"],
         "printable_area": ["0x0", "180x0", "180x180", "0x180"], "printable_height": "180",
+        "retraction_length": ["0.8"], "z_hop": ["0.4"],
         "default_filament_profile": ["Bambu PLA Basic @BBL A1M"],
         "default_print_profile": "0.20mm Standard @BBL A1M",
         "include": [
@@ -111,6 +113,9 @@ def make_profile_tree(root):
         "type": "filament", "name": "fdm_filament_pla", "instantiation": "false",
         "filament_type": ["PLA"], "nozzle_temperature": ["220"],
         "nozzle_temperature_range_high": ["240"], "filament_flush_temp": ["0"],
+        "textured_plate_temp": ["65"], "cool_plate_temp": ["35"], "fan_max_speed": ["100"],
+        "filament_flow_ratio": ["0.98"], "filament_diameter": ["1.75"],
+        "filament_retraction_length": ["nil"],
     })
     write_json(root, f + "Bambu PLA Basic @base.json", {
         "type": "filament", "name": "Bambu PLA Basic @base", "inherits": "fdm_filament_pla",
@@ -118,11 +123,42 @@ def make_profile_tree(root):
     })
     write_json(root, f + "Bambu PLA Basic @BBL A1M.json", {
         "type": "filament", "name": "Bambu PLA Basic @BBL A1M", "inherits": "Bambu PLA Basic @base",
-        "instantiation": "true",
+        "instantiation": "true", "fan_max_speed": ["80"],
+        "compatible_printers": [A1_MINI, A1_MINI_02],
     })
+    write_json(root, f + "fdm_filament_pet.json", {
+        "type": "filament", "name": "fdm_filament_pet", "instantiation": "false",
+        "filament_type": ["PETG"], "nozzle_temperature": ["255"],
+        "nozzle_temperature_range_high": ["270"], "filament_flush_temp": ["0"],
+        "textured_plate_temp": ["70"], "cool_plate_temp": ["0"], "fan_max_speed": ["50"],
+        "filament_flow_ratio": ["0.95"], "filament_max_volumetric_speed": ["13"],
+        "filament_retraction_length": ["0.4"],
+    })
+    write_json(root, f + "Bambu PETG Basic @base.json", {
+        "type": "filament", "name": "Bambu PETG Basic @base", "inherits": "fdm_filament_pet",
+        "instantiation": "false",
+    })
+    write_json(root, f + "Bambu PETG Basic @BBL A1M 0.4 nozzle.json", {
+        "type": "filament", "name": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+        "inherits": "Bambu PETG Basic @base", "instantiation": "true",
+        "compatible_printers": [A1_MINI],
+    })
+    # printer-independent presets (empty compatible_printers)
+    lib = "OrcaFilamentLibrary/filament/"
+    write_json(root, lib + "fdm_filament_common.json", {
+        "type": "filament", "name": "fdm_filament_common", "instantiation": "false",
+        "filament_type": ["PLA"], "nozzle_temperature": ["215"], "cool_plate_temp": ["55"],
+        "textured_plate_temp": ["55"],
+    })
+    for name, temp in (("Generic PLA @System", "215"), ("Bambu PETG Basic @System", "240")):
+        write_json(root, lib + name + ".json", {
+            "type": "filament", "name": name, "inherits": "fdm_filament_common",
+            "instantiation": "true", "nozzle_temperature": [temp], "compatible_printers": [],
+        })
     write_json(root, "BBL/process/0.20mm Standard @BBL A1M.json", {
         "type": "process", "name": "0.20mm Standard @BBL A1M", "instantiation": "true",
-        "outer_wall_speed": ["200"], "outer_wall_line_width": "0.42",
+        "layer_height": "0.2", "outer_wall_speed": ["200"], "outer_wall_line_width": "0.42",
+        "travel_speed": ["700"],
     })
 
 
@@ -180,6 +216,8 @@ class MacroTest(unittest.TestCase):
 
 
 class MachineTestBase(unittest.TestCase):
+    """A temporary profile tree and config directory, and a work directory as cwd."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = self.tmp.name
@@ -193,9 +231,11 @@ class MachineTestBase(unittest.TestCase):
         os.environ["GCOORDINATOR_ORCA_PROFILES"] = profiles
         os.environ["GCOORDINATOR_CONFIG_DIR"] = self.config
 
-        index, _ = orca.build_index(profiles, "vTEST")
+        index, problems = orca.build_index(profiles, "vTEST")
+        self.assertEqual(problems, [])
         self.saved_index = orca._index_cache
         orca._index_cache = index
+        orca._compat_cache.clear()
         profile._machine_cache.clear()
 
         self.cwd = os.getcwd()
@@ -204,6 +244,7 @@ class MachineTestBase(unittest.TestCase):
     def tearDown(self):
         os.chdir(self.cwd)
         orca._index_cache = self.saved_index
+        orca._compat_cache.clear()
         profile._machine_cache.clear()
         for k, v in self.env.items():
             if v is None:
@@ -217,21 +258,27 @@ class MachineTestBase(unittest.TestCase):
         with open("out.gcode", encoding="utf-8") as f:
             return f.read()
 
-    def write_settings(self, origin=(50, 60), extra=None, **hardware):
-        settings = json.loads(json.dumps(gc.settings.template_settings))
-        if origin is not None:
-            settings["Print"]["origin"] = {"x": origin[0], "y": origin[1]}
-        settings["Print"]["temperature"]["bed_temperature"] = 65
-        settings["Hardware"].update(hardware)
-        for path, value in (extra or {}).items():
-            node = settings
-            *parents, last = path.split(".")
-            for key in parents:
-                node = node.setdefault(key, {})
-            node[last] = value
+    def write_settings(self, **values):
         with open("settings.json", "w") as f:
-            json.dump(settings, f)
-        gc.load_settings("settings.json")
+            json.dump(values, f)
+        return "settings.json"
+
+    def write_machine_json(self, name, data):
+        d = gc.machines.override_dir(name)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "machine.json"), "w") as f:
+            json.dump(data, f)
+        return d
+
+    def make_custom_machine(self, name, machine_json=True):
+        d = gc.machines.override_dir(name)
+        os.makedirs(d)
+        for which in ("start", "end"):
+            with open(os.path.join(d, f"{which}_gcode.txt"), "w") as f:
+                f.write(f"; {which} [printer_preset] bed [bed_temperature_initial_layer_single]\n")
+        if machine_json:
+            self.write_machine_json(name, {"bed_size": [220, 200], "printable_height": 250,
+                                           "nozzle_diameter": 0.6})
 
 
 class A1MiniProfileTest(MachineTestBase):
@@ -250,15 +297,14 @@ class A1MiniProfileTest(MachineTestBase):
     def test_start_gcode(self):
         start = start_part(self.save(gc.GCode(cylinder(), machine=A1_MINI)))
         self.assertIn(f";===== start gcode: {A1_MINI} (OrcaSlicer vTEST) =====", start)
-        # gcoordinator's temperatures, not the filament preset's 220
-        self.assertIn("M140 S50", start)
-        self.assertIn("M190 S50;set bed temp", start)
-        self.assertIn("    M109 S200\n", start)
+        # temperatures of the default filament (PLA) on the default bed (Textured PEI)
+        self.assertIn("M140 S65", start)
+        self.assertIn("M190 S65;set bed temp", start)
+        self.assertIn("    M109 S220\n", start)
         self.assertIn("M1002 set_filament_type:PLA", start)
         # PLA on a 0.4 nozzle: flush at 220, speed from the filament's max volumetric speed (21)
         self.assertIn("M620.1 E F523.84318 T220", start)
         self.assertIn("G1 E50 F523.84318", start)
-        # default bed type comes from the printer model
         self.assertIn("G29.1 Z-0.02 ; for Textured PEI Plate", start)
         # first layer box in machine coordinates: bed center (90, 90) + 20-gon of radius 10,
         # widened by the skirt distance (2 mm) as OrcaSlicer does even without a skirt
@@ -272,9 +318,10 @@ class A1MiniProfileTest(MachineTestBase):
         # the start G-code heats, so set_initial_settings() does not heat again
         self.assertNotIn("M109", body)
         self.assertNotIn("M190", body)
-        self.assertIn("M106 S255", body)
-        # origin = center of the 180 x 180 bed
-        self.assertIn("G1 F10000 X100.0 Y90.0 Z0.2", body)
+        self.assertIn("M106 S204", body)                    # fan 80 % of the A1 mini PLA preset
+        # origin = bed center; travel 700 mm/s and outer wall 200 mm/s of the process preset
+        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", body)
+        self.assertIn("G1 F12000 X", body)
         end = end_part(out)
         self.assertIn("G1 Z2.5 F900", end)    # max_layer_z (2.0) + 0.5
         self.assertIn("G1 Z102 F600", end)    # max_layer_z + 100 < 180
@@ -285,6 +332,43 @@ class A1MiniProfileTest(MachineTestBase):
         # nozzle_diameter == 0.2 takes the other branch: flush at the filament's flush temperature
         self.assertIn("M620.1 E F523.84318 T240", start)
 
+    def test_filament(self):
+        g = gc.GCode(cylinder(), machine=A1_MINI, filament="Bambu PETG Basic")
+        # the preset made for the printer wins over the printer-independent one
+        self.assertEqual(g.resolved.filament_name, "Bambu PETG Basic @BBL A1M 0.4 nozzle")
+        start = start_part(self.save(g))
+        self.assertIn("M1002 set_filament_type:PETG", start)
+        self.assertIn("M190 S70;set bed temp", start)
+        self.assertIn("    M109 S255\n", start)
+        self.assertIn("T270", start)          # not PLA: flush at nozzle_temperature_range_high
+        self.assertIn("M620.1 E F324.28387", start)   # max volumetric speed 13
+
+    def test_printer_independent_filament(self):
+        self.assertIn("Generic PLA", gc.list_filaments(A1_MINI))
+        # no PETG preset is made for the 0.2 nozzle: the printer-independent one is used
+        self.assertIn("Bambu PETG Basic", gc.list_filaments(A1_MINI_02))
+        g = gc.GCode(cylinder(), machine=A1_MINI_02, filament="Bambu PETG Basic")
+        self.assertEqual(g.resolved.filament_name, "Bambu PETG Basic @System")
+        self.assertEqual(g.default_settings["nozzle_temperature"], 240)
+
+    def test_unknown_filament(self):
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder(), machine=A1_MINI, filament="Bambu PETG Basc")
+        self.assertIn("'Bambu PETG Basic'", str(cm.exception))
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder(), machine=A1_MINI, filament="Bambu PETG Basic @BBL A1M 0.4 nozzle")
+        self.assertIn("without the '@...' part", str(cm.exception))
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder(), machine=A1_MINI, filament="PETG")
+        self.assertIn("'Bambu PETG Basic'", str(cm.exception))
+
+    def test_bed_type(self):
+        start = start_part(self.save(gc.GCode(cylinder(), machine=A1_MINI, bed_type="Cool Plate")))
+        self.assertIn("M190 S35;set bed temp", start)            # cool_plate_temp of the PLA preset
+        self.assertNotIn("G29.1", start)                         # no textured plate offset
+        with self.assertRaises(gc.SettingsError):
+            gc.GCode(cylinder(), machine=A1_MINI, bed_type="Glass")
+
     def test_explicit_files_win(self):
         with open("my_start.txt", "w") as f:
             f.write("; my start\n")
@@ -292,23 +376,33 @@ class A1MiniProfileTest(MachineTestBase):
         g.start_gcode("my_start.txt")
         out = self.save(g)
         self.assertTrue(out.startswith("; my start\n"))
-        self.assertIn("M109 S200", out)              # gcoordinator heats again
+        self.assertIn("M109 S220", out)              # gcoordinator heats again
         self.assertIn(f";===== end gcode: {A1_MINI}", out)  # end G-code still from the machine
 
-    def test_settings_file(self):
-        self.write_settings(machine=A1_MINI)
-        out = self.save(gc.GCode(cylinder()))
-        self.assertIn(f"start gcode: {A1_MINI}", out)
-        self.assertIn("M190 S65;set bed temp", out)       # bed temperature from settings.json
-        self.assertIn("G1 F10000 X60.0 Y60.0 Z0.2", out)  # origin from settings.json wins
+    def test_explicit_file_avoids_unrenderable_template(self):
+        # a start template that cannot be rendered is not needed when a file replaces it
+        d = gc.machines.override_dir(A1_MINI)
+        os.makedirs(d)
+        with open(os.path.join(d, "start_gcode.txt"), "w") as f:
+            f.write("M190 S[no_such_variable]\n")
+        with self.assertRaises(gc.MachineProfileError):
+            self.save(gc.GCode(cylinder(), machine=A1_MINI))
+        with open("my_start.txt", "w") as f:
+            f.write("; my start\n")
+        g = gc.GCode(cylinder(), machine=A1_MINI)
+        g.start_gcode("my_start.txt")
+        self.assertTrue(self.save(g).startswith("; my start\n"))
 
-    def test_argument_overrides_settings_with_warning(self):
-        self.write_settings(machine=A1_MINI_02)
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
-            g = gc.GCode(cylinder(), machine=A1_MINI)
-        self.assertEqual(g.machine.name, A1_MINI)
-        self.assertTrue(any("overrides" in str(x.message) for x in w))
+    def test_settings_file(self):
+        path = self.write_settings(machine=A1_MINI, bed_temperature=75, origin=[50, 60])
+        out = self.save(gc.GCode(cylinder(), path))
+        self.assertIn(f"start gcode: {A1_MINI}", out)
+        self.assertIn("M190 S75;set bed temp", out)       # bed temperature from the settings
+        self.assertIn("G1 F42000 X60.0 Y60.0 Z0.2", out)  # origin from the settings
+
+    def test_argument_overrides_settings(self):
+        path = self.write_settings(machine=A1_MINI_02)
+        self.assertEqual(gc.GCode(cylinder(), path, machine=A1_MINI).machine.name, A1_MINI)
 
     def test_local_override(self):
         d = gc.machines.override_dir(A1_MINI)
@@ -316,61 +410,45 @@ class A1MiniProfileTest(MachineTestBase):
         with open(os.path.join(d, "start_gcode.txt"), "w") as f:
             f.write("; my A1 mini start, nozzle {nozzle_temperature[0]}\nG28\n")
         out = self.save(gc.GCode(cylinder(), machine=A1_MINI))
-        self.assertIn("; my A1 mini start, nozzle 200", out)
+        self.assertIn("; my A1 mini start, nozzle 220", out)
         self.assertIn("(local file", out)
-        self.assertIn("M109 S200", out)   # the override does not heat -> gcoordinator heats
+        self.assertIn("M109 S220", out)   # the override does not heat -> gcoordinator heats
         self.assertIn("(OrcaSlicer vTEST)", end_part(out))
 
     def test_settings_without_origin(self):
-        self.write_settings(origin=None, machine=A1_MINI)
-        out = self.save(gc.GCode(cylinder()))
-        self.assertIn("G1 F10000 X100.0 Y90.0 Z0.2", out)   # bed center
+        out = self.save(gc.GCode(cylinder(), self.write_settings(machine=A1_MINI)))
+        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", out)   # bed center
 
-    def test_obsolete_settings_are_ignored_with_warning(self):
-        self.write_settings(machine=A1_MINI, extra={
-            "Print.nozzle.nozzle_diameter": 0.6,
-            "Hardware.kinematics": "Cartesian",
-            "Hardware.bed_size": {"bed_size_x": 200, "bed_size_y": 200, "bed_size_z": 205},
-        })
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
-            g = gc.GCode(cylinder())
-        msg = " ".join(str(x.message) for x in w)
-        self.assertIn("Print.nozzle.nozzle_diameter", msg)
-        self.assertIn("Hardware.bed_size", msg)
-        self.assertIn("Hardware.kinematics", msg)
-        self.assertEqual(g.default_settings["nozzle_diameter"], 0.4)   # from the printer
+    def test_printable_area_as_one_string(self):
+        # some Creality profiles write the printable area as one string
+        self.assertEqual(orca.parse_points("0x0,300x0,300x300,0x300"),
+                         [(0, 0), (300, 0), (300, 300), (0, 300)])
 
     def test_nozzle_diameter_from_machine(self):
         self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI).default_settings["nozzle_diameter"], 0.4)
         self.assertEqual(gc.GCode(cylinder(), machine=A1_MINI_02).default_settings["nozzle_diameter"], 0.2)
-
-    def make_custom_machine(self, name, machine_json=True):
-        d = gc.machines.override_dir(name)
-        os.makedirs(d)
-        for which in ("start", "end"):
-            with open(os.path.join(d, f"{which}_gcode.txt"), "w") as f:
-                f.write(f"; {which} [printer_preset] bed [bed_temperature_initial_layer_single]\n")
-        if machine_json:
-            with open(os.path.join(d, "machine.json"), "w") as f:
-                json.dump({"bed_size": [220, 200], "printable_height": 250, "nozzle_diameter": 0.6}, f)
 
     def test_custom_machine(self):
         self.make_custom_machine("My Own Printer")
         self.assertIn("My Own Printer", gc.list_machines())
         g = gc.GCode(cylinder(), machine="My Own Printer")
         self.assertEqual(g.default_settings["nozzle_diameter"], 0.6)
+        self.assertIsNone(g.resolved.filament_name)
         out = self.save(g)
-        self.assertIn("; start My Own Printer bed 50", out)
-        self.assertIn("G1 F10000 X120.0 Y100.0 Z0.2", out)   # center of the 220 x 200 bed
-        self.assertIn("M109 S200", out)                     # the start G-code does not heat
+        self.assertIn("; start My Own Printer bed 60", out)   # gcoordinator defaults
+        self.assertIn("G1 F9000 X120.0 Y100.0 Z0.2", out)    # center of the 220 x 200 bed
+        self.assertIn("M109 S210", out)                       # the start G-code does not heat
+        # only printer-independent filaments fit a custom machine
+        self.assertEqual(gc.list_filaments("My Own Printer"), ["Bambu PETG Basic", "Generic PLA"])
+        g = gc.GCode(cylinder(), machine="My Own Printer", filament="Generic PLA")
+        self.assertEqual(g.default_settings["nozzle_temperature"], 215)
 
-    def write_machine_json(self, name, data):
-        d = gc.machines.override_dir(name)
-        os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "machine.json"), "w") as f:
-            json.dump(data, f)
-        return d
+    def test_custom_machine_needs_machine_json(self):
+        self.make_custom_machine("My Own Printer", machine_json=False)
+        self.assertNotIn("My Own Printer", gc.list_machines())
+        with self.assertRaises(gc.MachineProfileError) as cm:
+            gc.GCode(cylinder(), machine="My Own Printer")
+        self.assertIn("machine.json", str(cm.exception))
 
     def test_derived_machine(self):
         self.write_machine_json("A1 mini 1.2", {"inherits": A1_MINI, "nozzle_diameter": 1.2})
@@ -382,8 +460,11 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn(f";===== start gcode: A1 mini 1.2 (inherited from '{A1_MINI}': OrcaSlicer vTEST)", start)
         self.assertIn(";===== machine: A1 mini", start)
         self.assertIn("M620.1 E F523.84318 T220", start)   # filament preset of the base machine
-        self.assertIn("G1 F10000 X100.0 Y90.0 Z0.2", out)  # bed of the base machine
+        self.assertIn("G1 F42000 X100.0 Y90.0 Z0.2", out)  # bed of the base machine
         self.assertIn("(inherited from", end_part(out))
+        # the filaments of the base machine fit
+        g = gc.GCode(cylinder(), machine="A1 mini 1.2", filament="Bambu PETG Basic")
+        self.assertEqual(g.resolved.filament_name, "Bambu PETG Basic @BBL A1M 0.4 nozzle")
 
     def test_derived_machine_nozzle_reaches_templates(self):
         # the A1 mini template branches on nozzle_diameter == 0.2
@@ -399,7 +480,7 @@ class A1MiniProfileTest(MachineTestBase):
         m = gc.machines.get_machine("Big A1 mini")
         self.assertEqual((m.bed_max, m.printable_height, m.nozzle_diameter), ([250, 200], 300, 0.4))
         out = self.save(gc.GCode(cylinder(), machine="Big A1 mini"))
-        self.assertIn("G1 F10000 X135.0 Y100.0 Z0.2", out)
+        self.assertIn("G1 F42000 X135.0 Y100.0 Z0.2", out)
         self.assertIn("; my end at Z12", out)
         self.assertIn(";===== machine: A1 mini", start_part(out))
         # a derived machine can be the base of another one
@@ -422,13 +503,6 @@ class A1MiniProfileTest(MachineTestBase):
             gc.machines.get_machine("Bad key")
         self.assertIn("unknown keys", str(cm.exception))
 
-    def test_custom_machine_needs_machine_json(self):
-        self.make_custom_machine("My Own Printer", machine_json=False)
-        self.assertNotIn("My Own Printer", gc.list_machines())
-        with self.assertRaises(gc.MachineProfileError) as cm:
-            gc.GCode(cylinder(), machine="My Own Printer")
-        self.assertIn("machine.json", str(cm.exception))
-
     def test_unknown_machine(self):
         with self.assertRaises(gc.MachineProfileError) as cm:
             gc.GCode(cylinder(), machine="Bambu Lab A1 mini 0.4 nozle")
@@ -436,16 +510,16 @@ class A1MiniProfileTest(MachineTestBase):
         self.assertIn(A1_MINI, str(cm.exception))
 
     def test_machine_is_required(self):
-        with self.assertRaises(gc.MachineProfileError) as cm:
+        with self.assertRaises(gc.SettingsError) as cm:
             gc.GCode(cylinder())
         self.assertIn("no printer specified", str(cm.exception))
-        self.write_settings(machine=None)
-        with self.assertRaises(gc.MachineProfileError):
-            gc.GCode(cylinder())
+        with self.assertRaises(gc.SettingsError):
+            gc.GCode(cylinder(), self.write_settings(nozzle_temperature=200))
 
     def test_show_machine_gcode(self):
-        text = gc.show_machine_gcode(A1_MINI)
+        text = gc.show_machine_gcode(A1_MINI, {"filament": "Bambu PETG Basic"})
         self.assertIn(";===== machine: A1 mini", text)
+        self.assertIn("set_filament_type:PETG", text)
 
 
 @unittest.skipUnless(os.environ.get("GCOORDINATOR_TEST_ORCA_PROFILES"),
@@ -472,19 +546,28 @@ class RealA1MiniProfileTest(unittest.TestCase):
                 os.environ[k] = v
         self.tmp.cleanup()
 
-    def test_a1_mini(self):
-        g = gc.GCode(cylinder(), machine=A1_MINI)
+    def save(self, g):
         g.save("out.gcode")
         with open("out.gcode", encoding="utf-8") as f:
-            out = f.read()
+            return f.read()
+
+    def test_a1_mini(self):
+        out = self.save(gc.GCode(cylinder(), machine=A1_MINI))
         start = start_part(out)
         self.assertIn(";===== machine: A1 mini", start)
         self.assertIn("M1002 gcode_claim_action", start)
-        self.assertIn("M190 S50", start)
-        self.assertIn("M109 S200", start)
+        self.assertIn("M190 S65", start)     # Bambu PLA Basic on the Textured PEI Plate
+        self.assertIn("M109 S220", start)
         self.assertIn("M620 S0A", start)
         self.assertNotIn("M109", out.split(";===== end of start gcode =====")[1].split(";===== end gcode:")[0])
         self.assertIn("M104 S0", end_part(out))
+
+    def test_a1_mini_petg(self):
+        g = gc.GCode(cylinder(), machine=A1_MINI, filament="Bambu PETG Basic", bed_type="Cool Plate")
+        self.assertEqual(g.resolved.filament_name, "Bambu PETG Basic @BBL A1M 0.4 nozzle")
+        start = start_part(self.save(g))
+        self.assertIn("set_filament_type:PETG", start)
+        self.assertNotIn("G29.1 Z-0.02", start)
 
 
 if __name__ == "__main__":

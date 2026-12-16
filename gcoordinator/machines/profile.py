@@ -143,11 +143,16 @@ class MachineProfile:
         printable_height (float | None): maximum Z in mm.
         nozzle_diameter (float | None): nozzle diameter of the first extruder.
         start_source, end_source (str): where each template came from.
+        compat_name (str | None): the OrcaSlicer printer whose filaments fit
+            (the machine itself, or the one a custom machine inherits from).
+        default_filament_name (str | None): the filament preset used by default.
     """
 
     def __init__(self, name, machine, filament, process, start_template, end_template,
-                 start_source, end_source):
+                 start_source, end_source, compat_name=None, default_filament_name=None):
         self.name = name
+        self.compat_name = compat_name
+        self.default_filament_name = default_filament_name
         self.machine = machine
         self.filament = filament
         self.process = process
@@ -177,25 +182,46 @@ class MachineProfile:
             return None
         return [(self.bed_min[0] + self.bed_max[0]) / 2, (self.bed_min[1] + self.bed_max[1]) / 2]
 
-    def apply_to(self, settings):
+    @property
+    def default_bed_type(self):
+        """The bed type the printer's profile names, or "Cool Plate"."""
+        return orca.normalize_bed_type(self.machine.get("default_bed_type")) or "Cool Plate"
+
+    def bed_center_gcode(self):
         """
-        Fill gcoordinator default settings (get_default_settings()) with what
-        comes from the machine: the nozzle diameter, and the origin when the
-        settings have none (the bed center, like OrcaSlicer places an object).
-        Modifies and returns `settings`.
+        G-code position of the bed center, where objects are placed by default
+        (like OrcaSlicer): the print position minus the extruder offset.
         """
-        if self.nozzle_diameter is None:
-            raise MachineProfileError(f"the profile of '{self.name}' has no nozzle_diameter")
-        settings["nozzle_diameter"] = self.nozzle_diameter
-        if settings.get("x_origin") is None or settings.get("y_origin") is None:
-            if self.bed_center is None:
-                raise MachineProfileError(
-                    f"the profile of '{self.name}' has no printable_area; set Print.origin in the settings")
-            # the nozzle (G-code) position is the print position minus the extruder offset
-            off = orca.extruder_offset(self.machine)
-            settings["x_origin"] = self.bed_center[0] - off[0]
-            settings["y_origin"] = self.bed_center[1] - off[1]
-        return settings
+        if self.bed_center is None:
+            raise MachineProfileError(
+                f"the profile of '{self.name}' has no printable_area; set \"origin\" in the settings")
+        off = orca.extruder_offset(self.machine)
+        return [self.bed_center[0] - off[0], self.bed_center[1] - off[1]]
+
+    def filament_names(self):
+        """Short names of the filaments usable on this printer, sorted."""
+        return sorted(orca.compatible_filaments(self.compat_name), key=str.lower)
+
+    def filament_preset_name(self, short_name):
+        """
+        The OrcaSlicer filament preset for a short filament name on this printer,
+        e.g. "Bambu PETG Basic" -> "Bambu PETG Basic @BBL A1M 0.4 nozzle".
+        """
+        table = orca.compatible_filaments(self.compat_name)
+        if short_name in table:
+            return table[short_name]
+        msg = f"filament '{short_name}' is not available for '{self.name}'."
+        if " @" in short_name:
+            msg += f" Give the name without the '@...' part, e.g. '{orca.short_filament_name(short_name)}'."
+        # names containing what was given ("PETG" -> "Generic PETG", ...), then similar names
+        query = short_name.lower()
+        containing = sorted((n for n in table if query in n.lower()),
+                            key=lambda n: (not n.startswith("Generic"), len(n), n))
+        hint = list(dict.fromkeys(containing[:3] + difflib.get_close_matches(short_name, list(table), n=5, cutoff=0.6)))[:5]
+        if hint:
+            msg += " Did you mean: " + ", ".join(repr(h) for h in hint) + "?"
+        msg += f" See gc.list_filaments({self.name!r})."
+        raise MachineProfileError(msg)
 
     def dummy_print_info(self):
         """Print-dependent values for previewing the G-code without an object."""
@@ -209,34 +235,39 @@ class MachineProfile:
             "total_layer_count": 250,
         }
 
-    def render(self, settings, print_info):
+    def render(self, settings, print_info, filament=None, which=("start", "end")):
         """
-        Render the start and end G-code.
+        Render the start and/or end G-code.
 
         Args:
-            settings (dict): gcoordinator default settings (temperatures etc.).
+            settings (dict): resolved values (ResolvedSettings.values, plus "bed_type").
             print_info (dict): see orca.build_context().
+            filament (dict, optional): the filament preset (default: the printer's default).
+            which: the templates to render.
 
         Returns:
-            tuple[str, str]: (start_gcode, end_gcode)
+            dict: {"start": str, "end": str} for the rendered templates.
         """
-        start_ctx = orca.build_context(self.machine, self.filament, self.process, settings, print_info)
+        filament = self.filament if filament is None else filament
+        start_ctx = orca.build_context(self.machine, filament, self.process, settings, print_info)
         # OrcaSlicer renders the end G-code with the state at the end of the print
         end_ctx = dict(start_ctx,
                        layer_num=max(0, print_info["total_layer_count"] - 1),
                        layer_z=print_info["max_layer_z"])
-        out = []
-        for which, template, source, ctx in (("start", self.start_template, self.start_source, start_ctx),
-                                             ("end", self.end_template, self.end_source, end_ctx)):
+        out = {}
+        for name, template, source, ctx in (("start", self.start_template, self.start_source, start_ctx),
+                                            ("end", self.end_template, self.end_source, end_ctx)):
+            if name not in which:
+                continue
             try:
-                out.append(macro.render(template, ctx))
+                out[name] = macro.render(template, ctx)
             except macro.MacroError as e:
                 raise MachineProfileError(
-                    f"cannot render the {which} G-code of '{self.name}' ({source}): {e}. "
-                    f"Put a replacement in {os.path.join(override_dir(self.name), which + '_gcode.txt')} "
-                    f"or use gcode.{which}_gcode('path/to/file')."
+                    f"cannot render the {name} G-code of '{self.name}' ({source}): {e}. "
+                    f"Put a replacement in {os.path.join(override_dir(self.name), name + '_gcode.txt')} "
+                    f"or use gcode.{name}_gcode('path/to/file')."
                 ) from e
-        return out[0], out[1]
+        return out
 
     @staticmethod
     def start_heats(start_gcode):
@@ -289,10 +320,13 @@ def get_machine(name):
             warnings.warn(f"{custom_path} is ignored: '{name}' is an OrcaSlicer printer", stacklevel=2)
         machine, filament, process = orca.load_machine_presets(name)
         orca_source = f"OrcaSlicer {index['tag']}"
+        compat_name = name
+        default_filament = index["machines"][name].get("default_filament")
     elif custom is not None and "inherits" in custom:
         base = _get_base_machine(name, custom["inherits"], custom_path)
         machine = _custom_machine_dict(name, custom, base.machine)
         filament, process = base.filament, base.process
+        compat_name, default_filament = base.compat_name, base.default_filament_name
         if start_override is None:
             start_override, start_path = base.start_template, None
             start_inherited = f"inherited from '{base.name}': {base.start_source}"
@@ -307,6 +341,7 @@ def get_machine(name):
                 f"next to {custom_path} (or \"inherits\" in it to use another machine's)")
         machine, filament, process = _custom_machine_dict(name, custom), {}, {}
         orca_source = None
+        compat_name = default_filament = None
     else:
         hint = difflib.get_close_matches(name, list_machines(), n=5, cutoff=0.5)
         msg = f"unknown machine: '{name}'."
@@ -329,7 +364,8 @@ def get_machine(name):
     else:
         end, end_source = _gcode_text(machine.get("machine_end_gcode")), orca_source
 
-    profile = MachineProfile(name, machine, filament, process, start, end, start_source, end_source)
+    profile = MachineProfile(name, machine, filament, process, start, end, start_source, end_source,
+                             compat_name=compat_name, default_filament_name=default_filament)
     _machine_cache[name] = profile
     return profile
 
@@ -369,22 +405,30 @@ def list_vendors():
     return sorted({e["vendor"] for e in orca.load_index()["machines"].values()})
 
 
+def list_filaments(machine):
+    """
+    Filaments usable on a printer, by the short name the "filament" setting takes
+    (e.g. "Bambu PETG Basic").
+    """
+    return get_machine(machine).filament_names()
+
+
 def show_machine_gcode(name, settings=None):
     """
-    Print the start/end G-code of a machine rendered with the current
-    settings (or gcoordinator defaults) and a dummy 50 mm object at the bed center.
+    Print the start/end G-code of a machine rendered with the given settings
+    (a Settings, dict or settings file; its "machine" is replaced by `name`)
+    and a dummy 50 mm object at the bed center.
 
     Returns:
         str: the printed text.
     """
-    from gcoordinator.settings import get_default_settings, load_current_settings
+    from gcoordinator.settings import resolve_settings
 
-    profile = get_machine(name)
-    if settings is None:
-        settings = get_default_settings(load_current_settings()[0])
-    settings = profile.apply_to(dict(settings))
-    start, end = profile.render(settings, profile.dummy_print_info())
-    text = (f";===== start gcode: {name} ({profile.start_source}) =====\n{start}\n"
-            f";===== end gcode: {name} ({profile.end_source}) =====\n{end}\n")
+    resolved = resolve_settings(settings, machine=name)
+    profile = resolved.machine
+    values = dict(resolved.values, bed_type=resolved.bed_type)
+    out = profile.render(values, profile.dummy_print_info(), filament=resolved.filament)
+    text = (f";===== start gcode: {name} ({profile.start_source}) =====\n{out['start']}\n"
+            f";===== end gcode: {name} ({profile.end_source}) =====\n{out['end']}\n")
     print(text)
     return text

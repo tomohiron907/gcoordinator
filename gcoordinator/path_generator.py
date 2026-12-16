@@ -3,11 +3,7 @@ import pickle
 import json
 from typing import Any
 import numpy as np
-from gcoordinator.kinematics.kin_bed_rotate  import BedRotate
 from gcoordinator.kinematics.kin_cartesian   import Cartesian
-from gcoordinator.kinematics.kin_bed_tilt_bc import BedTiltBC
-from gcoordinator.kinematics.kin_nozzle_tilt import NozzleTilt
-from gcoordinator.settings                   import template_settings
 
 
 class Path:
@@ -40,6 +36,10 @@ class Path:
     end_coord : numpy.ndarray
         The coordinates of the last point in the path.
     
+    The settings below default to None: the values in effect (printer and
+    filament presets, then the settings) are used. Setting one on a Path
+    overrides them for that path.
+
     nozzle_diameter : float
         The diameter of the printer nozzle, in millimeters.
     filament_diameter : float
@@ -118,12 +118,6 @@ class Path:
         # recalculate the coordinates and the norms according to the kinematics
         if self.kinematics == 'Cartesian':
             Cartesian.update_attrs(self)
-        elif self.kinematics == 'BedRotate':
-            BedRotate.update_attrs(self)
-        elif self.kinematics == 'BedTiltBC':
-            BedTiltBC.update_attrs(self)
-        elif self.kinematics == 'NozzleTilt':
-            NozzleTilt.update_attrs(self)
         # apply default settings to the object
         self.apply_default_settings()
         # apply optional settings to the object

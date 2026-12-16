@@ -223,24 +223,21 @@ def run_gcoordinator(machine, cfg, center, workdir):
     import numpy as np
     import gcoordinator as gc
 
-    settings = json.loads(json.dumps(gc.settings.template_settings))
-    p = settings["Print"]
-    p["temperature"]["nozzle_temperature"] = first_value(cfg, "nozzle_temperature_initial_layer")
+    # Everything else (temperatures, speeds, filament) comes from the same
+    # presets Orca used: the printer's default filament and process.
+    settings = gc.Settings(machine=machine, bed_type=cfg.get("curr_bed_type", "").strip(),
+                           layer_height=LAYER, origin=list(center))
+    paths = gcoordinator_cylinder(gc, np)
+    # gcoordinator has one temperature per path; Orca starts at the first layer temperatures
+    paths[0].nozzle_temperature = first_value(cfg, "nozzle_temperature_initial_layer")
     bed_key = BED_TEMP_KEYS.get(cfg.get("curr_bed_type", "").strip())
-    p["temperature"]["bed_temperature"] = first_value(cfg, bed_key) if bed_key else 60
-    p["speed"]["travel_speed"] = first_value(cfg, "travel_speed") * 60
-    p["layer"]["layer_height"] = LAYER
-    # the nozzle diameter comes from the machine
-    p["nozzle"]["filament_diameter"] = first_value(cfg, "filament_diameter")
-    p["origin"] = {"x": center[0], "y": center[1]}
+    if bed_key:
+        paths[0].bed_temperature = first_value(cfg, bed_key)
 
     cwd = os.getcwd()
     os.chdir(workdir)
     try:
-        with open("settings.json", "w") as f:
-            json.dump(settings, f)
-        gc.load_settings("settings.json")
-        g = gc.GCode(gcoordinator_cylinder(gc, np), machine=machine)
+        g = gc.GCode(paths, settings)
         g.save("gcoordinator.gcode")
         with open("gcoordinator.gcode", encoding="utf-8") as f:
             text = f.read()
