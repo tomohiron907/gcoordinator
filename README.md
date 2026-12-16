@@ -2,123 +2,114 @@
 # What is gcoordinator?
 <img src="https://github.com/tomohiron907/G-coordinator/blob/main/img/G-coordinator.png?raw=true" width="100" height="100">
 
-gcoordinator is a library used to generate G-code for 3D printers using Python. <br>
-The development started with extracting the G-code generation engine from the GUI application G-coordinator [https://github.com/tomohiron907/G-coordinator].
+gcoordinator is a Python library for writing 3D printing paths as code and turning them into G-code. <br>
+It started as the G-code engine of the GUI application G-coordinator [https://github.com/tomohiron907/G-coordinator].
 
-With this library alone, you can perform 3D modeling, preview, G-code generation, and export. <br>
-In the upcoming version 3 series of the GUI application, the plan is to fully migrate the internal generation engine to this library.
+With this library alone you can model, preview, and write G-code for your printer.
+A one-page API reference, handy for AI coding assistants, is in [llms.txt](llms.txt).
 
 # Installation
-We strongly recommend setting up your environment with [uv](https://docs.astral.sh/uv/):
+We recommend setting up your environment with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv init --python 3.12 my-prints
+uv init my-prints
 cd my-prints
 uv add gcoordinator
 uv run main.py
 ```
 
-The dependencies pin specific versions, so gcoordinator must live in its own
-virtual environment — uv creates and manages one for you. Python 3.12 is
-recommended because the pinned numpy has no prebuilt wheels for 3.13 and later.
-
-`pip install gcoordinator` still works if you prefer to manage the environment
-yourself.
+`pip install gcoordinator` works too. Python 3.10 or later is required.
 
 # What is G-code?
-In essence, the G-code used in 3D printing primarily consists of a series of coordinates where the nozzle moves. 
-<br>It also includes parameters such as extrusion amount and movement speed, but these are automatically set and calculated within the library.
-<br>
-Therefore, when using the library for modeling, the only consideration needed is the three-dimensional coordinate sequence along which the nozzle moves.
+G-code for 3D printing is mostly the sequence of coordinates the nozzle moves through.
+It also holds the extrusion amounts, speeds and temperatures, but gcoordinator calculates and
+writes those for you. When modeling, you only think about the 3D points the nozzle goes through.
 
 # Usage
-Below is a sample code for creating the simplest cylinder using the library:
+A cylinder with a hole and gyroid infill:
 ```python
-import gcoordinator as gc
 import numpy as np
+import gcoordinator as gc
 
+paths = []
+t = np.linspace(0, 2 * np.pi, 100)
+for layer in range(40):
+    z = np.full_like(t, (layer + 1) * 0.2)
+    outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z, print_speed=30)   # outer wall
+    hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z, print_speed=30)    # wall of the hole
+    paths.append(outer)
+    paths.append(hole)
+    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # the hole stays empty
 
-full_object = []
-for height in range(100):
-    arg  = np.linspace(0, 2*np.pi, 100)
-    x = 10 * np.cos(arg)
-    y = 10 * np.sin(arg)
-    z = np.full_like(x, (height+1) * 0.2)
-    wall = gc.Path(x, y, z)
-    
-    full_object.append(wall)
+gc.preview(paths)
 
-gc.preview(full_object)
-
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
-
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save("cylinder.gcode")
 ```
 
-## modeling
+## Paths
 ```python
-for layer in range(100):
+wall = gc.Path(x, y, z)
 ```
-iterating through each layer using a for loop, ranging from layer 0 to layer 99.
+A `Path` is a polyline printed from its first point to its last. `x`, `y` and `z` are
+sequences of the same length (at least 2 points), in mm. (0, 0) is the center of the bed
+unless the settings give another `origin`.
 
-<br>
-Next, we set the angle (arg) in a numpy array from 0 to 2π to draw a circle.
-<br>
-Since the number of elements is set to 100, an exact regular 99-gon will be modeled.
-If the radius is fixed at 10, the x coordinate is calculated as follows:
+`paths` is a list of all the Paths, in printing order; it may contain lists of Paths (such as
+the result of `gc.Infill`). The nozzle travels from the end of each Path to the start of the next.
+`gc.sort_paths(paths)` reorders Paths to shorten the travels.
 
+## Settings of a Path
+A Path can override any per-path setting, for itself only:
 ```python
-radius×cos(arg)
+wall = gc.Path(x, y, z, print_speed=30, fan_speed=50)
+wall.nozzle_temperature = 220      # attributes work too
 ```
+- `print_speed` and `extrusion_multiplier` also take one value per point (an array as long as `x`):
+  the segment from point i to point i+1 uses value i.
+- To make lines thicker or thinner, change `extrusion_multiplier` (e.g. `1.5` for a 50% wider line).
+  It replaces the filament preset's flow ratio, it is not multiplied by it.
+- `retraction`, `z_hop`, `travel_speed` and `travel_path` (points the travel goes through, as
+  `(x, y, z)` sequences) apply to the travel **after** the Path.
+- A misspelled setting is an error (`print_sped` → "did you mean 'print_speed'?"), and so is an invalid value.
+- `nozzle_diameter`, `filament_diameter` and `origin` are the same for the whole object: they come from the printer and the settings.
 
-The y coordinate is calculated as follows: <br>
+## Infill
 ```python
-radius×sin(arg)
+infill = gc.Infill.gyroid(wall, infill_distance=5)
+infill = gc.Infill.line([outer, hole], infill_distance=2, angle=np.pi / 4, print_speed=60)
 ```
-<br>
+The boundary is a Path or a list of Paths. Several Paths make one region by the even-odd rule:
+a path inside another is a hole, a path inside a hole is an island.
+Patterns: `gyroid`, `schwartz_p`, `custom_implicit` (your own f(X, Y, z) = 0), `line`, `grid`, `triangle`.
+Each returns a list of Paths in nearest neighbor order; keyword settings (`print_speed=60`) are set on every infill Path.
 
+## Transform
 ```python
-z = np.full_like(x, (height+1) * 0.2)
+moved = gc.Transform.move(paths, x=10, z=0.2)
+turned = gc.Transform.rotate(paths, np.pi / 6, center=(0, 0))   # counterclockwise, radians
+scaled = gc.Transform.scale(paths, 2)                            # x and y; z stays
+bigger = gc.Transform.offset(wall, 0.4)                          # closed counterclockwise path grows
 ```
+Each takes a Path or a (nested) list of Paths, returns the same shape, and keeps the settings of each Path.
 
-As for the z coordinate in the height direction, an array with the same number of elements as arg is initialized with a value according to height.
-<br>
-The reason for adding 1 is that even if the height starts from 0, we want the first layer to be printed at a height of 0.2.
-
+## Preview
 ```python
-wall = Path(x,y,z)
+gc.preview(paths)
 ```
-
-Create a Path from the x, y, and z coordinate sequences calculated above.
-
-```python
-full_object.append(wall)
-```
-
-Add the created Path to a list called full_object.
-full_object is a list that stores all the Paths to be printed in the order of printing.
-<br>
-Note that the end point of the nth Path and the start point of the n+1th Path are automatically traveled.
-
-## preview
-```python
-gc.preview(full_object)
-```
-
-Displays the modeling result. It automatically detects the frontend in use, so the same code
-previews correctly on both the G-coordinator app and the gcoordinator VSCode extension.
-`gc.gui_export(full_object)` is kept as an alias of `gc.preview()` for backwards compatibility.
+Shows the paths. The same code previews in the G-coordinator app and in the gcoordinator VSCode extension.
 
 ## G-code generation
 ```python
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save("cylinder.gcode")      # or text = gcode.to_string()
 ```
-
-Convert all the Paths stored in full_object to G-code for your printer and save it.
 The printer is required. Its start/end G-code, bed size and nozzle diameter, and the
 default temperatures, speeds and other values of its filament and process, are taken from
-[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)'s profiles (downloaded on first use and cached).
+[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)'s profiles (bundled index; profiles downloaded on first use and cached).
+
+The G-code uses absolute coordinates and relative extrusion (`M83`), and leaves out X, Y, Z and F
+values that are the same as on the line before.
 
 ## Settings
 Name the printer, the filament and the bed (plate) type, and write only the values you
@@ -135,14 +126,14 @@ want to change from the presets, in a settings file:
 ```
 ```python
 settings = gc.Settings.load("settings.json")
-gcode = gc.GCode(full_object, settings)
+gcode = gc.GCode(paths, settings)
 gcode.save("cylinder.gcode")
 ```
 
-or in code: `gc.GCode(full_object, machine="...", filament="Bambu PETG Basic")` or
+or in code: `gc.GCode(paths, machine="...", filament="Bambu PETG Basic")` or
 `gc.Settings(machine="...", nozzle_temperature=245)`.
 
-- Values are resolved in this order, later winning: preset (printer, filament, process) → settings → Path attribute → per segment value (`segment_print_speed`, ...).
+- Values are resolved in this order, later winning: preset (printer, filament, process) → settings → Path setting.
 - `gc.show_settings(settings)` lists every value in effect and where it came from.
 - Units: mm, mm/s, °C; `fan_speed` in percent.
 - Settings: `machine`, `filament`, `bed_type`, `origin` (`[x, y]`, default: bed center), `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`, `filament_diameter`, `extrusion_multiplier`, `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`.
@@ -151,7 +142,6 @@ or in code: `gc.GCode(full_object, machine="...", filament="Bambu PETG Basic")` 
   `print_speed` defaults to the process' outer wall speed and `fan_speed` to the filament's maximum fan speed.
   A warning is shown when a path needs more flow than the filament's maximum volumetric speed.
 - The first path's temperatures are used to heat up (the start G-code's first layer temperatures).
-- Settings files of gcoordinator < 1.0 are converted with `gc.Settings.from_legacy("old.json").save("settings.json")`.
 
 ## Choosing the printer, filament and bed type
 - Printers: `gc.list_machines(search="a1 mini")` or `gc.list_machines(vendor="BBL")` (Bambu Lab printers are under the vendor name "BBL").
@@ -160,7 +150,8 @@ or in code: `gc.GCode(full_object, machine="...", filament="Bambu PETG Basic")` 
 - Bed types: `gc.list_bed_types()`. The default is the printer's.
 - Check the start/end G-code with `gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`.
 - If the start G-code already heats the bed and nozzle, gcoordinator does not add its own heating commands.
-- `gcode.start_gcode("file")` / `gcode.end_gcode("file")` replace the printer's start/end G-code for one print.
+- `gc.GCode(paths, ..., start_gcode=text, end_gcode=text)` replaces the printer's start/end G-code for one print
+  (`text = open("start.gcode").read()`).
 - To change a printer's G-code permanently, put `start_gcode.txt` and/or `end_gcode.txt` in
   `gc.machines.override_dir("<machine name>")` (`~/.config/gcoordinator/machines/<machine name>/`).
   These files may use OrcaSlicer placeholders such as `[bed_temperature_initial_layer_single]` or `{nozzle_temperature[0]}`.
@@ -178,126 +169,109 @@ or in code: `gc.GCode(full_object, machine="...", filament="Bambu PETG Basic")` 
   ```
   Then use `machine="My Printer"`. Printer-independent filaments (such as `"Generic PLA"`) can be used with it.
 
-# gcoordinaとは？
+# gcoordinatorとは？
 <img src="https://github.com/tomohiron907/G-coordinator/blob/main/img/G-coordinator.png?raw=true" width="100" height="100">
 
-gcoordinatorは，pythonを用いて3Dプリンタ用G-codeを生成するためのライブラリです．<br>
+gcoordinatorは，3Dプリンタの印刷経路をPythonのコードで書き，G-codeに変換するためのライブラリです．<br>
 GUIアプリのG-coordinator[https://github.com/tomohiron907/G-coordinator] のG-code生成エンジンの切り出しを発端に開発開始しました．
-<br>
-このライブラリ一つで，3次元の造形，プレビュー，G-codeの生成，書き出しが可能です．
-<br>
-GUIアプリのver3系列では，内部の生成エンジンを完全にこのライブラリに移行する予定です．
+
+このライブラリ一つで，造形，プレビュー，プリンタ用のG-codeの書き出しができます．
+AIのコーディングアシスタント向けに，1ページにまとめたAPIリファレンスを[llms.txt](llms.txt)に置いています．
 
 # インストール
-環境構築には[uv](https://docs.astral.sh/uv/)を使うことを強くお勧めします．
+環境構築には[uv](https://docs.astral.sh/uv/)をお勧めします．
 
 ```bash
-uv init --python 3.12 my-prints
+uv init my-prints
 cd my-prints
 uv add gcoordinator
 uv run main.py
 ```
 
-依存ライブラリの中にバージョンが固定されているものがあるため，gcoordinatorは専用の仮想環境で使う必要があります．
-uvを使えば仮想環境の作成と管理は自動で行われます．
-<br>
-Python 3.12を推奨しているのは，固定されているnumpyのバージョンに3.13以降向けのビルド済みwheelが無いためです．
-
-環境を自分で管理する場合は`pip install gcoordinator`でもインストールできます．
-
+`pip install gcoordinator`でもインストールできます．Python 3.10以降が必要です．
 
 # G-codeとは
-そもそも，3Dプリンタで用いるG-codeとは，その大部分がノズルが移動していく座標列です．
-他にも，押し出し量や移動スピードなどのパラメータも含まれますが，これらはライブラリ内で自動的に設定，計算されます．
-<br>
-従って，ライブラリを使用して造形を行う時に，考慮する必要があるのは，ノズルの移動していく3次元の座標列のみです．
+3Dプリンタで用いるG-codeは，その大部分がノズルが移動していく座標列です．
+押し出し量，速度，温度なども含まれますが，これらはgcoordinatorが計算して書き出します．
+造形するときに考えるのは，ノズルが通る3次元の座標列だけです．
 
 # 使い方
-以下に，最もシンプルな円柱を造形するためのサンプルコードを示します．
+穴の空いた円柱にジャイロイドのインフィルを入れる例です．
 ```python
-import gcoordinator as gc
 import numpy as np
+import gcoordinator as gc
 
+paths = []
+t = np.linspace(0, 2 * np.pi, 100)
+for layer in range(40):
+    z = np.full_like(t, (layer + 1) * 0.2)
+    outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z, print_speed=30)   # 外周
+    hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z, print_speed=30)    # 穴の壁
+    paths.append(outer)
+    paths.append(hole)
+    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # 穴の部分は空く
 
-full_object = []
-for height in range(100):
-    arg  = np.linspace(0, 2*np.pi, 100)
-    x = 10 * np.cos(arg)
-    y = 10 * np.sin(arg)
-    z = np.full_like(x, (height+1) * 0.2)
-    wall = gc.Path(x, y, z)
-    
-    full_object.append(wall)
+gc.preview(paths)
 
-gc.preview(full_object)
-
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
-
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save("cylinder.gcode")
 ```
-## 3次元造形
+
+## Path
 ```python
-for layer in range(100):
+wall = gc.Path(x, y, z)
 ```
-for文で各レイヤーについて繰り返しをしています．0層目から99層目まで繰り返されるイメージです．
+`Path`は，最初の点から最後の点まで印刷される折れ線です．`x`，`y`，`z`は同じ長さ（2点以上）の座標列で，単位はmmです．
+設定で`origin`を指定しない限り，(0, 0)はベッドの中央です．
 
-<br>
-次に，円を描くために，角度(arg)をnumpy arrayで0から2πの範囲で設定しています．
-<br>
-要素数は100としているため，正確には，正99角形が造形されます．
-半径は10で固定すると，
+`paths`は，印刷する全てのPathを印刷順に並べたリストです．`gc.Infill`の結果のようなPathのリストを入れ子で含めても構いません．
+各Pathの終点から次のPathの始点へは自動でトラベルします．`gc.sort_paths(paths)`で，トラベルが短くなるように並べ替えられます．
 
-x座標は， 
+## Pathの設定
+Pathごとの設定は，そのPathだけ上書きできます．
 ```python
-半径×cos(arg)
+wall = gc.Path(x, y, z, print_speed=30, fan_speed=50)
+wall.nozzle_temperature = 220      # 属性として設定することもできる
 ```
+- `print_speed`と`extrusion_multiplier`には，点ごとの値（`x`と同じ長さの配列）も指定できます．点iから点i+1までの区間には値iが使われます．
+- 線を太く・細くするには`extrusion_multiplier`を変えます（例：`1.5`で線幅1.5倍）．フィラメントのプリセットのflow ratioとは掛け合わされず，置き換わります．
+- `retraction`，`z_hop`，`travel_speed`，`travel_path`（トラベルで経由する点．`(x, y, z)`の座標列）は，そのPathの**後**のトラベルに使われます．
+- 設定名のタイプミスはエラーになります（`print_sped` → "did you mean 'print_speed'?"）．不正な値もエラーになります．
+- `nozzle_diameter`，`filament_diameter`，`origin`は造形物全体で共通なので，Pathには設定できません（プリンタと設定から決まります）．
 
-y座標は， 
+## インフィル
 ```python
-半径×sin(arg)
+infill = gc.Infill.gyroid(wall, infill_distance=5)
+infill = gc.Infill.line([outer, hole], infill_distance=2, angle=np.pi / 4, print_speed=60)
 ```
-より計算できます．
+境界にはPath 1つか，Pathのリストを渡します．複数のPathは偶奇規則で1つの領域になります（他のPathの内側にあるPathは穴，穴の中のPathは島）．
+パターン：`gyroid`，`schwartz_p`，`custom_implicit`（自分で書いたf(X, Y, z) = 0），`line`，`grid`，`triangle`．
+結果は近い順に並べたPathのリストです．キーワード引数で渡した設定（`print_speed=60`など）は，全てのインフィルのPathに設定されます．
 
+## Transform
 ```python
-z = np.full_like(x, (height+1) * 0.2)
+moved = gc.Transform.move(paths, x=10, z=0.2)
+turned = gc.Transform.rotate(paths, np.pi / 6, center=(0, 0))   # 反時計回り，ラジアン
+scaled = gc.Transform.scale(paths, 2)                            # xとy．zはそのまま
+bigger = gc.Transform.offset(wall, 0.4)                          # 反時計回りの閉じたPathは大きくなる
 ```
-
-高さ方向のz座標に関しては，argと同じ要素数のarrayをheightに応じて値を初期化しています．
-<br>1を足しているのは，heightが0から始まっても，第一層目は高さ0.2の場所に印刷して欲しいからです．
-
-```python
-wall = Path(x,y,z)
-```
-
-上で計算したx,y,z座標列のPathを作成しています．
-
-```python
-full_object.append(wall)
-```
-
-作成したPathをfull_objectというリストに追加しています．
-full_objectは，印刷すべき全てのPathを印刷順に格納したリストです．
-<br>
-なお，n番目のPathの終点とn+1番目のPathの始点とは，自動でトラベルするようになっています．
+どれもPath 1つか（入れ子の）Pathのリストを受け取り，同じ形で返します．各Pathの設定は引き継がれます．
 
 ## プレビュー
 ```python
-gc.preview(full_object)
+gc.preview(paths)
 ```
-
-造形結果を表示します．使用中のフロントエンドを自動で判別するため，同じコードでG-coordinatorアプリでも，
-VSCode拡張機能のgcoordinator-extensionでもプレビューできます．
-`gc.gui_export(full_object)`は後方互換のため`gc.preview()`のエイリアスとして残されています．
+造形結果を表示します．同じコードで，G-coordinatorアプリでもVSCode拡張機能のgcoordinator-extensionでもプレビューできます．
 
 ## G-codeの生成
 ```python
-gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-gcode.save('PATH OF YOUR G-CODE FILE TO SAVE')
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+gcode.save("cylinder.gcode")      # 文字列が欲しいときは text = gcode.to_string()
 ```
-
-full_objectに格納された全てのPathを，指定したプリンタ用のG-codeに変換して保存します．
 プリンタの指定は必須です．start/end G-code，ベッドサイズ，ノズル径，そしてフィラメントとプロセスの温度・速度などの既定値は，
-[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)のプロファイルから取得されます（初回にダウンロードしてキャッシュします）．
+[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)のプロファイルから取得されます（索引は同梱，プロファイルは初回にダウンロードしてキャッシュします）．
+
+G-codeは絶対座標と相対押出（`M83`）で書かれ，前の行と同じX，Y，Z，Fの値は省かれます．
 
 ## 設定
 設定ファイルには，プリンタ，フィラメント，ベッド（プレート）の種類を名前で指定し，プリセットから変えたい値だけを書きます．
@@ -313,13 +287,13 @@ full_objectに格納された全てのPathを，指定したプリンタ用のG-
 ```
 ```python
 settings = gc.Settings.load("settings.json")
-gcode = gc.GCode(full_object, settings)
+gcode = gc.GCode(paths, settings)
 gcode.save("cylinder.gcode")
 ```
 
-コードで直接`gc.GCode(full_object, machine="...", filament="Bambu PETG Basic")`や`gc.Settings(machine="...", nozzle_temperature=245)`と書くこともできます．
+コードで直接`gc.GCode(paths, machine="...", filament="Bambu PETG Basic")`や`gc.Settings(machine="...", nozzle_temperature=245)`と書くこともできます．
 
-- 値は，プリセット（プリンタ，フィラメント，プロセス）→ 設定 → Pathの属性 → セグメントごとの値（`segment_print_speed`など）の順に，後のものが優先されます．
+- 値は，プリセット（プリンタ，フィラメント，プロセス）→ 設定 → Pathの設定 の順に，後のものが優先されます．
 - `gc.show_settings(settings)`で，使われる全ての値とその出どころを確認できます．
 - 単位はmm，mm/s，℃です．`fan_speed`は%です．
 - 設定できる項目：`machine`，`filament`，`bed_type`，`origin`（`[x, y]`，省略時はベッド中央），`layer_height`，`print_speed`，`travel_speed`，`fan_speed`，`nozzle_temperature`，`bed_temperature`，`filament_diameter`，`extrusion_multiplier`，`retraction`，`retraction_distance`，`unretraction_distance`，`z_hop`，`z_hop_distance`．
@@ -328,7 +302,6 @@ gcode.save("cylinder.gcode")
   `print_speed`の既定値はプロセスの外壁速度，`fan_speed`はフィラメントの最大ファン速度です．
   フィラメントの最大体積流量を超えるPathがあると警告が出ます．
 - 加熱には最初のPathの温度が使われます（start G-codeの1層目の温度）．
-- gcoordinator 1.0より前の設定ファイルは`gc.Settings.from_legacy("old.json").save("settings.json")`で変換できます．
 
 ## プリンタ，フィラメント，ベッドの指定
 - プリンタ：`gc.list_machines(search="a1 mini")`や`gc.list_machines(vendor="BBL")`で調べられます（Bambu Labのプリンタはベンダー名"BBL"です）．
@@ -336,7 +309,7 @@ gcode.save("cylinder.gcode")
 - ベッドの種類：`gc.list_bed_types()`．省略するとプリンタの既定になります．
 - start/end G-codeは`gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")`で確認できます．
 - start G-codeがベッドとノズルを加熱する場合，gcoordinatorは加熱コマンドを追加しません．
-- `gcode.start_gcode("file")` / `gcode.end_gcode("file")`で，その印刷だけstart/end G-codeを差し替えられます．
+- `gc.GCode(paths, ..., start_gcode=text, end_gcode=text)`で，その印刷だけstart/end G-codeを差し替えられます（`text = open("start.gcode").read()`）．
 - プリンタのG-codeを恒久的に変更するには，`gc.machines.override_dir("<プリンタ名>")`（`~/.config/gcoordinator/machines/<プリンタ名>/`）に`start_gcode.txt`や`end_gcode.txt`を置きます．
   OrcaSlicerのプレースホルダ（`[bed_temperature_initial_layer_single]`や`{nozzle_temperature[0]}`など）が使えます．
 - 改造したプリンタ（1.2mmノズルを付けたA1 miniなど）は，`gc.machines.override_dir("A1 mini 1.2")`のディレクトリに，元にするプリンタと違う値（`bed_size`，`printable_height`，`nozzle_diameter`）を書いた`machine.json`を置いて定義します．

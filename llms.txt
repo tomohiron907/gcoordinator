@@ -1,0 +1,113 @@
+# gcoordinator 1.0
+
+> Python library: write 3D printing (FDM) toolpaths as numpy coordinates and turn them into
+> G-code for a named printer. `import gcoordinator as gc`. Units: mm, mm/s, °C, fan in percent.
+> Angles in radians. Python >= 3.10, numpy.
+
+## Minimal program
+
+```python
+import numpy as np
+import gcoordinator as gc
+
+paths = []                                   # every Path, in printing order (nested lists are fine)
+t = np.linspace(0, 2 * np.pi, 100)
+for layer in range(40):
+    z = np.full_like(t, (layer + 1) * 0.2)   # first layer at z = layer height
+    outer = gc.Path(30 * np.cos(t), 30 * np.sin(t), z, print_speed=30)
+    hole = gc.Path(10 * np.cos(t), 10 * np.sin(t), z)
+    paths += [outer, hole]
+    paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # hole stays empty
+
+gc.preview(paths)                                                     # optional
+gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
+```
+
+## Coordinates
+
+- (0, 0) is the bed center unless the settings give `origin=[x, y]` (machine coordinates of the object's (0, 0)).
+- z is absolute height in mm; put layer k (k = 0, 1, ...) at `(k + 1) * layer_height`.
+- Each Path is printed from its first point to its last; a closed loop repeats its first point at the end
+  (`np.linspace(0, 2*np.pi, n)` does this).
+- The nozzle travels from the end of each Path to the start of the next.
+
+## gc.Path(x, y, z, **settings)
+
+- x, y, z: 1-D sequences of the same length, at least 2 points.
+- Properties: `coords` ((n, 3) array), `start_coord`, `end_coord`, `center`, `settings` (dict of the settings it gives).
+- Settings (keyword arguments or attributes, `p.print_speed = 30`; unset ones read `None`):
+  `layer_height`, `print_speed`, `travel_speed`, `fan_speed`, `nozzle_temperature`, `bed_temperature`,
+  `extrusion_multiplier`, `retraction` (bool), `retraction_distance`, `unretraction_distance`,
+  `z_hop` (bool), `z_hop_distance`, `travel_path`.
+- `print_speed` and `extrusion_multiplier` may be arrays as long as x (segment i, point i -> i+1, uses value i).
+- Line width = nozzle diameter; make lines wider/narrower with `extrusion_multiplier` (1.5 = 50% more).
+  A Path's `extrusion_multiplier` replaces the filament preset's flow ratio.
+- `retraction`, `z_hop`, `travel_speed`, `travel_path=(xs, ys, zs)` apply to the travel AFTER the Path.
+- Unknown names and invalid values raise errors (AttributeError with "did you mean", SettingsError).
+  `nozzle_diameter`, `filament_diameter`, `x_origin`/`y_origin` cannot be set on a Path.
+
+## gc.Infill (each returns a list of Paths, nearest-neighbor ordered)
+
+Boundary: a Path or a list of Paths; several Paths form one region by the even-odd rule (inner path = hole).
+Extra keyword arguments are Path settings set on every infill Path (e.g. `print_speed=60`).
+
+- `gc.Infill.gyroid(boundary, infill_distance=1, value=0, **settings)`
+- `gc.Infill.schwartz_p(boundary, infill_distance=1, value=0, **settings)`
+- `gc.Infill.custom_implicit(boundary, equation_fn, resolution=0.4, **settings)`: infill along f(X, Y, z) = 0,
+  `equation_fn(X, Y, z)` gets meshgrid arrays and the layer height and returns an array like X.
+- `gc.Infill.line(boundary, infill_distance=1, angle=np.pi/4, **settings)`
+- `gc.Infill.grid(boundary, infill_distance=1, **settings)`
+- `gc.Infill.triangle(boundary, infill_distance=1, **settings)`
+
+## gc.Transform (take a Path or nested list of Paths, return the same shape, keep settings)
+
+- `gc.Transform.move(paths, x=0, y=0, z=0)`
+- `gc.Transform.rotate(paths, angle, center=(0, 0))`: about a vertical axis, counterclockwise
+- `gc.Transform.scale(paths, sx, sy=None, sz=1, center=(0, 0))`: sy defaults to sx; z unchanged by default
+- `gc.Transform.offset(paths, distance)`: XY offset; a closed counterclockwise Path grows with distance > 0
+
+## Other functions
+
+- `gc.sort_paths(paths) -> list`: nearest-neighbor order, starting with the first Path.
+- `gc.preview(paths)`: show the paths (G-coordinator app or the gcoordinator VSCode extension).
+
+## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)
+
+- A printer is required: `machine=` or `"machine"` in the settings.
+- `.save(file_path)`, `.to_string()`, `.resolved` (settings in effect; `.resolved.show()` prints them).
+- `start_gcode` / `end_gcode`: G-code text replacing the printer's start/end G-code.
+- Output: absolute XYZ, relative E (M83); unchanged X/Y/Z/F are left out; travels are G0.
+- Warns when a Path needs more flow than the filament's max volumetric speed.
+
+## Settings (whole object)
+
+Resolution, later wins: built-in defaults < OrcaSlicer presets (printer, filament, process) < settings < Path settings.
+
+- `gc.Settings(**values)`, `gc.Settings.load("settings.json")`, `.save(path)`, `.updated(**values)`; or pass a dict or a JSON path to GCode.
+- Keys: `machine`, `filament`, `bed_type`, `origin` ([x, y]), `layer_height`, `print_speed`, `travel_speed`,
+  `fan_speed`, `nozzle_temperature`, `bed_temperature`, `filament_diameter`, `extrusion_multiplier`,
+  `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`.
+- Nozzle diameter and bed size come from the printer. Speeds are mm/s (a warning above 1000 mm/s suggests mm/min by mistake).
+- `gc.show_settings(settings)` prints every value and its source.
+
+Example settings.json:
+```json
+{"machine": "Bambu Lab A1 mini 0.4 nozzle", "filament": "Bambu PLA Basic", "print_speed": 40}
+```
+
+## Printers and filaments
+
+- `gc.list_machines(search="a1 mini")`, `gc.list_machines(vendor="BBL")`, `gc.list_vendors()`
+- `gc.list_filaments(machine)`: names without OrcaSlicer's "@..." suffix, e.g. "Bambu PETG Basic", "Generic PLA"
+- `gc.list_bed_types()`, `gc.show_machine_gcode(machine)`
+- Custom or modified printers: `machine.json` (+ `start_gcode.txt`, `end_gcode.txt`) in `gc.machines.override_dir("<name>")`,
+  e.g. `{"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}` or
+  `{"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}`.
+
+## Common mistakes
+
+- Speeds are mm/s, not G-code F values (mm/min).
+- `fan_speed` is 0-100 (percent), not 0-255.
+- Closed loops need the first point repeated at the end.
+- Infill of a ring: pass `[outer, inner]` as one boundary, not two separate calls.
+- There is no PathList: use plain lists; to set a setting on many Paths, loop: `for p in paths: p.print_speed = 20`.
