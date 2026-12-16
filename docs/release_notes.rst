@@ -5,7 +5,8 @@ gcoordinator ver1.0.0 (unreleased)
 ----------------------------------
 
 A cleanup of the whole library: simpler, stricter, and easier to use from code written by
-AI assistants (see ``llms.txt``). This release is not compatible with earlier ones.
+AI assistants (``gc.guide()`` or ``python -m gcoordinator guide`` prints a one-page guide).
+This release is not compatible with earlier ones.
 Code written for 0.x that uses a removed or changed name (``PathList``, ``gc.load_settings``,
 ``segment_print_speed``, ``gcode.start_gcode(file)``, a 0.x settings file, ...) fails with an
 error that says what replaces it.

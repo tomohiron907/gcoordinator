@@ -35,3 +35,4 @@ gettext_compact = True
 
 html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
+html_extra_path = ['../gcoordinator/llms.txt']   # published at /llms.txt

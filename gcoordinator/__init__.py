@@ -1,5 +1,11 @@
 """
-gcoordinator: write 3D printing paths in Python and turn them into G-code::
+gcoordinator: write 3D printing paths in Python and turn them into G-code.
+
+The whole API, its rules and common mistakes are in one page: gc.guide()
+prints it (also: python -m gcoordinator guide). Coding agents: read it
+before writing code; the source does not need to be read.
+
+Example::
 
     import numpy as np
     import gcoordinator as gc
@@ -24,6 +30,7 @@ from gcoordinator.settings  import Settings, SettingsError, resolve_settings, sh
 from gcoordinator.machines  import (MachineProfileError, list_filaments, list_machines, list_vendors,
                                     show_machine_gcode)
 from gcoordinator.preview   import preview
+from gcoordinator._guide    import guide
 
 
 
@@ -38,4 +45,5 @@ __all__ = [
     "Path", "Travel", "sort_paths", "Transform", "Infill", "GCode", "PrintableAreaError", "preview",
     "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",
     "list_machines", "list_vendors", "list_filaments", "list_bed_types", "show_machine_gcode",
+    "guide",
 ]

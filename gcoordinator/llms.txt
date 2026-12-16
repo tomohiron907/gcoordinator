@@ -4,6 +4,9 @@
 > G-code for a named printer. `import gcoordinator as gc`. Units: mm, mm/s, °C, fan in percent.
 > Angles in radians. Python >= 3.10, numpy.
 
+This page is the whole API: code written from it is correct without reading the source.
+It is installed with the package: `python -m gcoordinator guide` (or `gc.guide()`) prints it.
+
 ## Minimal program
 
 ```python
@@ -19,7 +22,7 @@ for layer in range(40):
     paths += [outer, hole]
     paths.append(gc.Infill.gyroid([outer, hole], infill_distance=5))   # hole stays empty
 
-gc.preview(paths)                                                     # optional
+gc.preview(paths)              # optional: shows them in the G-coordinator app / VSCode extension
 gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 ```
 
@@ -76,7 +79,9 @@ Extra keyword arguments are Path settings set on every infill Path (e.g. `print_
 
 - `gc.sort_paths(paths, reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
   `reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
-- `gc.preview(paths)`: show the paths (G-coordinator app or the gcoordinator VSCode extension).
+- `gc.preview(paths)`: show the paths in the G-coordinator app or the gcoordinator VSCode extension;
+  without either it only prints that it could not connect (harmless).
+- `gc.guide()`: print this page.
 
 ## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)
 
@@ -100,7 +105,10 @@ Resolution, later wins: built-in defaults < OrcaSlicer presets (printer, filamen
   `retraction`, `retraction_distance`, `unretraction_distance`, `z_hop`, `z_hop_distance`,
   `retraction_minimum_travel`.
 - Nozzle diameter and bed size come from the printer. Speeds are mm/s (a warning above 1000 mm/s suggests mm/min by mistake).
-- `gc.show_settings(settings)` prints every value and its source.
+- `gc.show_settings(settings)` prints every value and its source; `gc.resolve_settings(settings)` returns
+  them (`.values` dict, `.show()`).
+- Errors: `gc.SettingsError` (invalid settings or settings file), `gc.MachineProfileError` (unknown
+  printer or filament, or its profile could not be downloaded; the message suggests names).
 
 Example settings.json:
 ```json
@@ -115,6 +123,14 @@ Example settings.json:
 - Custom or modified printers: `machine.json` (+ `start_gcode.txt`, `end_gcode.txt`) in `gc.machines.override_dir("<name>")`,
   e.g. `{"inherits": "Bambu Lab A1 mini 0.8 nozzle", "nozzle_diameter": 1.2}` or
   `{"bed_size": [220, 220], "printable_height": 250, "nozzle_diameter": 0.4}`.
+
+## Checking the result
+
+- Run the script: invalid paths or settings raise errors that say what to change; nothing is
+  written then. Fix the code, do not catch the error.
+- `gc.show_settings(settings)` (or `gcode.resolved.show()`) prints every value in effect and its source.
+- `PrintableAreaError`: the object does not fit the bed or is at or below z = 0; it gives the point.
+- A warning that a Path needs more flow than the filament allows: lower its `print_speed`.
 
 ## Common mistakes
 

@@ -6,7 +6,13 @@ gcoordinator is a Python library for writing 3D printing paths as code and turni
 It started as the G-code engine of the GUI application G-coordinator [https://github.com/tomohiron907/G-coordinator].
 
 With this library alone you can model, preview, and write G-code for your printer.
-A one-page API reference, handy for AI coding assistants, is in [llms.txt](llms.txt).
+The whole API in one page, written for AI coding agents, comes with the package:
+`gc.guide()` or `python -m gcoordinator guide` prints it ([gcoordinator/llms.txt](gcoordinator/llms.txt)).
+To have a coding agent use it, add this line to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```
+Before writing code with gcoordinator, run `python -m gcoordinator guide` and follow it.
+```
 
 # Installation
 We recommend setting up your environment with [uv](https://docs.astral.sh/uv/):
@@ -49,6 +55,7 @@ gcode.save("cylinder.gcode")
 
 ## Paths
 ```python
+x, y = 20 * np.cos(t), 20 * np.sin(t)    # a circle; t from 0 to 2π, so the loop is closed
 wall = gc.Path(x, y, z)
 ```
 A `Path` is a polyline printed from its first point to its last. `x`, `y` and `z` are
@@ -73,8 +80,8 @@ wall.nozzle_temperature = 220      # attributes work too
 - `travel_path` is the route of that travel, a `gc.Travel` (points the nozzle moves through without
   printing; built like a Path, and `Transform.move/rotate/scale` take it):
   ```python
-  t = np.linspace(0, np.pi, 20)
-  wall.travel_path = gc.Travel(20 * np.cos(t), 20 * np.sin(t), z + 2 + np.sin(t))   # an arc above the part
+  s = np.linspace(0, np.pi, 20)
+  wall.travel_path = gc.Travel(20 * np.cos(s), 20 * np.sin(s), 10 + 2 * np.sin(s))   # an arc above the part
   ```
   The travel goes through its points, then to the start of the next Path. Its heights are used as
   they are (no z hop is added); add a point above the next start to come straight down on it.
@@ -198,7 +205,13 @@ gcoordinatorは，3Dプリンタの印刷経路をPythonのコードで書き，
 GUIアプリのG-coordinator[https://github.com/tomohiron907/G-coordinator] のG-code生成エンジンの切り出しを発端に開発開始しました．
 
 このライブラリ一つで，造形，プレビュー，プリンタ用のG-codeの書き出しができます．
-AIのコーディングアシスタント向けに，1ページにまとめたAPIリファレンスを[llms.txt](llms.txt)に置いています．
+AIのコーディングエージェント向けに，API全体を1ページにまとめたガイドをパッケージに同梱しています．
+`gc.guide()`または`python -m gcoordinator guide`で表示できます（[gcoordinator/llms.txt](gcoordinator/llms.txt)）．
+コーディングエージェントに使わせるには，プロジェクトの`AGENTS.md`や`CLAUDE.md`に次の1行を加えてください．
+
+```
+Before writing code with gcoordinator, run `python -m gcoordinator guide` and follow it.
+```
 
 # インストール
 環境構築には[uv](https://docs.astral.sh/uv/)をお勧めします．
@@ -241,6 +254,7 @@ gcode.save("cylinder.gcode")
 
 ## Path
 ```python
+x, y = 20 * np.cos(t), 20 * np.sin(t)    # 円．tは0から2πなので閉じたループになる
 wall = gc.Path(x, y, z)
 ```
 `Path`は，最初の点から最後の点まで印刷される折れ線です．`x`，`y`，`z`は同じ長さ（2点以上）の座標列で，単位はmmです．
@@ -260,8 +274,8 @@ wall.nozzle_temperature = 220      # 属性として設定することもでき�
 - `retraction`，`z_hop`，`travel_speed`，`travel_path`は，そのPathの**後**のトラベルに使われます．
 - `travel_path`はそのトラベルの経路で，`gc.Travel`で指定します（樹脂を出さずに通る点の列．Pathと同じ形で作れ，`Transform.move/rotate/scale`も使えます）．
   ```python
-  t = np.linspace(0, np.pi, 20)
-  wall.travel_path = gc.Travel(20 * np.cos(t), 20 * np.sin(t), z + 2 + np.sin(t))   # 造形物の上を弧を描いて移動
+  s = np.linspace(0, np.pi, 20)
+  wall.travel_path = gc.Travel(20 * np.cos(s), 20 * np.sin(s), 10 + 2 * np.sin(s))   # 造形物の上を弧を描いて移動
   ```
   トラベルはその点を順に通り，次のPathの始点へ向かいます．高さは指定どおりに使われ，z hopは足されません．次の始点の真上から下ろしたいときは，その真上の点を加えてください．
   Travelは印刷するPathのリストには入れません．
