@@ -8,7 +8,7 @@ import warnings
 import numpy as np
 
 import gcoordinator as gc
-from gcoordinator.path_generator import flatten
+from gcoordinator.path import flatten
 
 
 def square(z=0.2, size=10, offset=0.0):

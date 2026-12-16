@@ -21,7 +21,7 @@ Two kinds of patterns:
 import numpy as np
 from contourpy import contour_generator
 
-from gcoordinator.path_generator import Path, flatten, sort_paths
+from gcoordinator.path import Path, flatten, sort_paths
 
 
 def _boundary(boundary):

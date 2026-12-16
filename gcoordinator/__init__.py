@@ -1,12 +1,32 @@
-from gcoordinator.path_generator   import Path, sort_paths
-from gcoordinator.path_transformer import Transform
-from gcoordinator.infill_generator import Infill
-from gcoordinator.gcode_generator  import GCode
-from gcoordinator.settings         import Settings, SettingsError
-from gcoordinator.settings         import resolve_settings, show_settings, list_bed_types
-from gcoordinator.machines         import list_machines, list_vendors, list_filaments
-from gcoordinator.machines         import show_machine_gcode, MachineProfileError
-from gcoordinator.preview          import preview
-# imported via the shim module so that gcoordinator.gui_export stays bound to the
-# function even after the submodule itself is imported
-from gcoordinator.gui_export       import gui_export
+"""
+gcoordinator: write 3D printing paths in Python and turn them into G-code.
+
+    import numpy as np
+    import gcoordinator as gc
+
+    t = np.linspace(0, 2 * np.pi, 100)
+    paths = []
+    for layer in range(40):
+        z = np.full_like(t, (layer + 1) * 0.2)
+        wall = gc.Path(20 * np.cos(t), 20 * np.sin(t), z, print_speed=30)
+        paths.append(wall)
+        paths.append(gc.Infill.gyroid(wall, infill_distance=5))
+
+    gc.preview(paths)
+    gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("cylinder.gcode")
+"""
+
+from gcoordinator.path      import Path, sort_paths
+from gcoordinator.transform import Transform
+from gcoordinator.infill    import Infill
+from gcoordinator.gcode     import GCode
+from gcoordinator.settings  import Settings, SettingsError, resolve_settings, show_settings, list_bed_types
+from gcoordinator.machines  import (MachineProfileError, list_filaments, list_machines, list_vendors,
+                                    show_machine_gcode)
+from gcoordinator.preview   import preview
+
+__all__ = [
+    "Path", "sort_paths", "Transform", "Infill", "GCode", "preview",
+    "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",
+    "list_machines", "list_vendors", "list_filaments", "list_bed_types", "show_machine_gcode",
+]

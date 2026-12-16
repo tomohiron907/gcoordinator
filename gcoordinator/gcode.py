@@ -2,7 +2,7 @@ import warnings
 
 import numpy as np
 
-from gcoordinator.path_generator import flatten
+from gcoordinator.path import flatten
 from gcoordinator.settings import resolve_settings
 
 

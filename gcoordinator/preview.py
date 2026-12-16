@@ -5,17 +5,17 @@ import urllib.error
 
 import numpy as np
 import msgpack
-from gcoordinator.path_generator import flatten
+from gcoordinator.path import flatten
 
 
-def preview(full_object, port: int = 5163) -> None:
+def preview(paths, port: int = 5163) -> None:
     """
     Displays the computation result of the given object.
 
     The destination is chosen automatically:
 
     * When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the
-      MessagePack preview data and a pickle of full_object are written to those
+      MessagePack preview data and a pickle of paths are written to those
       paths. The G-coordinator desktop app sets both.
     * Otherwise the MessagePack data is POSTed to the local HTTP server of the
       gcoordinator VSCode extension.
@@ -23,13 +23,13 @@ def preview(full_object, port: int = 5163) -> None:
     The same call therefore works with both frontends.
 
     Args:
-        full_object: A Path or a (nested) list of Paths.
+        paths: A Path or a (nested) list of Paths.
         port: The port number the VSCode extension is listening on (default: 5163).
 
     Returns:
         None
     """
-    data = _pack_paths(full_object)
+    data = _pack_paths(paths)
 
     export_path = os.environ.get('GCOORDINATOR_EXPORT_FILE')
     pickle_path = os.environ.get('GCOORDINATOR_PICKLE_FILE')
@@ -39,7 +39,7 @@ def preview(full_object, port: int = 5163) -> None:
             f.write(data)
     if pickle_path:
         with open(pickle_path, 'wb') as f:
-            pickle.dump(full_object, f)
+            pickle.dump(paths, f)
     if export_path or pickle_path:
         return
 
@@ -60,34 +60,20 @@ def preview(full_object, port: int = 5163) -> None:
         print(f"[gcoordinator] preview: Unexpected error: {e}")
 
 
-def gui_export(full_object, port: int = 5163) -> None:
-    """
-    Alias of preview(). Kept for backwards compatibility.
-
-    Args:
-        full_object: A Path or a (nested) list of Paths.
-        port: The port number the VSCode extension is listening on (default: 5163).
-
-    Returns:
-        None
-    """
-    preview(full_object, port=port)
-
-
-def _pack_paths(full_object) -> bytes:
+def _pack_paths(paths) -> bytes:
     """
     Encodes the coordinate data as MessagePack
     (flat Float32 binary + path_lengths list).
 
     Args:
-        full_object: A Path or a (nested) list of Paths.
+        paths: A Path or a (nested) list of Paths.
 
     Returns:
         bytes: The MessagePack encoded preview data.
     """
-    paths = flatten(full_object)
+    paths = flatten(paths)
     if not paths:
-        print("[gcoordinator] preview: full_object is empty.")
+        print("[gcoordinator] preview: paths is empty.")
 
     path_lengths = [len(p.coords) for p in paths]
     all_coords = (

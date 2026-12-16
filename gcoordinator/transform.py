@@ -8,7 +8,7 @@ returns new Paths of the same shape; the settings of each Path are kept.
 
 import numpy as np
 
-from gcoordinator.path_generator import Path
+from gcoordinator.path import Path
 
 
 def _with_coords(path, x, y, z):
