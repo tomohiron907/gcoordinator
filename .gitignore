@@ -160,3 +160,5 @@ cython_debug/
 #.idea/
 .DS_Store
 .vscode/settings.json
+# G-code written by the examples
+examples/*.gcode

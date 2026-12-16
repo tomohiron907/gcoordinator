@@ -4,19 +4,19 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gcoordinator"
-version = "0.0.25"
+version = "1.0.0"
 authors = [
   { name = "Tomohiro TANIGUCHI", email = "gcoordinator.3dp@gmail.com" },
 ]
-description = "a package for generate G-code for 3D Printer"
+description = "Write 3D printing paths in Python and turn them into G-code"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
 ]
-dependencies = ["numpy==1.26.2", "contourpy>=1.1.0", "msgpack>=1.0.0"]
+dependencies = ["numpy>=1.26", "contourpy>=1.1.0", "msgpack>=1.0.0"]
 
 
 [project.urls]
