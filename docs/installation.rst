@@ -18,23 +18,19 @@ In this case, please install the necessary libraries for startup using the follo
 Additionally, when launching, make sure to move to the "src" directory and execute main.py.
 
 gcoordinator: Python library
----------------------------
+----------------------------
 The Python library for G-coordinator is available on PyPI.
 
-We strongly recommend setting up your environment with `uv <https://docs.astral.sh/uv/>`_:
+We recommend setting up your environment with `uv <https://docs.astral.sh/uv/>`_:
 
 .. code-block:: bash
 
-   uv init --python 3.12 my-prints
+   uv init my-prints
    cd my-prints
    uv add gcoordinator
    uv run main.py
 
-The dependencies pin specific versions, so gcoordinator must live in its own virtual environment.
-uv creates and manages one for you.
-Python 3.12 is recommended because the pinned numpy has no prebuilt wheels for 3.13 and later.
-
-If you prefer to manage the environment yourself, you can also install it with pip:
+Python 3.10 or later is required. You can also install it with pip:
 
 .. code-block:: bash
 

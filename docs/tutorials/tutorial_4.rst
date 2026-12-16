@@ -34,7 +34,7 @@ In that case, you would modify the code as follows.
     import numpy as np
     import gcoordinator as gc
 
-    full_object=[]
+    paths=[]
     for height in range(100):
         arg = np.linspace(0, 2*np.pi, 100)
         x = 10 * np.cos(arg)
@@ -43,9 +43,9 @@ In that case, you would modify the code as follows.
         wall = gc.Path(x, y, z)
         if height == 0:
             wall.extrusion_multiplier = 1.2
-        full_object.append(wall)
+        paths.append(wall)
     
-    gc.preview(full_object)
+    gc.preview(paths)
 
 Additionally, you can individually configure other settings for each path, such as the retraction and printing speed.
 
@@ -80,7 +80,7 @@ and holds only the values to change:
     import gcoordinator as gc
 
     settings = gc.Settings.load("settings.json")
-    gcode = gc.GCode(full_object, settings)
+    gcode = gc.GCode(paths, settings)
     gcode.save("output.gcode")
     gc.show_settings(settings)   # every value in effect and where it came from
 
@@ -90,10 +90,10 @@ The same can be written in code:
 
     settings = gc.Settings(machine="Bambu Lab A1 mini 0.4 nozzle",
                            filament="Bambu PETG Basic", nozzle_temperature=245)
-    gcode = gc.GCode(full_object, settings)
+    gcode = gc.GCode(paths, settings)
 
 Values are resolved in this order, later winning: preset (printer, filament, process),
-settings, Path attribute, per segment value. Units are mm, mm/s and °C; ``fan_speed`` is in percent.
+settings, Path setting. Units are mm, mm/s and °C; ``fan_speed`` is in percent.
 
 ============================  =================================================================
 Setting                       Default
@@ -121,8 +121,21 @@ The nozzle diameter and the bed size come from the printer. Only values are take
 presets, not slicer rules such as first layer speeds or cooling by layer time, so a value
 set on a Path is always used as it is.
 
-Settings files of gcoordinator before 1.0 can be converted:
+Settings of a Path
+^^^^^^^^^^^^^^^^^^
+
+A Path overrides the settings for itself only, with keyword arguments or attributes:
 
 .. code-block:: python
 
-    gc.Settings.from_legacy("old_settings.json").save("settings.json")
+    wall = gc.Path(x, y, z, print_speed=30)
+    wall.fan_speed = 50
+
+- ``print_speed`` and ``extrusion_multiplier`` also take one value per point (an array as
+  long as ``x``): the segment from point i to point i+1 uses value i.
+- The line is as wide as the nozzle; make it wider or narrower with ``extrusion_multiplier``.
+  A Path's value replaces the filament preset's flow ratio.
+- ``retraction``, ``z_hop``, ``travel_speed`` and ``travel_path`` apply to the travel after the Path.
+- A misspelled setting name or an invalid value is an error.
+- ``nozzle_diameter``, ``filament_diameter`` and ``origin`` are the same for the whole object
+  and cannot be set on a Path.

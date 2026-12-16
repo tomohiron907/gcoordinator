@@ -13,15 +13,15 @@ This can be achieved by using a for loop to increment the z-coordinate sequence 
 .. code-block:: python
 
     import gcoordinator as gc
-    full_object = []
+    paths = []
 
     for height in range(100):
         x = [0, 10.0, 10.0, 0, 0]
         y = [0, 0, 10.0, 10.0, 0]
         z = [(height+1)*0.2] * 5
         path = gc.Path(x, y, z)
-        full_object.append(path)
-    gc.preview(full_object)
+        paths.append(path)
+    gc.preview(paths)
 
 
 In the Z-coordinate sequence, I am creating a sequence of coordinates with the same number of terms as the X-coordinate sequence, 

@@ -1,61 +1,40 @@
 gcoordinator package
 ====================
 
-Submodules
-----------
+.. automodule:: gcoordinator
 
-gcoordinator.gcode\_generator module
-------------------------------------
+gcoordinator.path module
+------------------------
 
-.. automodule:: gcoordinator.gcode_generator
-   :members:
-   :undoc-members:
-   :show-inheritance:
+.. automodule:: gcoordinator.path
+   :members: Path, sort_paths
+
+gcoordinator.infill module
+--------------------------
+
+.. automodule:: gcoordinator.infill
+   :members: Infill
+
+gcoordinator.transform module
+-----------------------------
+
+.. automodule:: gcoordinator.transform
+   :members: Transform
+
+gcoordinator.gcode module
+-------------------------
+
+.. automodule:: gcoordinator.gcode
+   :members: GCode
 
 gcoordinator.preview module
 ---------------------------
 
 .. automodule:: gcoordinator.preview
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-gcoordinator.infill\_generator module
--------------------------------------
-
-.. automodule:: gcoordinator.infill_generator
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-gcoordinator.path\_generator module
------------------------------------
-
-.. automodule:: gcoordinator.path_generator
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-gcoordinator.path\_transformer module
--------------------------------------
-
-.. automodule:: gcoordinator.path_transformer
-   :members:
-   :undoc-members:
-   :show-inheritance:
+   :members: preview
 
 gcoordinator.settings module
 ----------------------------
 
 .. automodule:: gcoordinator.settings
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-Module contents
----------------
-
-.. automodule:: gcoordinator
-   :members:
-   :undoc-members:
-   :show-inheritance:
+   :members: Settings, SettingsError, ResolvedSettings, resolve_settings, show_settings, list_bed_types

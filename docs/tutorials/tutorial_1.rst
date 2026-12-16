@@ -25,32 +25,31 @@ Therefore, we'll create coordinate sequences like the following.
 
     x = [0, 10.0, 10.0, 0, 0]
     y = [0, 0, 10.0, 10.0, 0]
-    z = [0, 0, 0, 0, 0]
-    
+    z = [0.2, 0.2, 0.2, 0.2, 0.2]
 
+
+The z coordinate is the height of the layer: the first layer is printed at 0.2 mm.
 From these sequences, we'll create the nozzle path.
 
 .. code-block:: python
 
-    rectangle = gc.path(x, y, z)
+    rectangle = gc.Path(x, y, z)
 
-We'll add the created path to a list called "full_object." 
+A Path is printed from its first point to its last, so the first point is repeated at the end
+to close the rectangle.
+We'll add the created path to a list called "paths", which holds every Path to print, in printing order.
 
 .. code-block:: python
 
-    full_object = []
-    full_object.append(rectangle)   
+    paths = []
+    paths.append(rectangle)   
 
-Passing full_object to gc.preview() displays the preview.
+Passing paths to gc.preview() displays the preview.
 The same call works with both the G-coordinator app and the gcoordinator VSCode extension.
 
 .. code-block:: python
 
-    gc.preview(full_object)
-
-.. note::
-
-    gc.gui_export() is kept as an alias of gc.preview(), so existing code keeps working as is.
+    gc.preview(paths)
 
 Here is the final code to draw a rectangle on a plane:
 
@@ -58,13 +57,13 @@ Here is the final code to draw a rectangle on a plane:
 
     import gcoordinator as gc
 
-    full_object = []
+    paths = []
 
     x = [0, 10.0, 10.0, 0, 0]
     y = [0, 0, 10.0, 10.0, 0]
-    z = [0, 0, 0, 0, 0]
+    z = [0.2, 0.2, 0.2, 0.2, 0.2]
 
-    rectangle = gc.path(x, y, z)
-    full_object.append(rectangle)
+    rectangle = gc.Path(x, y, z)
+    paths.append(rectangle)
 
-    gc.preview(full_object)
+    gc.preview(paths)

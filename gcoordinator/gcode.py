@@ -51,7 +51,7 @@ class _Moves:
 
 class GCode:
     """
-    G-code of a printed object for one printer.
+    G-code of a printed object for one printer::
 
         gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
         gcode.save("object.gcode")
@@ -60,10 +60,6 @@ class GCode:
         paths (list): the Paths to print, in order (the user's Paths, not modified).
         resolved (ResolvedSettings): the settings in effect (resolved.show() lists them).
         machine (MachineProfile): the printer.
-
-    Methods:
-        to_string(): the G-code.
-        save(file_path): write the G-code.
     """
 
     def __init__(self, paths, settings=None, *, machine: str = None, filament: str = None,

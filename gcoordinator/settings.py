@@ -2,7 +2,7 @@
 Print settings.
 
 A settings file (or a Settings object) names the printer, the filament and the
-bed (plate) type, and holds only the values to change from their presets:
+bed (plate) type, and holds only the values to change from their presets::
 
     {
         "machine": "Bambu Lab A1 mini 0.4 nozzle",
@@ -12,7 +12,7 @@ bed (plate) type, and holds only the values to change from their presets:
         "print_speed": 60
     }
 
-Each value is resolved, later winning:
+Each value is resolved, later winning::
 
     gcoordinator default < OrcaSlicer preset (printer, filament, process)
         < settings < Path setting (a number, or one value per point)
@@ -140,7 +140,7 @@ def check_value(key, value, stacklevel=4):
 class Settings:
     """
     Print settings: the printer, filament and bed type, and values that differ
-    from the presets. Settings are immutable; use updated() for a changed copy.
+    from the presets. Settings are immutable; use updated() for a changed copy::
 
         settings = gc.Settings(machine="Bambu Lab A1 mini 0.4 nozzle",
                                filament="Bambu PETG Basic", nozzle_temperature=245)

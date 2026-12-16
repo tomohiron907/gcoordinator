@@ -4,27 +4,68 @@ Release Notes
 gcoordinator ver1.0.0 (unreleased)
 ----------------------------------
 
-The printer is now required, and the print settings come from its presets.
-This release is not compatible with earlier ones.
+A cleanup of the whole library: simpler, stricter, and easier to use from code written by
+AI assistants (see ``llms.txt``). This release is not compatible with earlier ones.
 
-- ``gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")``: the start/end G-code,
-  bed size and nozzle diameter come from the printer's OrcaSlicer profile, and the default
-  temperatures, speeds, fan, retraction and flow from its filament and process presets.
-  ``filament="Bambu PETG Basic"`` and ``bed_type="Cool Plate"`` choose the filament and the bed.
-- Settings are passed explicitly: ``gc.GCode(full_object, gc.Settings.load("settings.json"))``.
-  ``gc.load_settings()`` and the ``.temp_config.json`` file are gone.
-- The settings file is flat and holds only the values to change from the presets.
-  Convert an old file with ``gc.Settings.from_legacy("old.json").save("settings.json")``.
+Printer and settings
+
+- The printer is required: ``gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")``.
+  The start/end G-code, bed size and nozzle diameter come from the printer's OrcaSlicer profile,
+  and the default temperatures, speeds, fan, retraction and flow from its filament and process
+  presets. ``filament="Bambu PETG Basic"`` and ``bed_type="Cool Plate"`` choose the filament and the bed.
+- Settings are passed explicitly: ``gc.GCode(paths, gc.Settings.load("settings.json"))``.
+  The settings file is flat and holds only the values to change from the presets.
+  ``gc.load_settings()``, the ``.temp_config.json`` file and the old settings format are gone.
 - Units: speeds in mm/s (were mm/min), ``fan_speed`` in percent (was 0-255).
 - ``gc.show_settings()`` lists the values in effect and where each came from;
   ``gc.list_filaments(machine)`` and ``gc.list_bed_types()`` list the choices.
-- Printers OrcaSlicer does not know, or modified ones, are defined with ``machine.json``
-  (see the Start, End G-code tutorial).
-- ``GCode`` no longer modifies the Paths given to it, so the same Paths can be exported for
+- Printers OrcaSlicer does not know, or modified ones, are defined with ``machine.json``.
+
+Paths
+
+- Settings of a Path are checked: a misspelled name (``print_sped``) or an invalid value is an
+  error, for keyword arguments and attribute assignment alike.
+- ``print_speed`` and ``extrusion_multiplier`` take a number or one value per point
+  (replacing ``segment_print_speed`` / ``segment_extrusion_multiplier``).
+- ``nozzle_diameter``, ``filament_diameter`` and the origin are no longer Path settings: they are
+  the same for the whole object. Change the line width with ``extrusion_multiplier``.
+- ``coords``, ``start_coord``, ``end_coord`` and ``center`` follow ``x``, ``y``, ``z`` when they change.
+- ``PathList`` is removed: use plain (nested) lists. ``gc.sort_paths(paths)`` orders Paths to
+  shorten travels. The recommended name of the list of everything to print is ``paths``.
+- The travel after a Path takes all its settings (``retraction``, ``z_hop``, ``travel_path`` and
+  now ``travel_speed``) from that Path.
+
+Infill and Transform
+
+- The infill boundary is a Path or a list of Paths; inner paths are holes (even-odd rule).
+  Infill methods return a sorted list of Paths and take Path settings as keyword arguments
+  (``gc.Infill.grid(wall, infill_distance=2, print_speed=60)``).
+- ``Transform.move`` / ``rotate`` / ``scale`` / ``offset`` take a Path or a list of Paths and keep
+  the settings of each Path. ``move`` only translates; ``rotate(paths, angle, center)`` turns
+  counterclockwise around ``center``. Removed: ``stretch``, ``rotate_xy``, ``move_path``,
+  ``move_pathlist`` and the roll/pitch/yaw arguments of ``move``.
+- Removed: ``gyroid_infill`` / ``line_infill`` (use ``gc.Infill.gyroid`` / ``gc.Infill.line``) and
+  ``gui_export`` (use ``gc.preview``).
+
+G-code
+
+- Travels between paths are absolute ``G0`` moves (no more ``G91``/``G90`` switching).
+- X, Y, Z and F values equal to those of the line before are left out, and coordinates are
+  written to 1 µm: the G-code is about 40% smaller.
+- ``gcode.to_string()`` returns the G-code. The start/end G-code is replaced with the
+  ``start_gcode=`` / ``end_gcode=`` arguments (G-code text) instead of the ``start_gcode()`` /
+  ``end_gcode()`` methods (file paths).
+- ``GCode`` does not modify the Paths given to it, so the same Paths can be exported for
   several printers or settings.
-- Fixed: after a path with another temperature or fan speed, the next path's value is set again.
-- The heating at the start uses the first path's temperatures.
+- The heating at the start uses the first path's temperatures, and a path with another
+  temperature or fan speed is followed by the next path's value.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
+
+Package
+
+- Python 3.10 or later; numpy is no longer pinned to 1.26.2 (numpy 2 works).
+- Module names: ``path``, ``transform``, ``infill``, ``gcode`` (were ``path_generator``,
+  ``path_transformer``, ``infill_generator``, ``gcode_generator``).
 
 
 gcoordinator ver0.0.24

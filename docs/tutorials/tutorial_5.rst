@@ -28,21 +28,24 @@ The library takes the Start and End G-code from your printer's
 
     import gcoordinator as gc
 
-    # Create paths and store them in full_object
+    # Create paths and store them in paths
 
-    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+    gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
     gcode.save("path/to/output.gcode")
 
 Find the name with ``gc.list_machines(search="a1 mini")`` and check the G-code with
 ``gc.show_machine_gcode("Bambu Lab A1 mini 0.4 nozzle")``.
 
-To use your own Start and End G-code for one print, give the text files:
+To use your own Start and End G-code for one print, give the G-code text:
 
 .. code-block:: python
 
-    gcode = gc.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
-    gcode.start_gcode("path/to/start_gcode.txt")
-    gcode.end_gcode("path/to/end_gcode.txt")
+    with open("path/to/start_gcode.txt") as f:
+        start = f.read()
+    with open("path/to/end_gcode.txt") as f:
+        end = f.read()
+    gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle",
+                     start_gcode=start, end_gcode=end)
     gcode.save("path/to/output.gcode")
 
 To change them permanently, save them as ``start_gcode.txt`` and ``end_gcode.txt`` in

@@ -1,5 +1,5 @@
 """
-gcoordinator: write 3D printing paths in Python and turn them into G-code.
+gcoordinator: write 3D printing paths in Python and turn them into G-code::
 
     import numpy as np
     import gcoordinator as gc

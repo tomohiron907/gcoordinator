@@ -33,18 +33,19 @@ Based on the information provided so far, the code for outputting G-code using t
 
     settings = gc.Settings.load('path/to/your/settings.json')
 
-    full_object = []
+    paths = []
     for layer in range(10):
         arg = np.linspace(0, 2*np.pi, 5)
         x = 20 * np.cos(arg)
         y = 20 * np.sin(arg)
-        z = np.full_like(x, layer * 0.1)
-        wall = gc.Path(x, y, z )
+        z = np.full_like(x, (layer + 1) * 0.2)
+        wall = gc.Path(x, y, z)
         outer_wall = gc.Transform.offset(wall, 0.4)
-        full_object.append(wall)
+        paths.append(wall)
+        paths.append(outer_wall)
 
-    gc.preview(full_object)
+    gc.preview(paths)
 
 
-    gcode = gc.GCode(full_object, settings)
+    gcode = gc.GCode(paths, settings)
     gcode.save('path/to/your/test.gcode')

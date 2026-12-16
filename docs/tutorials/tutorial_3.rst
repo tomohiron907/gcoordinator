@@ -17,16 +17,16 @@ A cylinder (precisely a regular 99-gon) can be sculpted using the following code
     import numpy as np
     import gcoordinator as gc
 
-    full_object=[]
+    paths=[]
     for height in range(100):
         arg = np.linspace(0, 2*np.pi, 100)
         x = 10 * np.cos(arg)
         y = 10 * np.sin(arg)
         z = np.full_like(arg, (height+1) * 0.2)
         wall = gc.Path(x, y, z)
-        full_object.append(wall)
+        paths.append(wall)
     
-    gc.preview(full_object)
+    gc.preview(paths)
 
 The code creates a sequence named 'arg,' consisting of 100 angles ranging from 0 to 2π. 
 
