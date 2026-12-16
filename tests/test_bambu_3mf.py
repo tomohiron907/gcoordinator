@@ -52,6 +52,10 @@ class Bambu3mfTest(MachineTestBase):
         self.assertEqual(settings["printer_model"], "Bambu Lab A1 mini")
         self.assertEqual(settings["curr_bed_type"], "Textured PEI Plate")
         self.assertNotIn("inherits", settings)
+        # Bambu Connect refuses a file without Bambu Studio's project keys
+        self.assertEqual(settings["print_compatible_printers"], [A1_MINI])
+        for key in ("extruder_ams_count", "filament_nozzle_map", "nozzle_volume_type", "wall_sequence"):
+            self.assertIn(key, settings)
         plate = json.loads(z.read("Metadata/plate_1.json"))
         self.assertEqual(plate["bed_type"], "textured_plate")
         np.testing.assert_allclose(plate["bbox_all"], [80, 80, 100, 100], atol=0.05)   # bed center 90, 90
