@@ -18,7 +18,7 @@ A machine is either an OrcaSlicer printer or a custom machine defined in
         end_gcode.txt
 
 Resolution order for a machine's start (and, separately, end) G-code:
-    1. gcode.start_gcode("file")              (handled by GCode, not here)
+    1. GCode(..., start_gcode=text)           (handled by GCode, not here)
     2. a local file:
            <config dir>/machines/<machine name>/start_gcode.txt
            <config dir>/machines/<machine name>/end_gcode.txt

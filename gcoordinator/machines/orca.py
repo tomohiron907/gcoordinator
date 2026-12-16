@@ -122,8 +122,8 @@ def load_profile_file(relpath, tag):
         raise MachineProfileError(
             f"could not download OrcaSlicer profile '{relpath}' ({e}). "
             "Check your internet connection, or set GCOORDINATOR_ORCA_PROFILES to a local "
-            "OrcaSlicer resources/profiles directory, or specify the G-code files with "
-            "gcode.start_gcode() / gcode.end_gcode()."
+            "OrcaSlicer resources/profiles directory, or give the G-code text with "
+            "gc.GCode(..., start_gcode=..., end_gcode=...)."
         ) from e
 
     os.makedirs(os.path.dirname(cached), exist_ok=True)

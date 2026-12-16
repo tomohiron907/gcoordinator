@@ -352,7 +352,7 @@ def resolve_settings(settings=None, *, machine=None, filament=None, bed_type=Non
     if "machine" not in settings:
         raise SettingsError(
             "no printer specified. Name it, e.g. "
-            "gc.GCode(full_object, machine=\"Bambu Lab A1 mini 0.4 nozzle\"), "
+            "gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\"), "
             "or set \"machine\" in the settings. Find the name with "
             "gc.list_machines(search=\"...\"). A printer OrcaSlicer does not know can be "
             f"defined with machine.json in {override_dir('<machine name>')}.")

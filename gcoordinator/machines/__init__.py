@@ -1,7 +1,7 @@
 """
 Machine profiles: pick a printer by name and get its start/end G-code.
 
-    gcode = gcoordinator.GCode(full_object, machine="Bambu Lab A1 mini 0.4 nozzle")
+    gcode = gcoordinator.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
 
 The printer is required. Its start/end G-code, bed size and nozzle diameter
 come from OrcaSlicer's printer profiles (downloaded on first use and cached);
