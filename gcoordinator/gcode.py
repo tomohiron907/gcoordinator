@@ -61,6 +61,7 @@ class GCode:
 
         gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
         gcode.save("object.gcode")
+        gcode.save("object.gcode.3mf")    # Bambu Lab printers: for Bambu Connect / Studio
 
     Attributes:
         paths (list): the Paths to print, in order (the user's Paths, not modified).
@@ -104,24 +105,25 @@ class GCode:
 
     def to_string(self) -> str:
         """The G-code."""
-        settings = [self.path_settings(p) for p in self.paths]
-        self._check_printable_volume(settings)
-        self._check_volumetric_speed(settings)
-        start, end, skip_heating = self._start_end_gcode(settings[0])
-        moves = _Moves()
-        out = [start, self._initial_settings(settings[0], skip_heating),
-               self._travel_to_first_point(self.paths[0], settings[0], moves)]
-        for i, (path, s) in enumerate(zip(self.paths, settings)):
-            if i > 0:
-                out.append(self._setting_changes(s, settings[i - 1]))
-            out.append(self._print_path(path, s, moves))
-            if i < len(self.paths) - 1:
-                out.append(self._travel(path, s, self.paths[i + 1], moves))
-        out.append(end)
-        return "".join(out)
+        return self._render()[0]
 
     def save(self, file_path: str) -> None:
-        """Write the G-code to file_path."""
+        """
+        Write the G-code to file_path.
+
+        A name ending in ".gcode.3mf" writes a Bambu Lab print file (Bambu Lab
+        printers only): the G-code with layer and progress information for the
+        printer's screen, packed with the printer, filament and a preview image,
+        to send with Bambu Connect or to open in Bambu Studio.
+        """
+        name = str(file_path).lower()
+        if name.endswith(".gcode.3mf"):
+            from gcoordinator import _bambu
+            _bambu.write_gcode_3mf(self, file_path)
+            return
+        if name.endswith(".3mf"):
+            raise ValueError(f"a Bambu Lab print file must end in .gcode.3mf: {file_path!r} "
+                             "(e.g. gcode.save('object.gcode.3mf'))")
         text = self.to_string()
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(text)
@@ -156,6 +158,69 @@ class GCode:
         }
 
     # -- parts of the G-code --------------------------------------------------
+
+    def _render(self, bambu=False):
+        """
+        (G-code text, stats). With bambu=True the moves are preceded by M73 progress
+        and the layer markers Bambu Lab printers show (stats: see _stats()).
+        """
+        settings = [self.path_settings(p) for p in self.paths]
+        self._check_printable_volume(settings)
+        self._check_volumetric_speed(settings)
+        stats = self._stats(settings)
+        start, end, skip_heating = self._start_end_gcode(settings[0])
+        moves = _Moves()
+        out = [start, self._initial_settings(settings[0], skip_heating)]
+        layer = stats["layers"][0]
+        if bambu:
+            out.append(self._layer_marker(0, stats))
+        out.append(self._travel_to_first_point(self.paths[0], settings[0], moves))
+        last = len(self.paths) - 1
+        for i, (path, s) in enumerate(zip(self.paths, settings)):
+            if i > 0:
+                out.append(self._setting_changes(s, settings[i - 1]))
+            out.append(self._print_path(path, s, moves))
+            if i < last:
+                if bambu and stats["layers"][i + 1] > layer:
+                    layer = stats["layers"][i + 1]
+                    out.append(self._layer_marker(i + 1, stats))
+                out.append(self._travel(path, s, self.paths[i + 1], moves))
+        out.append(end)
+        return "".join(out), stats
+
+    def _stats(self, settings) -> dict:
+        """
+        Per path: "layers" (layer number from 1: its highest point / layer_height),
+        "extrusion" (mm of filament) and "time" (s, printing it and the travel
+        after it, at constant speed); "layer_count".
+        """
+        lh = self.resolved.values["layer_height"]
+        layers, extrusion, times = [], [], []
+        for i, (path, s) in enumerate(zip(self.paths, settings)):
+            layers.append(max(1, int(round(float(path.z.max()) / lh))))
+            extrusion.append(float(self._extrusion(path, s).sum()))
+            lengths = np.linalg.norm(np.diff(path.coords, axis=0), axis=1)
+            t = float((lengths / np.broadcast_to(s["print_speed"], len(path.x))[:-1]).sum())
+            if i < len(self.paths) - 1:
+                travel = self._moves_of_path(i, settings)[-1]
+                pts = np.column_stack(travel[1:])
+                t += float(np.linalg.norm(np.diff(pts, axis=0), axis=1).sum()) / s["travel_speed"]
+            times.append(t)
+        return {"layers": layers, "extrusion": extrusion, "time": times,
+                "layer_count": max(layers)}
+
+    def _layer_marker(self, i, stats) -> str:
+        """Bambu Lab layer change and progress before path i (the first of its layer)."""
+        n, total = stats["layers"][i], stats["layer_count"]
+        times = stats["time"]
+        done, all_ = sum(times[:i]), sum(times)
+        percent = int(100 * done / all_) if all_ else 0
+        remaining = int(round((all_ - done) / 60))
+        z = float(self.paths[i].z.max())
+        return (f'; CHANGE_LAYER\n; Z_HEIGHT: {z:.5g}\n'
+                f'; layer num/total_layer_count: {n}/{total}\n'
+                f'M73 L{n}\nM991 S0 P{n - 1} ;notify layer change\n'
+                f'M73 P{percent} R{remaining}\n')
 
     def _start_end_gcode(self, first):
         """

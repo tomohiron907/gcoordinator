@@ -150,6 +150,9 @@ def load_machine_presets(name):
     machine = load_chain(entry["machine"], tag)
     if entry.get("default_bed_type"):
         machine.setdefault("default_bed_type", entry["default_bed_type"])
+    if entry.get("model_id"):
+        # Bambu Lab's printer model id (e.g. "N1" for the A1 mini), needed for .gcode.3mf
+        machine.setdefault("model_id", entry["model_id"])
     bed_type = normalize_bed_type(machine.get("default_bed_type"))
     if bed_type:
         machine["default_bed_type"] = bed_type
@@ -317,6 +320,9 @@ def build_index(root, tag):
         model = tree.find("machine", merged.get("printer_model"), vendor) if merged.get("printer_model") else None
         if model and model[2].get("default_bed_type") and not merged.get("default_bed_type"):
             entry["default_bed_type"] = model[2]["default_bed_type"]
+        if vendor == "BBL" and model and model[2].get("model_id"):
+            # Bambu Lab's printer model id (e.g. "N1"), written into .gcode.3mf files
+            entry["model_id"] = model[2]["model_id"]
         for kind, key in (("filament", "default_filament_profile"), ("process", "default_print_profile")):
             pname = first_name(merged.get(key))
             if pname:

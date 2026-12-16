@@ -81,7 +81,7 @@ def make_profile_tree(root):
         "instantiation": "false", "printable_area": ["0x0", "256x0", "256x256", "0x256"],
     })
     write_json(root, m + "Bambu Lab A1 mini.json", {
-        "type": "machine_model", "name": "Bambu Lab A1 mini",
+        "type": "machine_model", "name": "Bambu Lab A1 mini", "model_id": "N1",
         "default_bed_type": "Textured PEI Plate",
     })
     for which, text in (("machine_start_gcode", A1_MINI_START), ("machine_end_gcode", A1_MINI_END)):
