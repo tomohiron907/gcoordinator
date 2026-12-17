@@ -46,3 +46,60 @@ class ReportTest(MachineTestBase):
         paths[3].print_speed = 1000
         w = gc.GCode(paths, machine=A1_MINI).report()["warnings"]
         self.assertEqual([(x["code"], x["path"]) for x in w], [("volumetric_speed", 3)])
+
+
+def ring(z, r=10, cx=0.0, n=60):
+    t = np.linspace(0, 2 * np.pi, n)
+    return gc.Path(cx + r * np.cos(t), r * np.sin(t), np.full_like(t, z))
+
+
+class LineThicknessTest(MachineTestBase):
+    """The lines are measured against what is printed before them, flat layers or not."""
+
+    def codes(self, paths, **kwargs):
+        r = gc.GCode(paths, machine=A1_MINI).report(**kwargs)
+        return {w["code"]: w for w in r["warnings"]}
+
+    def test_layer_thickness(self):
+        paths = tube(layers=5)
+        t = gc.GCode(paths, machine=A1_MINI).layer_thickness()
+        self.assertEqual([len(a) for a in t], [len(p.x) for p in paths])
+        np.testing.assert_allclose(np.concatenate(t), 0.2, atol=1e-9)
+
+    def test_layer_spacing(self):
+        w = self.codes(tube(lh=0.35))["layer_too_thick"]
+        self.assertEqual((w["path"], w["thickness"], w["layer_height"]), (0, 0.35, 0.2))   # on the bed too
+        self.assertIn("layer_height", w["message"])
+        self.assertIn("layer_too_thin", self.codes(tube(lh=0.08)))
+        self.assertEqual(self.codes(tube(lh=0.35), tolerance=0.8), {})
+
+    def test_floating_and_collision(self):
+        self.assertEqual(self.codes([ring(5 + 0.2 * i) for i in range(1, 4)])["unsupported"]["path"], 0)
+        reversed_ = self.codes(tube(layers=5)[::-1])
+        self.assertEqual(reversed_["collision"]["path"], 1)
+
+    def test_bridges_and_sparse_infill_are_fine(self):
+        def towers(gap):
+            out = [ring(0.2 * (i + 1), 2, cx) for i in range(10) for cx in (-gap / 2, gap / 2)]
+            return out + [gc.Path([-gap / 2, gap / 2], [0, 0], [2.2, 2.2])]
+        self.assertEqual(self.codes(towers(10)), {})
+        self.assertIn("unsupported", self.codes(towers(20)))
+        self.assertEqual(self.codes(towers(20), max_bridge=20), {})
+        paths = []
+        for i in range(6):
+            z = 0.2 * (i + 1)
+            paths += [ring(z, 20), ring(z, 19.6)]
+            paths += gc.Infill.line(ring(z, 19.4), spacing=3, angle=np.pi / 4 + (i % 2) * np.pi / 2)
+            paths += gc.Infill.gyroid(ring(z, 19.4), spacing=3)
+        self.assertEqual(self.codes(paths), {})
+
+    def test_non_planar(self):
+        x = np.linspace(-8, 8, 120)
+        paths = [gc.Path(x, np.full_like(x, y), 0.2 + 0.2 * i * (1 + np.sin(x / 3)) / 2 + 0.2 * i,
+                         print_speed=50)
+                 for i in range(6) for y in np.arange(-6, 6.01, 0.4)]
+        self.assertIn("layer_too_thick", self.codes(paths))
+        gcode = gc.GCode(paths, machine=A1_MINI)
+        for path, t in zip(paths, gcode.layer_thickness()):
+            path.layer_height = t
+        self.assertEqual(self.codes(paths), {})

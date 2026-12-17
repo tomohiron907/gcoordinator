@@ -139,6 +139,13 @@ count, time and filament of the print, and the problems found (`errors`: it woul
 r = gcode.report()
 print(r["size"], r["time"], r["filament_g"], r["warnings"])
 ```
+Each part of every line is measured against what is printed before it (in printing order, not by flat
+layers, so non-planar prints are checked too). The warnings: `collision` (a line lower than what is
+printed before it), `unsupported` (nothing under a line for more than `max_bridge` mm, default 10;
+bridges and sparse infill are fine), `layer_too_thick` / `layer_too_thin` (a line farther from / closer
+to what is under it than its `layer_height`), and `volumetric_speed`.
+`gcode.layer_thickness()` gives the measured thickness at every point, e.g. to set it as the
+`layer_height` of non-planar layers.
 
 **Bambu Lab printers:** a name ending in `.gcode.3mf` writes a Bambu Lab print file, to send
 wirelessly with Bambu Connect instead of copying G-code to an SD card:
@@ -333,6 +340,9 @@ G-codeは絶対座標と相対押出（`M83`）で書かれ，前の行と同じ
 r = gcode.report()
 print(r["size"], r["time"], r["filament_g"], r["warnings"])
 ```
+線のあらゆる部分を，それより前に印刷されたものと比べて測ります（平らな層を前提にせず印刷順に測るので，non-planarの造形も同じように確認できます）．
+警告は，`collision`（先に印刷したものより低い線），`unsupported`（`max_bridge` mm（既定10）より長く，下に何もない線．橋渡しやスパースなインフィルは問題にしません），`layer_too_thick` / `layer_too_thin`（下のものとの距離が`layer_height`より遠すぎる・近すぎる線），`volumetric_speed`です．
+`gcode.layer_thickness()`は各点で測った厚みを返します．non-planarの層の`layer_height`にそのまま使えます．
 
 **Bambu Labのプリンタ：** 名前を`.gcode.3mf`で終えると，Bambu Labの印刷ファイルを書き出します．SDカードにG-codeを入れる代わりに，Bambu Connectで無線で送れます．
 ```python

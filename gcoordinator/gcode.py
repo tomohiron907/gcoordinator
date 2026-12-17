@@ -128,7 +128,7 @@ class GCode:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(text)
 
-    def report(self) -> dict:
+    def report(self, *, tolerance: float = 0.5, max_bridge: float = 10.0) -> dict:
         """
         What the G-code would print, as a dict (JSON-ready), without writing it:
         size, layers, time, filament, and the problems found. Check it after
@@ -137,16 +137,39 @@ class GCode:
             r = gcode.report()
             print(r["size"], r["warnings"])
 
+        The lines are measured against what is printed before them (in printing
+        order, not by flat layers, so non-planar prints are checked too), see
+        layer_thickness(). Warnings: "collision" (a line lower than material printed
+        before it), "unsupported" (nothing under a line for more than max_bridge mm),
+        "layer_too_thick" / "layer_too_thin" (a line farther from / closer to the
+        material under it than its layer_height allows, by more than tolerance:
+        0.5 = 50%), "volumetric_speed" (more flow than the filament allows).
+
         Keys: "schema" (1: the version of this format), "gcoordinator" (version),
         "machine", "filament", "paths", "points", "layers", "size" ([x, y, z] in
         mm), "bbox" ({"min", "max"}: [x, y, z], object coordinates), "time_s",
         "time" (text), "filament_mm", "filament_g", "errors" (G-code is not
         written: save() raises), "warnings" (it prints, maybe badly), and "ok"
         (no errors). Each error / warning is {"code", "message", "count",
-        "path", "point"} (path / point: an index, or None).
+        "path", "point"} (path / point: an index, or None) and, for the line
+        thickness warnings, "length_mm", "thickness", "layer_height", "paths".
         """
         from gcoordinator import _report
-        return _report.report(self)
+        return _report.report(self, tolerance=tolerance, max_bridge=max_bridge)
+
+    def layer_thickness(self) -> list:
+        """
+        For each Path (in self.paths order), an array with the thickness at each
+        point: its height above the material printed before it under the nozzle,
+        or above the bed. For flat layers it is the spacing of the layers. For
+        non-planar layers, set it as the layer_height (the extrusion amount)::
+
+            for path, t in zip(gcode.paths, gcode.layer_thickness()):
+                path.layer_height = t
+        """
+        from gcoordinator import _report
+        settings = [self.path_settings(p) for p in self.paths]
+        return [m.thickness for m in _report.measure(self, settings)]
 
     def path_settings(self, path) -> dict:
         """Every setting in effect for a path: its own settings, then the defaults."""

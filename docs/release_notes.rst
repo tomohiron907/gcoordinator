@@ -82,6 +82,9 @@ G-code
   of a line, for layers that are not flat or not evenly spaced (non-planar printing).
 - ``gcode.report()`` returns what would be printed, without writing it: size, layers, time,
   filament, and the problems found (``errors``, ``warnings``), as a JSON-ready dict.
+  Every line is measured against what is printed before it (flat layers or not): a line that would
+  hit the print, that is printed in the air, or whose distance to what is under it does not match
+  its ``layer_height`` is reported. ``gcode.layer_thickness()`` gives the measured thickness.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
 
 Package

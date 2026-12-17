@@ -168,6 +168,29 @@ Other keys: `bbox` (`{"min", "max"}`, object coordinates), `paths`, `points`, `t
 "count", "path", "point"}` (index of the first Path / point concerned, or None).
 Compare `size` with the size you meant to make.
 
+Warnings about the lines (each part of a line is measured against what is printed before it, in
+printing order, so non-planar layers are checked the same way as flat ones):
+
+- `collision`: a line is lower than material printed before it; print lower parts first.
+- `unsupported`: nothing under a line for more than `max_bridge` mm (default 10): printed in the air.
+  Shorter bridges, and sparse infill resting on the layers below, are fine and not reported.
+- `layer_too_thick` / `layer_too_thin`: a line is farther from / closer to the material under it than
+  its `layer_height` (by more than `tolerance`, default 0.5 = 50%): wrong extrusion. Space the layers
+  by `layer_height`, or set `layer_height` to the real spacing.
+- `volumetric_speed`: more flow than the filament allows; lower `print_speed`.
+
+The thresholds are arguments: `gcode.report(tolerance=0.5, max_bridge=10)`. A warning may be intended
+(a designed bridge, a squished first layer); decide, do not just silence it.
+
+Non-planar layers: give `layer_height` per point. `gcode.layer_thickness()` measures it (one array
+per Path, the height of each point above what is under it):
+
+```python
+for path, t in zip(gcode.paths, gcode.layer_thickness()):
+    path.layer_height = t
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")   # build it again with the new values
+```
+
 - Run the script: invalid paths or settings raise errors that say what to change; nothing is
   written then. Fix the code, do not catch the error.
 - `gc.show_settings(settings)` (or `gcode.resolved.show()`) prints every value in effect and its source.
@@ -181,7 +204,8 @@ Compare `size` with the size you meant to make.
 - Closed loops need the first point repeated at the end.
 - Coordinates are relative to the bed center: a 180 mm bed allows x and y in -90..90 (minus the object's size).
 - Infill of a ring: pass `[outer, inner]` as one boundary, not two separate calls.
-- Layers spaced differently from `layer_height` without setting it: wrong extrusion, no error.
+- Layers spaced differently from `layer_height` without setting it: wrong extrusion, no error
+  (`gcode.report()` warns: `layer_too_thick` / `layer_too_thin`).
 - There is no PathList: use plain lists; to set a setting on many Paths, loop: `for p in paths: p.print_speed = 20`.
 - Names of 0.x that were renamed still work but warn (FutureWarning): `infill_distance` -> `spacing`,
   `value` -> `iso_level`, `custom_implicit` -> `implicit` (`equation_fn` -> `f`, `resolution` -> `grid_step`),
