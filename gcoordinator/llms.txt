@@ -149,6 +149,23 @@ Example settings.json:
 
 ## Checking the result
 
+Check what will be printed before saving: `gcode.report()` returns a dict (JSON-ready), and does
+not raise.
+
+```python
+gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+r = gcode.report()
+print(r["size"], r["layers"], r["time"], r["filament_g"])   # [x, y, z] mm, count, "1h 2m 3s", g
+assert r["ok"], r["errors"]                    # errors: save() would refuse to write the G-code
+for w in r["warnings"]:                        # warnings: it prints, but maybe badly
+    print(w["code"], w["path"], w["point"], w["message"])
+```
+
+Other keys: `bbox` (`{"min", "max"}`, object coordinates), `paths`, `points`, `time_s`, `filament_mm`,
+`machine`, `filament`, `schema` (format version, 1). Each error / warning is `{"code", "message",
+"count", "path", "point"}` (index of the first Path / point concerned, or None).
+Compare `size` with the size you meant to make.
+
 - Run the script: invalid paths or settings raise errors that say what to change; nothing is
   written then. Fix the code, do not catch the error.
 - `gc.show_settings(settings)` (or `gcode.resolved.show()`) prints every value in effect and its source.

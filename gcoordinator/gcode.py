@@ -128,6 +128,26 @@ class GCode:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(text)
 
+    def report(self) -> dict:
+        """
+        What the G-code would print, as a dict (JSON-ready), without writing it:
+        size, layers, time, filament, and the problems found. Check it after
+        building a GCode, e.g. assert the size is the one intended::
+
+            r = gcode.report()
+            print(r["size"], r["warnings"])
+
+        Keys: "schema" (1: the version of this format), "gcoordinator" (version),
+        "machine", "filament", "paths", "points", "layers", "size" ([x, y, z] in
+        mm), "bbox" ({"min", "max"}: [x, y, z], object coordinates), "time_s",
+        "time" (text), "filament_mm", "filament_g", "errors" (G-code is not
+        written: save() raises), "warnings" (it prints, maybe badly), and "ok"
+        (no errors). Each error / warning is {"code", "message", "count",
+        "path", "point"} (path / point: an index, or None).
+        """
+        from gcoordinator import _report
+        return _report.report(self)
+
     def path_settings(self, path) -> dict:
         """Every setting in effect for a path: its own settings, then the defaults."""
         values = dict(self.resolved.values, travel_path=None)
@@ -279,6 +299,15 @@ class GCode:
         it, is outside the printer's printable area, at or below Z 0, or above
         its printable height.
         """
+        problem = self._printable_volume_problem(settings)
+        if problem:
+            raise PrintableAreaError(problem["message"])
+
+    def _printable_volume_problem(self, settings):
+        """
+        None, or {"message", "count", "path", "point" (None for a travel), "position"
+        (G-code X, Y, Z)} of the points outside the printable volume.
+        """
         area = self.machine.printable_area_gcode()
         height = self.machine.printable_height
         polygon = np.array(area) if area else None
@@ -306,7 +335,7 @@ class GCode:
                 for j in np.flatnonzero(bad):
                     problems.append((i, what, int(j), str(reason[j]), x[j], y[j], z[j]))
         if not problems:
-            return
+            return None
 
         # a printed point is more telling than the travel to it
         problems.sort(key=lambda p: (p[1] != "point", p[0], p[2]))
@@ -327,13 +356,21 @@ class GCode:
         msg += (" No G-code was written. Paths are relative to the bed center unless the settings "
                 "give another origin; if the printer really reaches further, define it with a "
                 "machine.json (see gc.machines.override_dir).")
-        raise PrintableAreaError(msg)
+        return {"message": msg, "count": len(problems), "path": i,
+                "point": j if what == "point" else None,
+                "position": [round(float(c), 3) for c in (x, y, z)]}
 
     def _check_volumetric_speed(self, settings) -> None:
         """Warn when a path needs more flow than the filament preset allows."""
+        problem = self._volumetric_speed_problem(settings)
+        if problem:
+            warnings.warn(problem["message"], stacklevel=4)
+
+    def _volumetric_speed_problem(self, settings):
+        """None, or {"message", "path", "value" (mm³/s)} of the path needing the most flow over the limit."""
         limit = self.resolved.max_volumetric_speed
         if not limit:
-            return
+            return None
         nozzle = self.resolved.values["nozzle_diameter"]
         worst, worst_index = 0.0, None
         for i, s in enumerate(settings):
@@ -343,12 +380,11 @@ class GCode:
             if flow > worst:
                 worst, worst_index = flow, i
         if worst > limit * 1.001:
-            warnings.warn(
-                f"path {worst_index} needs {worst:.1f} mm³/s, more than the filament's maximum "
-                f"volumetric speed ({limit:g} mm³/s): lower print_speed, or the filament may not "
-                "extrude completely",
-                stacklevel=4,
-            )
+            return {"message": f"path {worst_index} needs {worst:.1f} mm³/s, more than the filament's maximum "
+                               f"volumetric speed ({limit:g} mm³/s): lower print_speed, or the filament may not "
+                               "extrude completely",
+                    "path": worst_index, "value": round(worst, 2)}
+        return None
 
     def _initial_settings(self, first, skip_heating) -> str:
         """

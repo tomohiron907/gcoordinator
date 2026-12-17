@@ -131,6 +131,14 @@ and the `z_hop` lift), is outside the printer's printable area, at or below Z 0,
 height. `gc.PrintableAreaError` says which point and where the bed is. If your printer really reaches
 further than its profile says, define it with a `machine.json` (below).
 
+**Checking before printing:** `gcode.report()` returns, without writing anything, the size, layer
+count, time and filament of the print, and the problems found (`errors`: it would not be written,
+`warnings`: it prints, maybe badly), as a JSON-ready dict:
+```python
+r = gcode.report()
+print(r["size"], r["time"], r["filament_g"], r["warnings"])
+```
+
 **Bambu Lab printers:** a name ending in `.gcode.3mf` writes a Bambu Lab print file, to send
 wirelessly with Bambu Connect instead of copying G-code to an SD card:
 ```python
@@ -318,6 +326,12 @@ G-codeは絶対座標と相対押出（`M83`）で書かれ，前の行と同じ
 
 **安全機構：** Pathの点やトラベル（`travel_path`や`z_hop`で持ち上げた高さを含む）が，プリンタの印刷範囲の外，Z 0以下，印刷可能な高さより上にあるときは，G-codeを書き出さずに`gc.PrintableAreaError`になります．エラーには，どの点がどこにあり，ベッドがどの範囲かが示されます．
 プロファイルより実機の範囲が広い場合は，下の`machine.json`で範囲を指定したプリンタを定義してください．
+
+**印刷前の確認：** `gcode.report()`は，何も書き出さずに，大きさ，レイヤー数，印刷時間，フィラメント量と，見つかった問題（`errors`：書き出せないもの，`warnings`：印刷はできるがうまくいかないかもしれないもの）を，JSONにできるdictで返します．
+```python
+r = gcode.report()
+print(r["size"], r["time"], r["filament_g"], r["warnings"])
+```
 
 **Bambu Labのプリンタ：** 名前を`.gcode.3mf`で終えると，Bambu Labの印刷ファイルを書き出します．SDカードにG-codeを入れる代わりに，Bambu Connectで無線で送れます．
 ```python
