@@ -1,6 +1,15 @@
 Release Notes
 =============
 
+gcoordinator ver1.0.1 (unreleased)
+----------------------------------
+
+- ``gcode.layer_thickness()`` and ``gcode.report()``: a wall sloping in by more than about a
+  third of the nozzle per layer was measured, at some points, against a much older layer at the
+  same place instead of the layer it rests on. ``layer_thickness()`` gave a few points far too
+  thick (setting them as ``layer_height`` over-extruded there), and ``report()`` could warn about
+  them.
+
 gcoordinator ver1.0.0 (2026-12-18)
 ----------------------------------
 

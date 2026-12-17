@@ -73,6 +73,15 @@ class LineThicknessTest(MachineTestBase):
         self.assertIn("layer_too_thin", self.codes(tube(lh=0.08)))
         self.assertEqual(self.codes(tube(lh=0.35), thickness_tolerance=0.8), {})
 
+    def test_wall_sloping_in_over_older_layers(self):
+        # out by 0.16 mm a layer, then back in: going in, each layer rests on the edge of the
+        # one below, over cells last printed at the same radius many layers lower
+        radii = [10 + 0.16 * i for i in range(15)] + [10 + 0.16 * (14 - i) for i in range(1, 15)]
+        paths = [ring(0.2 * (k + 1), r, n=400) for k, r in enumerate(radii)]
+        t = np.concatenate(gc.GCode(paths, machine=A1_MINI).layer_thickness())
+        np.testing.assert_allclose(t, 0.2, atol=0.02)
+        self.assertEqual(self.codes(paths), {})
+
     def test_floating_and_collision(self):
         self.assertEqual(self.codes([ring(5 + 0.2 * i) for i in range(1, 4)])["unsupported"]["path"], 0)
         reversed_ = self.codes(tube(layers=5)[::-1])

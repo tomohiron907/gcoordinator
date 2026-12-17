@@ -11,7 +11,9 @@ covers the layer under the point). The paths are walked in printing order, a
 few mm at a time: the line is measured against the grid every ~0.1 mm, then
 drawn into it. Material at about the point's own height is beside it (the same
 layer), not under it; the part of the same path printed just before is where
-the nozzle comes from. Neither is counted.
+the nozzle comes from. Neither is counted. The line rests on the material
+straight under it, or on higher material under its opening when that is half
+a layer or more higher (on the edge of the layer below, as a wall slopes).
 """
 
 import numpy as np
@@ -102,10 +104,12 @@ def measure(paths, layer_heights, nozzle):
             slh = lh[j]
             seg_of = np.where(t > 0, j, j - 1)          # the start point belongs to the segment before
 
-            # measure: the material just under the nozzle, else anywhere under its opening
+            # measure: the material just under the nozzle, unless the opening rests on material
+            # half a layer or more higher (a wall sloping in: the cells straight under it may hold
+            # a much older layer, as the layer below covers them only partly)
             near, found = below((sx, sy), sz, sa, slh, i, near_dy, near_dx)
             wide, _ = below((sx, sy), sz, sa, slh, i, wide_dy, wide_dx)
-            thick = sz - np.where(found, near, wide)
+            thick = sz - np.where(found & (near > wide - 0.5 * slh), near, wide)
             centre = cells(sx, sy, np.zeros(1, int), np.zeros(1, int))[:, 0]
             hit = (top[centre] > sz + 0.5 * slh) & ~((owner[centre] == i) & (sa - where[centre] < recent))
 
