@@ -178,7 +178,7 @@ class Infill:
         return _implicit(boundary, equation, 0.4, settings)
 
     @staticmethod
-    def implicit(boundary, f=None, grid_step=0.4, **settings):
+    def implicit(boundary, f, grid_step=0.4, **settings):
         """
         Infill along the zero contour of a function of your own.
 
@@ -202,10 +202,9 @@ class Infill:
 
             infill = gc.Infill.implicit(wall, lidinoid, grid_step=0.3)
         """
-        f = _v0.renamed_kwarg(settings, "equation_fn", "f", f, "Infill.implicit()")
-        grid_step = _v0.renamed_kwarg(settings, "resolution", "grid_step", grid_step, "Infill.implicit()")
-        if f is None:
-            raise TypeError("Infill.implicit() needs f, the function f(X, Y, z) whose zero contour is followed")
+        for old, new in (("equation_fn", "f"), ("resolution", "grid_step")):
+            if old in settings:
+                raise TypeError(f"Infill.implicit() takes {new}, not {old} (the name in gcoordinator 0.x)")
         return _implicit(boundary, f, grid_step, settings)
 
     @staticmethod

@@ -125,7 +125,11 @@ class RenamedNamesTest(unittest.TestCase):
         self.assert_renamed("equation_fn", "f",
                             lambda: gc.Infill.custom_implicit(self.wall, equation_fn=f, grid_step=0.5), expected)
         self.assert_renamed("resolution", "grid_step",
-                            lambda: gc.Infill.implicit(self.wall, f, resolution=0.5), expected)
+                            lambda: gc.Infill.custom_implicit(self.wall, f, resolution=0.5), expected)
+
+    def test_old_argument_names_in_implicit(self):
+        with self.assertRaisesRegex(TypeError, "takes grid_step, not resolution"):
+            gc.Infill.implicit(self.wall, lambda X, Y, z: X, resolution=0.5)
 
     def test_start_end_coord(self):
         self.assert_renamed("start_coord", "start", lambda: self.wall.start_coord, self.wall.start)
