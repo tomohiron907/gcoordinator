@@ -48,6 +48,9 @@ Infill and Transform
   the settings of each Path. ``move`` only translates; ``rotate(paths, angle, center)`` turns
   counterclockwise around ``center``. Removed: ``stretch``, ``rotate_xy``, ``move_path``,
   ``move_pathlist`` and the roll/pitch/yaw arguments of ``move``.
+- ``Transform.offset(paths, distance)``: a closed path now grows with a positive distance whichever
+  way its points go (it shrank when they went clockwise). Code that offset a clockwise path by a
+  negative distance to grow it must now use a positive one.
 - Removed: ``gyroid_infill`` / ``line_infill`` (use ``gc.Infill.gyroid`` / ``gc.Infill.line``) and
   ``gui_export`` (use ``gc.preview``).
 

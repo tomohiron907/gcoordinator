@@ -50,6 +50,12 @@ def _offset_path(path, distance):
     polygon = path.coords
     closed = np.allclose(polygon[0], polygon[-1])
     n = len(polygon)
+    if closed:
+        # the normals below point to the right of the direction of travel: outward for a
+        # counterclockwise loop. A clockwise loop (negative signed area) is turned around.
+        x, y = polygon[:, 0], polygon[:, 1]
+        if np.dot(x[:-1], y[1:]) - np.dot(x[1:], y[:-1]) < 0:
+            distance = -distance
     out_x, out_y = [], []
     for i in range(n):
         if closed:
@@ -140,8 +146,9 @@ class Transform(metaclass=_v0.RemovedNames):
     def offset(paths, distance):
         """
         Offset each Path in the XY plane by distance (mm). A closed path (its first
-        and last points are the same) whose points go counterclockwise grows with a
-        positive distance and shrinks with a negative one.
+        and last points are the same) grows with a positive distance and shrinks
+        with a negative one, whichever way its points go. An open path moves to
+        the right of its direction of travel with a positive distance.
 
         Args:
             paths: a Path or (nested) list of Paths.

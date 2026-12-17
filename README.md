@@ -107,7 +107,7 @@ Each returns a list of Paths in nearest neighbor order; keyword settings (`print
 moved = gc.Transform.move(paths, x=10, z=0.2)
 turned = gc.Transform.rotate(paths, np.pi / 6, center=(0, 0))   # counterclockwise, radians
 scaled = gc.Transform.scale(paths, 2)                            # x and y; z stays
-bigger = gc.Transform.offset(wall, 0.4)                          # closed counterclockwise path grows
+bigger = gc.Transform.offset(wall, 0.4)                          # a closed path grows (< 0: shrinks)
 ```
 Each takes a Path or a (nested) list of Paths, returns the same shape, and keeps the settings of each Path.
 
@@ -324,7 +324,7 @@ infill = gc.Infill.line([outer, hole], spacing=2, angle=np.pi / 4, print_speed=6
 moved = gc.Transform.move(paths, x=10, z=0.2)
 turned = gc.Transform.rotate(paths, np.pi / 6, center=(0, 0))   # 反時計回り，ラジアン
 scaled = gc.Transform.scale(paths, 2)                            # xとy．zはそのまま
-bigger = gc.Transform.offset(wall, 0.4)                          # 反時計回りの閉じたPathは大きくなる
+bigger = gc.Transform.offset(wall, 0.4)                          # 閉じたPathは大きくなる（負の値で小さくなる）
 ```
 どれもPath 1つか（入れ子の）Pathのリストを受け取り，同じ形で返します．各Pathの設定は引き継がれます．
 

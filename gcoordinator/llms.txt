@@ -104,11 +104,13 @@ layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
 - `gc.Transform.move(paths, x=0, y=0, z=0)`
 - `gc.Transform.rotate(paths, angle, center=(0, 0))`: about a vertical axis, counterclockwise
 - `gc.Transform.scale(paths, sx, sy=None, sz=1, center=(0, 0))`: sy defaults to sx; z unchanged by default
-- `gc.Transform.offset(paths, distance)`: XY offset; a closed counterclockwise Path grows with distance > 0
+- `gc.Transform.offset(paths, distance)`: XY offset; a closed Path (first point = last point) grows with
+  distance > 0 and shrinks with distance < 0, clockwise or not; an open Path moves to the right of its
+  direction of travel with distance > 0
 
 ## Other functions
 
-- `gc.sort_paths(paths, reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
+- `gc.sort_paths(paths, allow_reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
   `allow_reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
 - `gc.preview(paths)`: show the paths in the G-coordinator app or the gcoordinator VSCode extension;
   without either it only prints that it could not connect (harmless).

@@ -37,6 +37,14 @@ class TransformTest(unittest.TestCase):
         big = gc.Transform.offset(sq, 1)
         np.testing.assert_allclose(big.x, [-1, 11, 11, -1, -1])
         np.testing.assert_allclose(big.y, [-1, -1, 11, 11, -1])
+        cw = gc.Path(x[::-1], y[::-1], np.full(5, 0.2))       # clockwise: grows the same
+        big = gc.Transform.offset(cw, 1)
+        np.testing.assert_allclose(big.x, [-1, -1, 11, 11, -1])
+        np.testing.assert_allclose(big.y, [-1, 11, 11, -1, -1])
+        small = gc.Transform.offset(cw, -1)
+        np.testing.assert_allclose(small.x, [1, 1, 9, 9, 1])
+        line = gc.Transform.offset(gc.Path([0, 10], [0, 0], [0.2, 0.2]), 1)   # open: to the right
+        np.testing.assert_allclose(line.y, [-1, -1])
 
     def test_settings_are_kept(self):
         p = segment(print_speed=10, fan_speed=0)
