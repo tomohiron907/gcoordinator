@@ -7,6 +7,14 @@
 This page is the whole API: code written from it is correct without reading the source.
 It is installed with the package: `python -m gcoordinator guide` (or `gc.guide()`) prints it.
 
+Work in this loop (details: "Checking the result"):
+
+1. Write a script that builds the Paths and a `gc.GCode(paths, machine=...)`.
+2. Run `python -m gcoordinator check script.py --images check/`: it prints the size, layers, time,
+   errors and warnings, and writes iso / top / front images.
+3. Compare the size with the intended one, read every warning, and look at the images.
+4. Fix the script and repeat; save (`gcode.save(...)`) only when it is right.
+
 ## Minimal program
 
 ```python
