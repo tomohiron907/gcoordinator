@@ -49,9 +49,59 @@ def _project(x, y, z, view):
         return x, -z, -y
     if view == "side":                      # looking from +x toward -x
         return y, -z, x
+    # from the front right (azimuth 45 degrees), 30 degrees above: an orthographic camera
     c = s = math.cos(math.radians(45))
-    return (c * x - s * y, -(0.5 * (s * x + c * y) + 0.85 * z),
-            z * 0.85 - 0.5 * (s * x + c * y))
+    se, ce = math.sin(math.radians(30)), math.cos(math.radians(30))
+    away = s * x + c * y                    # horizontal distance away from the viewer
+    return c * x - s * y, -(away * se + z * ce), z * se - away * ce
+
+
+LIGHT = np.array([-0.45, -0.6, 1.0]) / np.linalg.norm([-0.45, -0.6, 1.0])   # from the upper left, in front
+
+
+def _shift(a, dy, dx, fill):
+    """a moved by (dy, dx) pixels: out[y, x] = a[y - dy, x - dx]."""
+    out = np.full_like(a, fill)
+    h, w = a.shape
+    out[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = \
+        a[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
+    return out
+
+
+def _lighting(depth, drawn, width):
+    """
+    Brightness (0..1) of each pixel lit by LIGHT, from the surface the drawn
+    pixels' depth makes (in pixels, larger: nearer). The depth is smoothed over
+    the layer lines but not across an edge (a step in depth, as from the rim of
+    a vase to the wall behind it), and its slope is taken over a line width.
+    """
+    edge = 2.0 * width                      # a larger step between neighbors is an edge
+    d = np.where(drawn, depth, np.nan)
+    for _ in range(max(4, 3 * width)):      # smooth within each surface
+        total, count = np.zeros_like(d), np.zeros_like(d)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                nb = _shift(d, dy, dx, np.nan)
+                same = np.abs(nb - d) < edge
+                total += np.where(same, nb, 0.0)
+                count += same
+        d = np.where(drawn, total / np.maximum(count, 1), np.nan)
+
+    def slope(axis):
+        k = max(1, 2 * width)
+        fwd = _shift(d, *((-k, 0) if axis == 0 else (0, -k)), np.nan)    # the pixel k further
+        back = _shift(d, *((k, 0) if axis == 0 else (0, k)), np.nan)
+        ok_f = np.abs(fwd - d) < edge * k
+        ok_b = np.abs(back - d) < edge * k
+        g = np.where(ok_f & ok_b, (fwd - back) / (2 * k),
+                     np.where(ok_f, (fwd - d) / k, np.where(ok_b, (d - back) / k, 0.0)))
+        return np.nan_to_num(g)
+
+    gy, gx = slope(0), slope(1)
+    # surface normal (u right, v down, toward the viewer): depth grows toward the viewer
+    n = np.stack([-gx, -gy, np.ones_like(gx)], axis=-1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    return 0.35 + 0.65 * np.clip(n @ LIGHT, 0.0, 1.0)
 
 
 def grid_step(span) -> float:
@@ -63,7 +113,7 @@ def render(paths, size, color="#F2754E", view="iso", line_width=0.4, background=
            z=None, grid=False):
     """
     (size x size x 4 uint8 RGBA array, grid step in mm or None, mm per pixel) of the paths,
-    shaded by height. background: None (transparent) or '#RRGGBB'. z: (low, high)
+    lit from the upper left so the shape of the surface shows. background: None (transparent) or '#RRGGBB'. z: (low, high)
     to draw only the segments between these heights. grid: lines every
     grid_step() mm (not in the "iso" view), and the bed (z = 0) in "front" / "side".
     """
@@ -126,18 +176,27 @@ def render(paths, size, color="#F2754E", view="iso", line_width=0.4, background=
     sz = zz[idx - 1] + (zz[idx] - zz[idx - 1]) * t
     pu = px(su, cu).astype(int).clip(0, size - 1)
     pv = px(sv, cv).astype(int).clip(0, size - 1)
-    order = np.argsort(sd, kind="stable")
     zlo, zhi = zz[used].min(), zz[used].max()
     zr = (sz - zlo) / (zhi - zlo) if zhi - zlo > 1e-6 else np.ones_like(sz)   # one height: full color
-    shade = (0.55 + 0.45 * zr)[:, None] * _hex_color(color)[None, :]
-    pv, pu, rgb = pv[order], pu[order], shade[order].clip(0, 255).astype(np.uint8)
+    sd = sd * scale                           # depth in pixels, like u and v
     width = max(1, int(round(line_width * scale)))
     brush = range(-(width // 2), width - width // 2)
-    for dy in brush:                          # lines as wide as the nozzle
+    # lines as wide as the nozzle: each pixel shows the nearest line over it (a depth buffer)
+    depth_px = np.full((size, size), -np.inf)
+    for dy in brush:
+        for dx in brush:
+            np.maximum.at(depth_px, ((pv + dy).clip(0, size - 1), (pu + dx).clip(0, size - 1)), sd)
+    drawn = np.isfinite(depth_px)
+    height = np.zeros((size, size))          # height of the nearest line (0 lowest .. 1 highest)
+    for dy in brush:
         for dx in brush:
             yy, xx = (pv + dy).clip(0, size - 1), (pu + dx).clip(0, size - 1)
-            img[yy, xx, :3] = rgb
-            img[yy, xx, 3] = 255
+            front = sd >= depth_px[yy, xx]
+            height[yy[front], xx[front]] = zr[front]
+    light = _lighting(depth_px, drawn, width)
+    shade = (light * (0.8 + 0.2 * height))[..., None] * _hex_color(color)[None, None, :]
+    img[drawn, :3] = shade[drawn].clip(0, 255).astype(np.uint8)
+    img[drawn, 3] = 255
     return img, step, 1 / scale
 
 
@@ -161,7 +220,7 @@ def save_image(paths, file_path, *, view="iso", size=800, z=None, color="#F2754E
         size (int): width and height in pixels.
         z (tuple, optional): (low, high): only the lines between these heights,
             e.g. one layer: view="top", z=(1.0, 1.2).
-        color (str): '#RRGGBB' of the lines (shaded darker lower down).
+        color (str): '#RRGGBB' of the lines (lit from the upper left, a little darker lower down).
         background (str or None): '#RRGGBB', or None for transparent.
         grid (bool): grid lines in the top / front / side views, every 1 mm
             (drawing up to 20 mm wide), 10 mm (up to 200 mm) or 50 mm, and the
