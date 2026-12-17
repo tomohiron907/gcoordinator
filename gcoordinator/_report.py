@@ -48,7 +48,7 @@ _MESSAGES = {
 }
 
 
-def layer_problems(gcode, measured, tolerance, max_bridge):
+def layer_problems(gcode, measured, thickness_tolerance, max_bridge):
     """Warnings about the thickness of the lines (see _thickness)."""
     from gcoordinator._thickness import runs
 
@@ -74,11 +74,11 @@ def layer_problems(gcode, measured, tolerance, max_bridge):
         # a bridge (sparse infill, a span between two supports) is at least about two layers
         # above what is under it: thinner is a layer spacing problem whatever its length
         bridging = ratio >= BRIDGE_RATIO
-        collect((ratio > 1 + tolerance) & ~bridging, lambda length: length >= nozzle,
+        collect((ratio > 1 + thickness_tolerance) & ~bridging, lambda length: length >= nozzle,
                 lambda r: "layer_too_thick")
-        collect(bridging & (ratio > 1 + tolerance), lambda length: length > max_bridge,
+        collect(bridging & (ratio > 1 + thickness_tolerance), lambda length: length > max_bridge,
                 lambda r: "layer_too_thick" if r <= 2.5 else "unsupported")
-        collect(ratio < 1 - tolerance, lambda length: length >= nozzle, lambda r: "layer_too_thin")
+        collect(ratio < 1 - thickness_tolerance, lambda length: length >= nozzle, lambda r: "layer_too_thin")
         collect(m.hit, lambda length: True, lambda r: "collision")
 
     out = []
@@ -96,7 +96,7 @@ def layer_problems(gcode, measured, tolerance, max_bridge):
     return out
 
 
-def report(gcode, tolerance=0.5, max_bridge=10.0) -> dict:
+def report(gcode, thickness_tolerance=0.5, max_bridge=10.0) -> dict:
     from gcoordinator import _bambu
 
     settings = [gcode.path_settings(p) for p in gcode.paths]
@@ -115,7 +115,7 @@ def report(gcode, tolerance=0.5, max_bridge=10.0) -> dict:
         warnings.append(_problem("volumetric_speed", flow["message"], 1, flow["path"],
                                  value=flow["value"]))
 
-    warnings += layer_problems(gcode, measure(gcode, settings), tolerance, max_bridge)
+    warnings += layer_problems(gcode, measure(gcode, settings), thickness_tolerance, max_bridge)
 
     lo = np.array([min(float(p.x.min()) for p in gcode.paths), min(float(p.y.min()) for p in gcode.paths),
                    min(float(p.z.min()) for p in gcode.paths)])

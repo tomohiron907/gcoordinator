@@ -71,7 +71,7 @@ class LineThicknessTest(MachineTestBase):
         self.assertEqual((w["path"], w["thickness"], w["layer_height"]), (0, 0.35, 0.2))   # on the bed too
         self.assertIn("layer_height", w["message"])
         self.assertIn("layer_too_thin", self.codes(tube(lh=0.08)))
-        self.assertEqual(self.codes(tube(lh=0.35), tolerance=0.8), {})
+        self.assertEqual(self.codes(tube(lh=0.35), thickness_tolerance=0.8), {})
 
     def test_floating_and_collision(self):
         self.assertEqual(self.codes([ring(5 + 0.2 * i) for i in range(1, 4)])["unsupported"]["path"], 0)

@@ -132,7 +132,7 @@ class GCode:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(text)
 
-    def report(self, *, tolerance: float = 0.5, max_bridge: float = 10.0) -> dict:
+    def report(self, *, thickness_tolerance: float = 0.5, max_bridge: float = 10.0) -> dict:
         """
         What the G-code would print, as a dict (JSON-ready), without writing it:
         size, layers, time, filament, and the problems found. Check it after
@@ -146,7 +146,7 @@ class GCode:
         layer_thickness(). Warnings: "collision" (a line lower than material printed
         before it), "unsupported" (nothing under a line for more than max_bridge mm),
         "layer_too_thick" / "layer_too_thin" (a line farther from / closer to the
-        material under it than its layer_height allows, by more than tolerance:
+        material under it than its layer_height allows, by more than thickness_tolerance:
         0.5 = 50%), "volumetric_speed" (more flow than the filament allows).
 
         Keys: "schema" (1: the version of this format), "gcoordinator" (version),
@@ -159,7 +159,7 @@ class GCode:
         thickness warnings, "length_mm", "thickness", "layer_height", "paths".
         """
         from gcoordinator import _report
-        return _report.report(self, tolerance=tolerance, max_bridge=max_bridge)
+        return _report.report(self, thickness_tolerance=thickness_tolerance, max_bridge=max_bridge)
 
     def layer_thickness(self) -> list:
         """

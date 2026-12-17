@@ -4,7 +4,7 @@ agents can look at them), and the preview images of .gcode.3mf files.
 
     gc.save_image(paths, "check.png")                 # from the front right and above
     gc.save_image(paths, "top.png", view="top")       # from above, with a grid
-    gc.save_image(paths, "layer.png", view="top", z=(1.0, 1.2))   # only these heights
+    gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # only these heights
 """
 
 import math
@@ -110,10 +110,10 @@ def grid_step(span) -> float:
 
 
 def render(paths, size, color="#F2754E", view="iso", line_width=0.4, background=None,
-           z=None, grid=False):
+           z_range=None, grid=False):
     """
     (size x size x 4 uint8 RGBA array, grid step in mm or None, mm per pixel) of the paths,
-    lit from the upper left so the shape of the surface shows. background: None (transparent) or '#RRGGBB'. z: (low, high)
+    lit from the upper left so the shape of the surface shows. background: None (transparent) or '#RRGGBB'. z_range: (low, high)
     to draw only the segments between these heights. grid: lines every
     grid_step() mm (not in the "iso" view), and the bed (z = 0) in "front" / "side".
     """
@@ -125,8 +125,11 @@ def render(paths, size, color="#F2754E", view="iso", line_width=0.4, background=
     starts = np.cumsum([0] + [len(p.x) for p in paths])[:-1]
     keep = np.ones(len(x), dtype=bool)
     keep[starts] = False                      # a segment ends at every point but the first of a path
-    if z is not None:
-        lo, hi = z
+    if z_range is not None:
+        try:
+            lo, hi = (float(v) for v in z_range)
+        except (TypeError, ValueError):
+            raise ValueError(f"z_range is (low, high) in mm, e.g. (1.0, 1.2), got {z_range!r}") from None
         inside = (zz >= lo - 1e-9) & (zz <= hi + 1e-9)
         keep &= inside & np.roll(inside, 1)
         if not keep.any():
@@ -205,7 +208,7 @@ def preview_png(paths, size, color="#F2754E", view="iso", line_width=0.4) -> byt
     return _png(render(paths, size, color, view, line_width)[0])
 
 
-def save_image(paths, file_path, *, view="iso", size=800, z=None, color="#F2754E",
+def save_image(paths, file_path, *, view="iso", size=800, z_range=None, color="#F2754E",
                background="#FFFFFF", grid=True) -> dict:
     """
     Save a PNG image of the printed lines, to check the shape without a viewer
@@ -218,8 +221,8 @@ def save_image(paths, file_path, *, view="iso", size=800, z=None, color="#F2754E
             x right, y up), "front" (from -y: x right, z up) or "side" (from +x:
             y right, z up).
         size (int): width and height in pixels.
-        z (tuple, optional): (low, high): only the lines between these heights,
-            e.g. one layer: view="top", z=(1.0, 1.2).
+        z_range (tuple, optional): (low, high): only the lines between these heights,
+            e.g. one layer: view="top", z_range=(1.0, 1.2).
         color (str): '#RRGGBB' of the lines (lit from the upper left, a little darker lower down).
         background (str or None): '#RRGGBB', or None for transparent.
         grid (bool): grid lines in the top / front / side views, every 1 mm
@@ -244,7 +247,7 @@ def save_image(paths, file_path, *, view="iso", size=800, z=None, color="#F2754E
     size = int(size)
     if size < 16:
         raise ValueError(f"size must be at least 16 pixels, got {size}")
-    img, step, mm_per_pixel = render(paths, size, color, view, nozzle, background, z, grid)
+    img, step, mm_per_pixel = render(paths, size, color, view, nozzle, background, z_range, grid)
     with open(file_path, "wb") as f:
         f.write(_png(img))
     return {"file": str(file_path), "view": view, "grid_mm": step,

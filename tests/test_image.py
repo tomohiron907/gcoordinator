@@ -63,12 +63,14 @@ class SaveImageTest(unittest.TestCase):
         paths = tube()
         paths[-1] = gc.Path(paths[-1].x * 2, paths[-1].y * 2, paths[-1].z)    # a wider top ring
         full = gc.save_image(paths, self.file("a.png"), view="top", grid=False)
-        one = gc.save_image(paths, self.file("b.png"), view="top", z=(0.2, 0.2), grid=False,
+        one = gc.save_image(paths, self.file("b.png"), view="top", z_range=(0.2, 0.2), grid=False,
                             background=None)
         self.assertGreater(full["mm_per_pixel"], one["mm_per_pixel"])   # without the top ring
         self.assertEqual(read_png(one["file"])[0, 0, 3], 0)               # transparent
         with self.assertRaisesRegex(ValueError, "no line is between z 5 and 6"):
-            gc.save_image(paths, self.file("c.png"), z=(5, 6))
+            gc.save_image(paths, self.file("c.png"), z_range=(5, 6))
+        with self.assertRaisesRegex(ValueError, "z_range is"):
+            gc.save_image(paths, self.file("c.png"), z_range=1.0)
 
     def test_errors(self):
         with self.assertRaisesRegex(ValueError, "view must be one of"):

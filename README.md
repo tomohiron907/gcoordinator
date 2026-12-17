@@ -150,7 +150,7 @@ to what is under it than its `layer_height`), and `volumetric_speed`.
 `layer_height` of non-planar layers.
 
 **Images without a viewer:** `gc.save_image(paths, "check.png", view="iso")` writes a PNG of the
-lines (`view="top"`, `"front"`, `"side"` with a grid in mm; `z=(1.0, 1.2)` for some heights only),
+lines (`view="top"`, `"front"`, `"side"` with a grid in mm; `z_range=(1.0, 1.2)` for some heights only),
 to check the shape, or to let a coding agent look at it.
 
 **From the command line:** `python -m gcoordinator check script.py` runs the script and prints the
@@ -356,7 +356,7 @@ print(r["size"], r["time"], r["filament_g"], r["warnings"])
 警告は，`collision`（先に印刷したものより低い線），`unsupported`（`max_bridge` mm（既定10）より長く，下に何もない線．橋渡しやスパースなインフィルは問題にしません），`layer_too_thick` / `layer_too_thin`（下のものとの距離が`layer_height`より遠すぎる・近すぎる線），`volumetric_speed`です．
 `gcode.layer_thickness()`は各点で測った厚みを返します．non-planarの層の`layer_height`にそのまま使えます．
 
-**ビューアなしで画像に：** `gc.save_image(paths, "check.png", view="iso")`は線をPNGに描き出します（`view="top"`，`"front"`，`"side"`ではmmのグリッド付き．`z=(1.0, 1.2)`で一部の高さだけ）．形の確認や，コーディングエージェントに見てもらうのに使えます．
+**ビューアなしで画像に：** `gc.save_image(paths, "check.png", view="iso")`は線をPNGに描き出します（`view="top"`，`"front"`，`"side"`ではmmのグリッド付き．`z_range=(1.0, 1.2)`で一部の高さだけ）．形の確認や，コーディングエージェントに見てもらうのに使えます．
 
 **コマンドラインから：** `python -m gcoordinator check script.py`はスクリプトを実行し，その中で作られた`gc.GCode`ごとにreportを表示します（`--json`でJSON，`--images DIR`で画像も保存．エラーがあるかスクリプトが失敗すると終了ステータス1）．
 

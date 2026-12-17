@@ -185,17 +185,17 @@ printing order, so non-planar layers are checked the same way as flat ones):
 - `unsupported`: nothing under a line for more than `max_bridge` mm (default 10): printed in the air.
   Shorter bridges, and sparse infill resting on the layers below, are fine and not reported.
 - `layer_too_thick` / `layer_too_thin`: a line is farther from / closer to the material under it than
-  its `layer_height` (by more than `tolerance`, default 0.5 = 50%): wrong extrusion. Space the layers
+  its `layer_height` (by more than `thickness_tolerance`, default 0.5 = 50%): wrong extrusion. Space the layers
   by `layer_height`, or set `layer_height` to the real spacing.
 - `volumetric_speed`: more flow than the filament allows; lower `print_speed`.
 
-The thresholds are arguments: `gcode.report(tolerance=0.5, max_bridge=10)`. A warning may be intended
+The thresholds are arguments: `gcode.report(thickness_tolerance=0.5, max_bridge=10)`. A warning may be intended
 (a designed bridge, a squished first layer); decide, do not just silence it.
 
 From the command line, `python -m gcoordinator check script.py` runs the script and prints the report
 of every `gc.GCode` it makes (the script need not save it; its own output goes to stderr). `--json`
 prints JSON (`{"ok", "script_error", "gcodes": [report, ...]}`), `--images DIR` also writes the iso, top
-and front images, `--tolerance` / `--max-bridge` are the report thresholds. Exit status 1: errors, or
+and front images, `--thickness-tolerance` / `--max-bridge` are the report thresholds. Exit status 1: errors, or
 the script failed (its traceback is shown). After each change to a script, run it with `--images` and
 look at the images.
 
@@ -205,7 +205,7 @@ Look at the shape: `gc.save_image()` writes a PNG (open it to look at it; it nee
 gc.save_image(paths, "check.png")                           # from the front right and above
 gc.save_image(paths, "top.png", view="top")                 # from above: x right, y up
 gc.save_image(paths, "front.png", view="front")             # from -y: x right, z up; the bed is a dark line
-gc.save_image(paths, "layer.png", view="top", z=(1.0, 1.2)) # only the lines between these heights
+gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # only the lines between these heights
 ```
 
 `view`: "iso", "top", "front", "side" (from +x: y right, z up). The top / front / side views have grid

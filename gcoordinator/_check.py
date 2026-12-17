@@ -89,8 +89,9 @@ def main(args) -> int:
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
     parser.add_argument("--images", metavar="DIR",
                         help=f"also write PNG images ({', '.join(IMAGE_VIEWS)} views) into DIR")
-    parser.add_argument("--tolerance", type=float, default=0.5,
-                        help="layer thickness tolerance, as in GCode.report() (default 0.5)")
+    parser.add_argument("--thickness-tolerance", type=float, default=0.5,
+                        help="how far (0.5 = 50%%) a line's distance to what is under it may be from its "
+                             "layer_height, as in GCode.report() (default 0.5)")
     parser.add_argument("--max-bridge", type=float, default=10.0,
                         help="longest unsupported span not reported, mm (default 10)")
     a = parser.parse_args(args)
@@ -102,7 +103,7 @@ def main(args) -> int:
     made, error = run_script(a.script)
     results = []
     for n, gcode in enumerate(made, 1):
-        r = gcode.report(tolerance=a.tolerance, max_bridge=a.max_bridge)
+        r = gcode.report(thickness_tolerance=a.thickness_tolerance, max_bridge=a.max_bridge)
         if a.images:
             from gcoordinator.image import save_image
             os.makedirs(a.images, exist_ok=True)
