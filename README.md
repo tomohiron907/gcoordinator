@@ -72,8 +72,9 @@ A Path can override any per-path setting, for itself only:
 wall = gc.Path(x, y, z, print_speed=30, fan_speed=50)
 wall.nozzle_temperature = 220      # attributes work too
 ```
-- `print_speed` and `extrusion_multiplier` also take one value per point (an array as long as `x`):
-  the segment from point i to point i+1 uses value i.
+- `print_speed`, `extrusion_multiplier` and `layer_height` also take one value per point (an array as long as `x`):
+  the segment from point i to point i+1 uses value i. `layer_height` is the thickness of the line (it sets the
+  extrusion amount): give it per point for layers that are not flat or not evenly spaced (non-planar printing).
 - To make lines thicker or thinner, change `extrusion_multiplier` (e.g. `1.5` for a 50% wider line).
   It replaces the filament preset's flow ratio, it is not multiplied by it.
 - `retraction`, `z_hop`, `travel_speed` and `travel_path` apply to the travel **after** the Path.
@@ -277,7 +278,7 @@ Pathごとの設定は，そのPathだけ上書きできます．
 wall = gc.Path(x, y, z, print_speed=30, fan_speed=50)
 wall.nozzle_temperature = 220      # 属性として設定することもできる
 ```
-- `print_speed`と`extrusion_multiplier`には，点ごとの値（`x`と同じ長さの配列）も指定できます．点iから点i+1までの区間には値iが使われます．
+- `print_speed`，`extrusion_multiplier`，`layer_height`には，点ごとの値（`x`と同じ長さの配列）も指定できます．点iから点i+1までの区間には値iが使われます．`layer_height`は線の厚み（押出量の計算に使います）で，層が平らでない・間隔が一定でない（non-planar）ときに点ごとに指定します．
 - 線を太く・細くするには`extrusion_multiplier`を変えます（例：`1.5`で線幅1.5倍）．フィラメントのプリセットのflow ratioとは掛け合わされず，置き換わります．
 - `retraction`，`z_hop`，`travel_speed`，`travel_path`は，そのPathの**後**のトラベルに使われます．
 - `travel_path`はそのトラベルの経路で，`gc.Travel`で指定します（樹脂を出さずに通る点の列．Pathと同じ形で作れ，`Transform.move/rotate/scale`も使えます）．

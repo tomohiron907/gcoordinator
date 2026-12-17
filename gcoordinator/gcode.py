@@ -375,8 +375,8 @@ class GCode:
         worst, worst_index = 0.0, None
         for i, s in enumerate(settings):
             # gcoordinator extrudes nozzle_diameter x layer_height per mm of path
-            flow = (float(np.max(s["print_speed"])) * nozzle * s["layer_height"]
-                    * float(np.max(s["extrusion_multiplier"])))
+            flow = float(np.max(np.asarray(s["print_speed"]) * nozzle * np.asarray(s["layer_height"])
+                                * np.asarray(s["extrusion_multiplier"])))
             if flow > worst:
                 worst, worst_index = flow, i
         if worst > limit * 1.001:
@@ -432,7 +432,8 @@ class GCode:
         v = self.resolved.values
         distances = np.linalg.norm(np.diff(path.coords, axis=0), axis=1)
         multipliers = np.broadcast_to(s["extrusion_multiplier"], len(path.x))[:-1]
-        return (4 * v["nozzle_diameter"] * s["layer_height"] * distances
+        heights = np.broadcast_to(s["layer_height"], len(path.x))[:-1]
+        return (4 * v["nozzle_diameter"] * heights * distances
                 / (np.pi * v["filament_diameter"] ** 2) * multipliers)
 
     def _print_path(self, path, s, moves) -> str:

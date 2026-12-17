@@ -164,6 +164,18 @@ class GCodeSettingsTest(MachineTestBase):
         self.assertIn("G1 F600 X", body)     # 10 mm/s
         self.assertNotIn("G1 F12000 X", body)
 
+    def test_per_point_layer_height(self):
+        """The extrusion of each segment follows its layer_height (non-planar layers)."""
+        def extrusion(layer_height):
+            path = cylinder(layers=1)[0]
+            path.layer_height = layer_height
+            gcode = gc.GCode([path], machine=A1_MINI)
+            return gcode._extrusion(path, gcode.path_settings(path))
+        n = len(cylinder(layers=1)[0].x)
+        np.testing.assert_allclose(extrusion(np.full(n, 0.2)), extrusion(0.2))
+        heights = np.linspace(0.1, 0.3, n)
+        np.testing.assert_allclose(extrusion(heights), extrusion(0.2) * heights[:-1] / 0.2)
+
     def test_paths_are_not_modified(self):
         paths = cylinder(layers=2)
         gc.GCode(paths, machine=A1_MINI).save("a.gcode")

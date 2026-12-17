@@ -78,6 +78,8 @@ G-code
 - Safety check: when a point of a path or of a travel is outside the printer's printable area,
   at or below Z 0, or above its printable height, ``gc.PrintableAreaError`` is raised and no
   G-code is written.
+- ``layer_height`` also takes one value per point, like ``print_speed``: the thickness of each part
+  of a line, for layers that are not flat or not evenly spaced (non-planar printing).
 - ``gcode.report()`` returns what would be printed, without writing it: size, layers, time,
   filament, and the problems found (``errors``, ``warnings``), as a JSON-ready dict.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.

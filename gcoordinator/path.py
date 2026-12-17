@@ -17,7 +17,7 @@ from gcoordinator.settings import OBJECT_VALUES, PATH_SETTINGS, SettingsError, c
 
 # settings that also take one value per point (segment i, from point i to
 # point i + 1, uses value i; the last value is not used)
-PER_POINT_SETTINGS = ("print_speed", "extrusion_multiplier")
+PER_POINT_SETTINGS = ("print_speed", "extrusion_multiplier", "layer_height")
 
 # Path settings that have no default: the travel after the path goes through
 # these points, given as a Travel or (x, y, z) sequences
@@ -36,8 +36,10 @@ class Path:
             least 2 points), in mm, relative to the origin (the bed center by
             default).
         **settings: settings for this path only, e.g. print_speed=30.
-            Known names: see gc.Path.SETTINGS. print_speed and
-            extrusion_multiplier also take one value per point. travel_path
+            Known names: see gc.Path.SETTINGS. print_speed,
+            extrusion_multiplier and layer_height also take one value per
+            point (layer_height: the thickness of the line, for layers that
+            are not flat or not evenly spaced). travel_path
             gives the route of the travel after this path: a gc.Travel (or
             (x, y, z) sequences).
 

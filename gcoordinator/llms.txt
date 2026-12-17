@@ -47,7 +47,9 @@ gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
   `z_hop` (bool), `z_hop_distance`, `retraction_minimum_travel`, `travel_path`.
 - Travels shorter than `retraction_minimum_travel` (mm in X/Y, default: the printer's, e.g. 1) are made
   without retraction and z hop, so `retraction=True` can be set for the whole object.
-- `print_speed` and `extrusion_multiplier` may be arrays as long as x (segment i, point i -> i+1, uses value i).
+- `print_speed`, `extrusion_multiplier` and `layer_height` may be arrays as long as x (segment i, point i -> i+1,
+  uses value i). `layer_height` is the thickness of the line (it sets the extrusion amount): give it per point
+  for layers that are not flat or not evenly spaced (non-planar printing).
 - Line width = nozzle diameter; make lines wider/narrower with `extrusion_multiplier` (1.5 = 50% more).
   A Path's `extrusion_multiplier` replaces the filament preset's flow ratio.
 - `retraction`, `z_hop`, `travel_speed`, `travel_path` apply to the travel AFTER the Path.
