@@ -182,6 +182,13 @@ printing order, so non-planar layers are checked the same way as flat ones):
 The thresholds are arguments: `gcode.report(tolerance=0.5, max_bridge=10)`. A warning may be intended
 (a designed bridge, a squished first layer); decide, do not just silence it.
 
+From the command line, `python -m gcoordinator check script.py` runs the script and prints the report
+of every `gc.GCode` it makes (the script need not save it; its own output goes to stderr). `--json`
+prints JSON (`{"ok", "script_error", "gcodes": [report, ...]}`), `--images DIR` also writes the iso, top
+and front images, `--tolerance` / `--max-bridge` are the report thresholds. Exit status 1: errors, or
+the script failed (its traceback is shown). After each change to a script, run it with `--images` and
+look at the images.
+
 Look at the shape: `gc.save_image()` writes a PNG (open it to look at it; it needs no viewer).
 
 ```python

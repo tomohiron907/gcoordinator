@@ -69,6 +69,8 @@ class GCode:
         machine (MachineProfile): the printer.
     """
 
+    _recorder = None
+
     def __init__(self, paths, settings=None, *, machine: str = None, filament: str = None,
                  bed_type: str = None, start_gcode: str = None, end_gcode: str = None) -> None:
         """
@@ -96,6 +98,8 @@ class GCode:
                                 "read a file with open(path).read()")
         self._start_gcode = start_gcode
         self._end_gcode = end_gcode
+        if GCode._recorder is not None:          # python -m gcoordinator check
+            GCode._recorder.append(self)
 
     def __getattr__(self, name):
         _v0.raise_if_removed("GCode", name)

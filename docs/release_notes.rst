@@ -87,6 +87,8 @@ G-code
   its ``layer_height`` is reported. ``gcode.layer_thickness()`` gives the measured thickness.
 - ``gc.save_image(paths, "check.png", view="iso")`` writes a PNG of the lines without a viewer
   (views ``top``, ``front``, ``side`` with a grid in mm; ``z=(low, high)`` for some heights only).
+- ``python -m gcoordinator check script.py`` runs a script and prints the report of every GCode it
+  makes (``--json``, ``--images DIR``); the exit status is 1 on errors.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
 
 Package

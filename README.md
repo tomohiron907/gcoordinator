@@ -12,6 +12,8 @@ To have a coding agent use it, add this line to your project's `AGENTS.md` or `C
 
 ```
 Before writing code with gcoordinator, run `python -m gcoordinator guide` and follow it.
+After changing a script, run `python -m gcoordinator check script.py --images check/`,
+read the report and look at the images before printing.
 ```
 
 # Installation
@@ -151,6 +153,10 @@ to what is under it than its `layer_height`), and `volumetric_speed`.
 lines (`view="top"`, `"front"`, `"side"` with a grid in mm; `z=(1.0, 1.2)` for some heights only),
 to check the shape, or to let a coding agent look at it.
 
+**From the command line:** `python -m gcoordinator check script.py` runs the script and prints the
+report of every `gc.GCode` it makes (`--json` for JSON, `--images DIR` to also write images; exit
+status 1 when there are errors or the script fails).
+
 **Bambu Lab printers:** a name ending in `.gcode.3mf` writes a Bambu Lab print file, to send
 wirelessly with Bambu Connect instead of copying G-code to an SD card:
 ```python
@@ -231,6 +237,8 @@ AIのコーディングエージェント向けに，API全体を1ページに�
 
 ```
 Before writing code with gcoordinator, run `python -m gcoordinator guide` and follow it.
+After changing a script, run `python -m gcoordinator check script.py --images check/`,
+read the report and look at the images before printing.
 ```
 
 # インストール
@@ -349,6 +357,8 @@ print(r["size"], r["time"], r["filament_g"], r["warnings"])
 `gcode.layer_thickness()`は各点で測った厚みを返します．non-planarの層の`layer_height`にそのまま使えます．
 
 **ビューアなしで画像に：** `gc.save_image(paths, "check.png", view="iso")`は線をPNGに描き出します（`view="top"`，`"front"`，`"side"`ではmmのグリッド付き．`z=(1.0, 1.2)`で一部の高さだけ）．形の確認や，コーディングエージェントに見てもらうのに使えます．
+
+**コマンドラインから：** `python -m gcoordinator check script.py`はスクリプトを実行し，その中で作られた`gc.GCode`ごとにreportを表示します（`--json`でJSON，`--images DIR`で画像も保存．エラーがあるかスクリプトが失敗すると終了ステータス1）．
 
 **Bambu Labのプリンタ：** 名前を`.gcode.3mf`で終えると，Bambu Labの印刷ファイルを書き出します．SDカードにG-codeを入れる代わりに，Bambu Connectで無線で送れます．
 ```python
