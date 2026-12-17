@@ -72,8 +72,8 @@ G-code
   ``(x, y, z)`` still works). The heights of a travel_path are used as they are: no z hop is
   added. ``Transform.move/rotate/scale`` take a Travel and move a Path's travel_path with it.
 - Renamed (the 0.x names still work, with a FutureWarning): ``infill_distance`` is now ``spacing``,
-  ``value`` (gyroid, schwartz_p) ``iso_level``, ``Infill.custom_implicit(equation_fn, resolution)``
-  ``Infill.implicit(f, grid_step)``, and ``Path.start_coord`` / ``end_coord`` ``start`` / ``end``.
+  ``value`` (gyroid, schwartz_p) is ``iso_level``, ``Infill.custom_implicit(equation_fn, resolution)``
+  is ``Infill.implicit(f, grid_step)``, and ``Path.start_coord`` / ``end_coord`` are ``start`` / ``end``.
 - Infill lines are printed in alternating directions (``gc.sort_paths(paths, allow_reverse=True)``),
   so the travels between them are short.
 - ``retraction_minimum_travel``: travels shorter than this (default: the printer's, e.g. 1 mm)

@@ -1,1118 +1,604 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2023, Tomohiro TANIGUCHI
-# This file is distributed under the same license as the gcoordinator
-# package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gcoordinator \n"
+"Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-12-01 13:32+0900\n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: ../../gcoordinator.rst:2
-msgid "gcoordinator package"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:2
+msgid "API reference"
+msgstr "APIリファレンス"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:4
+msgid "Everything is used as ``import gcoordinator as gc``: ``gc.Path``, ``gc.GCode``, ..."
+msgstr "どれも\\ ``import gcoordinator as gc``\\ として，\\ ``gc.Path``\\ ，\\ ``gc.GCode``\\ のように使います．説明（docstring）は英語のままです．"
+
+#: gcoordinator:1 of
+msgid "gcoordinator: write 3D printing paths in Python and turn them into G-code."
 msgstr ""
 
-#: ../../gcoordinator.rst:5
-msgid "Submodules"
+#: gcoordinator:3 of
+msgid "The whole API, its rules and common mistakes are in one page: gc.guide() prints it (also: python -m gcoordinator guide). Coding agents: read it before writing code; the source does not need to be read."
 msgstr ""
 
-#: ../../gcoordinator.rst:8
-msgid "gcoordinator.gcode\\_generator module"
+#: gcoordinator:7 gcoordinator.infill.Infill.implicit:12 of
+msgid "Example::"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode:1 gcoordinator.path_generator.Path:1
-#: gcoordinator.path_generator.PathList:1
-#: gcoordinator.path_transformer.Transform:1 gcoordinator.plot_3d.Plot3D:1 of
-msgid "Bases: :py:class:`object`"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:9
+msgid "Paths"
+msgstr "Path"
+
+#: gcoordinator.path.Path:1 of
+msgid "A polyline in 3D space, printed from its first point to its last."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode:1 of
-msgid "Represents a G-code generator for 3D printing."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:5 of
-msgid "A list of `Path` objects representing the paths to be printed."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode gcoordinator.path_generator.PathList
-#: gcoordinator.plot_3d.Plot3D of
-msgid "type"
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:7 gcoordinator.path_generator.PathList:8
-#: of
-msgid "list"
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:11 of
-msgid "The path to the settings pickle file."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:13 gcoordinator.gcode_generator.GCode:31
-#: gcoordinator.gcode_generator.GCode:37 gcoordinator.gcode_generator.GCode:43
-#: gcoordinator.gcode_generator.GCode:49 gcoordinator.path_generator.Path:-1 of
-msgid "str"
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:17 of
-msgid "A dictionary containing the default settings."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:19 of
-msgid "dict"
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:23 of
-msgid "The file object for the generated G-code."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:25 of
-msgid "file object"
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:29 of
-msgid "The path to the file containing the start G-code."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:35 of
-msgid "The text of the start G-code."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:41 of
-msgid "The path to the file containing the end G-code."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:47 of
-msgid "The text of the end G-code."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:53 of
-msgid ""
-"list) -> None: Initializes a new `GCode` object with the given "
-"`full_object`."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:57 of
-msgid ""
-"str) -> None: Saves the generated G-code to a file at the specified file "
-"path."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:61 of
-msgid "Generates G-code instructions for the full object."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:65 of
-msgid "Path) -> None: Generates G-code instructions for printing a given path."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:69 of
-msgid ""
-"Path, next_path:Path) -> None: Generates G-code instructions for "
-"traveling from the end of `curr_path` to the start of `next_path`."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:73 of
-msgid ""
-"Path) -> None: Generates G-code instructions for traveling to the first "
-"point of the first path in the full object."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:77 of
-msgid "Generates G-code commands to set the initial printer settings."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:81 of
-msgid "Generate G-code commands to apply the settings of the given `path` object."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:85
-#: gcoordinator.gcode_generator.GCode.start_gcode:1 of
-msgid "Sets the path to the start G-code file."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:89
-#: gcoordinator.gcode_generator.GCode.end_gcode:1 of
-msgid "Sets the file path for the end G-code script."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode:93 of
-msgid "Applies the default settings to the given `full_object`."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances:1 of
-msgid "Applies default settings to instances of a given object."
-msgstr ""
-
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances
-#: gcoordinator.gcode_generator.GCode.apply_path_settings
-#: gcoordinator.gcode_generator.GCode.end_gcode
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator
-#: gcoordinator.gcode_generator.GCode.print_path
-#: gcoordinator.gcode_generator.GCode.save
-#: gcoordinator.gcode_generator.GCode.start_gcode
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point
-#: gcoordinator.gui_export.gui_export
-#: gcoordinator.infill_generator.gyroid_infill
-#: gcoordinator.infill_generator.line_infill
-#: gcoordinator.path_generator.Path.apply_optional_settings
-#: gcoordinator.path_generator.PathList.sort_paths
-#: gcoordinator.path_transformer.Transform.move
-#: gcoordinator.path_transformer.Transform.move_path
-#: gcoordinator.path_transformer.Transform.move_pathlist
-#: gcoordinator.path_transformer.Transform.offset
-#: gcoordinator.path_transformer.Transform.rotate_xy
-#: gcoordinator.path_transformer.Transform.stretch
-#: gcoordinator.plot_3d.Plot3D.show gcoordinator.plot_3d.show
-#: gcoordinator.settings.load_settings of
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst
+#: gcoordinator.infill.Infill.implicit gcoordinator.path.Travel of
 msgid "Parameters"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances:3 of
-msgid "A list of instances of the object to apply default settings to."
+#: gcoordinator.path.Path:3 gcoordinator.path.Path:6 gcoordinator.path.Path:9
+#: of
+msgid "coordinates of the points (sequences of the same length, at least 2 points), in mm, relative to the origin (the bed center by default)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances:5 of
-msgid "A dictionary of default settings to apply to the instances."
+#: gcoordinator.path.Path:12 of
+msgid "settings for this path only, e.g. print_speed=30. Known names: see gc.Path.SETTINGS. print_speed, extrusion_multiplier and layer_height also take one value per point (layer_height: the thickness of the line, for layers that are not flat or not evenly spaced). travel_path gives the route of the travel after this path: a gc.Travel (or (x, y, z) sequences)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances
-#: gcoordinator.gcode_generator.GCode.apply_path_settings
-#: gcoordinator.gcode_generator.GCode.end_gcode
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator
-#: gcoordinator.gcode_generator.GCode.generate_gcode
-#: gcoordinator.gcode_generator.GCode.print_path
-#: gcoordinator.gcode_generator.GCode.save
-#: gcoordinator.gcode_generator.GCode.set_initial_settings
-#: gcoordinator.gcode_generator.GCode.start_gcode
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point
-#: gcoordinator.gui_export.gui_export
-#: gcoordinator.infill_generator.gyroid_infill
-#: gcoordinator.infill_generator.line_infill
-#: gcoordinator.path_generator.Path.apply_optional_settings
-#: gcoordinator.path_generator.PathList.sort_paths
-#: gcoordinator.path_transformer.Transform.move
-#: gcoordinator.path_transformer.Transform.move_path
-#: gcoordinator.path_transformer.Transform.move_pathlist
-#: gcoordinator.path_transformer.Transform.offset
-#: gcoordinator.path_transformer.Transform.rotate_xy
-#: gcoordinator.path_transformer.Transform.stretch
-#: gcoordinator.plot_3d.Plot3D.generate_window gcoordinator.plot_3d.show
-#: gcoordinator.settings.load_settings of
+#: gcoordinator.path.Path:20 of
+msgid "Settings can also be set and read as attributes (wall.print_speed = 30); a setting the path does not give reads None. path.settings holds the settings the path gives."
+msgstr ""
+
+#: gcoordinator.path.Path:26 of
+msgid "(n, 3) array of the points."
+msgstr ""
+
+#: gcoordinator.path.Path:30 of
+msgid "the first and the last point ((3,) arrays)."
+msgstr ""
+
+#: gcoordinator.path.Path:34 of
+msgid "the mean of the points."
+msgstr ""
+
+#: gcoordinator.path.Travel:1 of
+msgid "The route of a travel: points the nozzle moves through without printing. Set it as the travel_path of a Path; the travel after that Path goes through these points, then to the start of the next Path::"
+msgstr ""
+
+#: gcoordinator.path.Travel:8 gcoordinator.path.Travel:11
+#: gcoordinator.path.Travel:14 of
+msgid "coordinates of the points (sequences of the same length, at least 1 point), in mm, like a Path's. The heights are used as they are: no z hop is added on a travel with a travel_path."
+msgstr ""
+
+#: gcoordinator.path.Travel:18 of
+msgid "gc.Transform's move, rotate and scale take Travels too. A Travel is not printed: it does not go in the list of Paths."
+msgstr ""
+
+#: gcoordinator.path.sort_paths:1 of
+msgid "The paths in nearest neighbor order: starting with the first, each next path is the one whose start is closest to the end of the previous one."
+msgstr ""
+
+#: gcoordinator.path.sort_paths:4 gcoordinator.transform.Transform.move:3
+#: gcoordinator.transform.Transform.offset:6
+#: gcoordinator.transform.Transform.rotate:3
+#: gcoordinator.transform.Transform.scale:3 of
+msgid "a Path or (nested) list of Paths."
+msgstr ""
+
+#: gcoordinator.path.sort_paths:5 of
+msgid "also print a path backwards (end first) when its end is closer, as for infill lines; such a path is a new, reversed Path."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst
+#: gcoordinator.infill.Infill.implicit of
 msgid "Returns"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_defaults_to_instances:8
-#: gcoordinator.gcode_generator.GCode.end_gcode:6
-#: gcoordinator.gcode_generator.GCode.generate_gcode:4
-#: gcoordinator.gcode_generator.GCode.print_path:6
-#: gcoordinator.gcode_generator.GCode.start_gcode:6
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path:8
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point:6
-#: gcoordinator.gui_export.gui_export:8
-#: gcoordinator.path_generator.Path.apply_optional_settings:8
-#: gcoordinator.path_generator.PathList.sort_paths:5
-#: gcoordinator.plot_3d.Plot3D.generate_window:3
-#: gcoordinator.settings.load_settings:8 of
-msgid "None"
+#: gcoordinator.path.sort_paths:9 of
+msgid "list of Path (the same Path objects, reordered)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_path_settings:1 of
-msgid ""
-"Generate G-code commands to apply the settings of the given `path` "
-"object. The method returns a string containing the G-code commands that "
-"should be sent to the printer to apply the settings of the path."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:19
+msgid "Infill"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_path_settings:5 of
-msgid "a `Path` object containing the settings to apply."
+#: gcoordinator.infill.Infill:1 of
+msgid "Infill patterns (see the module docstring)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_path_settings:7 of
-msgid "a string containing the G-code commands to apply the settings."
+#: gcoordinator.infill.Infill:3 of
+msgid "infill = gc.Infill.gyroid(wall, spacing=2) infill = gc.Infill.line([outer, hole], spacing=2, angle=np.pi / 4)"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.apply_path_settings
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator
-#: gcoordinator.gcode_generator.GCode.set_initial_settings
-#: gcoordinator.infill_generator.gyroid_infill
-#: gcoordinator.infill_generator.line_infill
-#: gcoordinator.path_transformer.Transform.move
-#: gcoordinator.path_transformer.Transform.move_path
-#: gcoordinator.path_transformer.Transform.move_pathlist
-#: gcoordinator.path_transformer.Transform.offset
-#: gcoordinator.path_transformer.Transform.rotate_xy
-#: gcoordinator.path_transformer.Transform.stretch of
+#: gcoordinator.infill.Infill.gyroid:1 of
+msgid "Gyroid (TPMS) infill; the pattern changes with the layer height."
+msgstr ""
+
+#: gcoordinator.infill.Infill.grid:3 gcoordinator.infill.Infill.gyroid:3
+#: gcoordinator.infill.Infill.implicit:3 gcoordinator.infill.Infill.line:3
+#: gcoordinator.infill.Infill.schwartz_p:3
+#: gcoordinator.infill.Infill.triangle:3 of
+msgid "a Path or list of Paths (the region; inner paths are holes)."
+msgstr ""
+
+#: gcoordinator.infill.Infill.gyroid:4 of
+msgid "spacing of the gyroid surfaces in mm."
+msgstr ""
+
+#: gcoordinator.infill.Infill.gyroid:6 of
+msgid "shifts the surface (between -1 and 1); 0 gives the mid-surface."
+msgstr ""
+
+#: gcoordinator.infill.Infill.gyroid:8 of
+msgid "Path settings for every infill Path (print_speed=60, ...)."
+msgstr ""
+
+#: gcoordinator.infill.Infill.gyroid:10 gcoordinator.infill.Infill.implicit:10
+#: gcoordinator.infill.Infill.schwartz_p:10 of
+msgid "list of Path, in nearest neighbor order."
+msgstr ""
+
+#: gcoordinator.infill.Infill.schwartz_p:1 of
+msgid "Schwartz P (TPMS) infill; the pattern changes with the layer height."
+msgstr ""
+
+#: gcoordinator.infill.Infill.schwartz_p:4 of
+msgid "period of the surface in mm."
+msgstr ""
+
+#: gcoordinator.infill.Infill.schwartz_p:6 of
+msgid "shifts the surface (between -3 and 3); 0 gives the mid-surface."
+msgstr ""
+
+#: gcoordinator.infill.Infill.grid:6 gcoordinator.infill.Infill.implicit:8
+#: gcoordinator.infill.Infill.line:8 gcoordinator.infill.Infill.schwartz_p:8
+#: gcoordinator.infill.Infill.triangle:6 of
+msgid "Path settings for every infill Path."
+msgstr ""
+
+#: gcoordinator.infill.Infill.implicit:1 of
+msgid "Infill along the zero contour of a function of your own."
+msgstr ""
+
+#: gcoordinator.infill.Infill.implicit:4 of
+msgid "f(X, Y, z) -> array of X's shape, where X, Y are meshgrid arrays and z is the layer height; the infill follows f = 0."
+msgstr ""
+
+#: gcoordinator.infill.Infill.implicit:6 of
+msgid "grid step in mm (smaller: finer and slower)."
+msgstr ""
+
+#: gcoordinator.infill.Infill.line:1 of
+msgid "Parallel lines."
+msgstr ""
+
+#: gcoordinator.infill.Infill.grid:4 gcoordinator.infill.Infill.line:4 of
+msgid "spacing of the lines in mm."
+msgstr ""
+
+#: gcoordinator.infill.Infill.line:6 of
+msgid "direction of the lines from the X axis, in radians."
+msgstr ""
+
+#: gcoordinator.infill.Infill.grid:8 gcoordinator.infill.Infill.line:10
+#: gcoordinator.infill.Infill.triangle:8 of
+msgid "list of 2-point Paths, in nearest neighbor order."
+msgstr ""
+
+#: gcoordinator.infill.Infill.grid:1 of
+msgid "Lines along X and along Y."
+msgstr ""
+
+#: gcoordinator.infill.Infill.triangle:1 of
+msgid "Lines at 0, 60 and 120 degrees (a triangular grid)."
+msgstr ""
+
+#: gcoordinator.infill.Infill.triangle:4 of
+msgid "spacing of the lines of each direction in mm."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:25
+msgid "Transform"
+msgstr ""
+
+#: gcoordinator.transform.Transform:1 of
+msgid "Transformations of Paths (see the module docstring)."
+msgstr ""
+
+#: gcoordinator.transform.Transform.move:1 of
+msgid "Translate."
+msgstr ""
+
+#: gcoordinator.transform.Transform.move:4
+#: gcoordinator.transform.Transform.move:6
+#: gcoordinator.transform.Transform.move:8 of
+msgid "the translation in mm."
+msgstr ""
+
+#: gcoordinator.transform.Transform.move:11 of
+msgid "the moved Path(s), in the same shape as paths."
+msgstr ""
+
+#: gcoordinator.transform.Transform.rotate:1 of
+msgid "Rotate around a vertical axis (in the XY plane), counterclockwise."
+msgstr ""
+
+#: gcoordinator.transform.Transform.rotate:4 of
+msgid "the angle in radians (positive: counterclockwise)."
+msgstr ""
+
+#: gcoordinator.transform.Transform.rotate:6 of
+msgid "the XY point to rotate around; default: the origin."
+msgstr ""
+
+#: gcoordinator.transform.Transform.rotate:9 of
+msgid "the rotated Path(s), in the same shape as paths."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:1 of
+msgid "Scale in X, Y (and optionally Z) around a point."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:4 of
+msgid "the X scale factor."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:6 of
+msgid "the Y scale factor; default: sx."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:8 of
+msgid "the Z scale factor; default 1 (the layers stay where they are)."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:10 of
+msgid "the XY point that stays in place; default: the origin."
+msgstr ""
+
+#: gcoordinator.transform.Transform.scale:13 of
+msgid "the scaled Path(s), in the same shape as paths."
+msgstr ""
+
+#: gcoordinator.transform.Transform.offset:1 of
+msgid "Offset each Path in the XY plane by distance (mm). A closed path (its first and last points are the same) grows with a positive distance and shrinks with a negative one, whichever way its points go. An open path moves to the right of its direction of travel with a positive distance."
+msgstr ""
+
+#: gcoordinator.transform.Transform.offset:7 of
+msgid "the offset in mm."
+msgstr ""
+
+#: gcoordinator.transform.Transform.offset:10 of
+msgid "the offset Path(s), in the same shape as paths."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:31
+msgid "G-code"
+msgstr ""
+
+#: gcoordinator.gcode.GCode:1 of
+msgid "G-code of a printed object for one printer::"
+msgstr ""
+
+#: gcoordinator.gcode.GCode:9 of
+msgid "the Paths to print, in order (the user's Paths, not modified)."
+msgstr ""
+
+#: gcoordinator.gcode.GCode gcoordinator.settings.ResolvedSettings of
+msgid "type"
+msgstr ""
+
+#: gcoordinator.gcode.GCode:11 of
+msgid "list"
+msgstr ""
+
+#: gcoordinator.gcode.GCode:15 of
+msgid "the settings in effect (resolved.show() lists them)."
+msgstr ""
+
+#: gcoordinator.gcode.GCode:17 gcoordinator.settings.resolve_settings:11 of
+msgid "ResolvedSettings"
+msgstr ""
+
+#: gcoordinator.gcode.GCode:21 gcoordinator.settings.ResolvedSettings:5 of
+msgid "the printer."
+msgstr ""
+
+#: gcoordinator.gcode.GCode:23 gcoordinator.settings.ResolvedSettings:7 of
+msgid "MachineProfile"
+msgstr ""
+
+#: gcoordinator.gcode.GCode.to_string:1 of
+msgid "The G-code."
+msgstr ""
+
+#: gcoordinator.gcode.GCode.save:1 of
+msgid "Write the G-code to file_path."
+msgstr ""
+
+#: gcoordinator.gcode.GCode.save:3 of
+msgid "A name ending in \".gcode.3mf\" writes a Bambu Lab print file (Bambu Lab printers only): the G-code with layer and progress information for the printer's screen, packed with the printer, filament and a preview image, to send with Bambu Connect or to open in Bambu Studio."
+msgstr ""
+
+#: gcoordinator.gcode.GCode.report:1 of
+msgid "What the G-code would print, as a dict (JSON-ready), without writing it: size, layers, time, filament, and the problems found. Check it after building a GCode, e.g. assert the size is the one intended::"
+msgstr ""
+
+#: gcoordinator.gcode.GCode.report:8 of
+msgid "The lines are measured against what is printed before them (in printing order, not by flat layers, so non-planar prints are checked too), see layer_thickness(). Warnings: \"collision\" (a line lower than material printed before it), \"unsupported\" (nothing under a line for more than max_bridge mm), \"layer_too_thick\" / \"layer_too_thin\" (a line farther from / closer to the material under it than its layer_height allows, by more than thickness_tolerance: 0.5 = 50%), \"volumetric_speed\" (more flow than the filament allows)."
+msgstr ""
+
+#: gcoordinator.gcode.GCode.report:16 of
+#, python-brace-format
+msgid "Keys: \"schema\" (1: the version of this format), \"gcoordinator\" (version), \"machine\", \"filament\", \"paths\", \"points\", \"layers\", \"size\" ([x, y, z] in mm), \"bbox\" ({\"min\", \"max\"}: [x, y, z], object coordinates), \"time_s\", \"time\" (text), \"filament_mm\", \"filament_g\", \"errors\" (G-code is not written: save() raises), \"warnings\" (it prints, maybe badly), and \"ok\" (no errors). Each error / warning is {\"code\", \"message\", \"count\", \"path\", \"point\"} (path / point: an index, or None) and, for the line thickness warnings, \"length_mm\", \"thickness\", \"layer_height\", \"paths\"."
+msgstr ""
+
+#: gcoordinator.gcode.GCode.layer_thickness:1 of
+msgid "For each Path (in self.paths order), an array with the thickness at each point: its height above the material printed before it under the nozzle, or above the bed. For flat layers it is the spacing of the layers. For non-planar layers, set it as the layer_height (the extrusion amount)::"
+msgstr ""
+
+#: gcoordinator.gcode.GCode.path_settings:1 of
+msgid "Every setting in effect for a path: its own settings, then the defaults."
+msgstr ""
+
+#: gcoordinator.gcode.PrintableAreaError:1 of
+msgid "The G-code would move the nozzle outside the printer's printable volume."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:39
+msgid "Images and preview"
+msgstr "画像とプレビュー"
+
+#: gcoordinator.image.save_image:1 of
+msgid "Save a PNG image of the printed lines, to check the shape without a viewer (a coding agent can open the file and look at it)."
+msgstr ""
+
+#: gcoordinator.image.save_image:4 of
+msgid "a Path, a (nested) list of Paths, or a GCode (its paths)."
+msgstr ""
+
+#: gcoordinator.image.save_image:5 of
+msgid "the .png file to write."
+msgstr ""
+
+#: gcoordinator.image.save_image:7 of
+msgid "\"iso\" (from the front right and above), \"top\" (from above: x right, y up), \"front\" (from -y: x right, z up) or \"side\" (from +x: y right, z up)."
+msgstr ""
+
+#: gcoordinator.image.save_image:11 of
+msgid "width and height in pixels."
+msgstr ""
+
+#: gcoordinator.image.save_image:13 of
+msgid "(low, high): only the lines between these heights, e.g. one layer: view=\"top\", z_range=(1.0, 1.2)."
+msgstr ""
+
+#: gcoordinator.image.save_image:16 of
+msgid "'#RRGGBB' of the lines (lit from the upper left, a little darker lower down)."
+msgstr ""
+
+#: gcoordinator.image.save_image:18 of
+msgid "'#RRGGBB', or None for transparent."
+msgstr ""
+
+#: gcoordinator.image.save_image:20 of
+msgid "grid lines in the top / front / side views, every 1 mm (drawing up to 20 mm wide), 10 mm (up to 200 mm) or 50 mm, and the bed (z = 0) as a darker line in the front / side views."
+msgstr ""
+
+#: gcoordinator.image.save_image:25 of
+#, python-brace-format
+msgid "{\"file\", \"view\", \"mm_per_pixel\", \"grid_mm\" (None without a grid)}."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst
 msgid "Return type"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.end_gcode:3 of
-msgid "The file path for the end G-code script."
+#: gcoordinator.preview.preview:1 of
+msgid "Displays the computation result of the given object."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator:1 of
-msgid "Calculates the extrusion required for a given path."
+#: gcoordinator.preview.preview:3 of
+msgid "The destination is chosen automatically:"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator:3 of
-msgid "The path for which to calculate the extrusion."
+#: gcoordinator.preview.preview:5 of
+msgid "When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the MessagePack preview data and a pickle of paths are written to those paths. The G-coordinator desktop app sets both."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator:6 of
-msgid "An array of extrusion values, one for each segment of the path."
+#: gcoordinator.preview.preview:8 of
+msgid "Otherwise the MessagePack data is POSTed to the local HTTP server of the gcoordinator VSCode extension."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.extrusion_calculator
-#: gcoordinator.gcode_generator.GCode.print_path
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point
-#: gcoordinator.infill_generator.gyroid_infill
-#: gcoordinator.infill_generator.line_infill
-#: gcoordinator.settings.load_settings of
+#: gcoordinator.preview.preview:11 of
+msgid "The same call therefore works with both frontends."
+msgstr ""
+
+#: gcoordinator.preview.preview:13 of
+msgid "A Path or a (nested) list of Paths."
+msgstr ""
+
+#: gcoordinator.preview.preview:14 of
+msgid "The port number the VSCode extension is listening on (default: 5163)."
+msgstr ""
+
+#: gcoordinator.preview.preview:16 of
+msgid "None"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:46
+msgid "Settings"
+msgstr "設定"
+
+#: gcoordinator.settings.Settings:1 of
+msgid "Print settings: the printer, filament and bed type, and values that differ from the presets. Settings are immutable; use updated() for a changed copy::"
+msgstr ""
+
+#: gcoordinator.settings.Settings.load:1 of
+msgid "Read a settings JSON file."
+msgstr ""
+
+#: gcoordinator.settings.Settings.updated:1 of
+msgid "A copy with the given values changed (None removes a value)."
+msgstr ""
+
+#: gcoordinator.settings.resolve_settings:1 of
+msgid "Resolve the settings in effect."
+msgstr ""
+
+#: gcoordinator.settings.resolve_settings:3 of
+msgid "a Settings, a dict, a settings JSON file path, or None."
+msgstr ""
+
+#: gcoordinator.settings.resolve_settings:4
+#: gcoordinator.settings.resolve_settings:6
+#: gcoordinator.settings.resolve_settings:8 of
+msgid "override those of `settings`."
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst
 msgid "Raises"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.generate_gcode:1 of
-msgid ""
-"Generates G-code instructions for the full object by iterating over its "
-"paths and calling the `apply_path_settings` and `print_path` methods for "
-"each path."
+#: gcoordinator.settings.resolve_settings:13 of
+msgid "invalid settings, or no printer."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.print_path:1 of
-msgid "Generates G-code instructions for printing a given path."
+#: gcoordinator.settings.resolve_settings:14 of
+msgid "unknown printer or filament."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.print_path:3 of
-msgid "The path to print."
+#: gcoordinator.settings.ResolvedSettings:1 of
+msgid "The values in effect, with where each came from."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.save:1 of
-msgid "Saves the generated G-code to a file at the specified file path."
+#: gcoordinator.settings.ResolvedSettings:11 of
+msgid "the filament preset (full OrcaSlicer name)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.save:3 of
-msgid "The path to the file where the G-code will be saved."
+#: gcoordinator.settings.ResolvedSettings:13 of
+msgid "str | None"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.save:6 gcoordinator.plot_3d.show:6 of
-msgid "None."
+#: gcoordinator.settings.ResolvedSettings:17 of
+msgid "the filament preset values."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.set_initial_settings:1 of
-msgid ""
-"Generates G-code commands to set the initial printer settings, such as "
-"bed and nozzle temperature, extrusion mode, and fan speed, based on the "
-"values defined in the `print_settings` module."
+#: gcoordinator.settings.ResolvedSettings:19
+#: gcoordinator.settings.ResolvedSettings:32
+#: gcoordinator.settings.ResolvedSettings:38
+#: gcoordinator.settings.ResolvedSettings:44 of
+msgid "dict"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.set_initial_settings:4 of
-msgid ""
-"A string containing the G-code commands to set the initial printer "
-"settings."
+#: gcoordinator.settings.ResolvedSettings:23 of
+msgid "OrcaSlicer bed type name."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.start_gcode:3 of
-msgid "The path to the start G-code file."
+#: gcoordinator.settings.ResolvedSettings:25 of
+msgid "str"
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path:1 of
-msgid ""
-"Generates G-code instructions for traveling from the end of `curr_path` "
-"to the start of `next_path`."
+#: gcoordinator.settings.ResolvedSettings:29 of
+msgid "the values in effect: the Path defaults (PATH_SETTINGS) and the values of the whole object (OBJECT_VALUES)."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path:3 of
-msgid "The path to travel from."
+#: gcoordinator.settings.ResolvedSettings:36 of
+msgid "for each key of values: \"settings\", \"machine preset\", ..."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.travel_from_path_to_path:5 of
-msgid "The path to travel to."
+#: gcoordinator.settings.ResolvedSettings:42 of
+msgid "the preset's value of a key, where there is one."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point:1 of
-msgid ""
-"Generates G-code instructions for traveling to the first point of the "
-"first path in the full object."
+#: gcoordinator.settings.ResolvedSettings:48 of
+msgid "the filament's limit in mm³/s."
 msgstr ""
 
-#: gcoordinator.gcode_generator.GCode.travel_to_first_point:3 of
-msgid "The first path in the full object."
+#: gcoordinator.settings.ResolvedSettings:50 of
+msgid "float | None"
 msgstr ""
 
-#: ../../gcoordinator.rst:16
-msgid "gcoordinator.gui\\_export module"
+#: gcoordinator.settings.ResolvedSettings.show:1 of
+msgid "Print the settings in effect and where each came from."
 msgstr ""
 
-#: gcoordinator.gui_export.gui_export:1 of
-msgid ""
-"Exports the given object to a pickle file. This method is called from the"
-" GUI editor. The generated full_object is saved as a pickle file in the "
-"buffer directory for processing in the G-coordinator (GUI)."
+#: gcoordinator.settings.show_settings:1 of
+msgid "Print the settings in effect and where each value came from (see resolve_settings)."
 msgstr ""
 
-#: gcoordinator.gui_export.gui_export:6 of
-msgid "A list of Path or PathList objects."
+#: gcoordinator.settings.list_bed_types:1 of
+msgid "Bed (plate) type names for the bed_type setting."
 msgstr ""
 
-#: ../../gcoordinator.rst:24
-msgid "gcoordinator.infill\\_generator module"
+#: gcoordinator.settings.SettingsError:1 of
+msgid "Raised for an invalid settings value or settings file."
 msgstr ""
 
-#: gcoordinator.infill_generator:1 of
-msgid ""
-"This module provides functions for generating infill paths for 3D "
-"printing. BUT, the algorithm is not optimized yet. It takes a long time "
-"to generate infill paths and file size is large. so, I am planning to "
-"make a new algorithm for infill generation."
-msgstr ""
-
-#: gcoordinator.infill_generator:5 of
-msgid ""
-"Functions: - gyroid_infill: Generates a gyroid infill pattern for a given"
-" path or path list. - line_infill: Generates a line infill pattern for a "
-"given path or path list."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:1 of
-msgid "Generates a gyroid infill pattern for a given path."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:3
-#: gcoordinator.infill_generator.line_infill:3 of
-msgid "The path to generate the infill pattern for."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:5 of
-msgid "The distance between the gyroid surfaces."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:7 of
-msgid "The value to subtract from the gyroid equation."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:10 of
-msgid "A PathList object containing the generated infill pattern."
-msgstr ""
-
-#: gcoordinator.infill_generator.gyroid_infill:13 of
-msgid "If path is not a Path or PathList object."
-msgstr ""
-
-#: gcoordinator.infill_generator.line_infill:1 of
-msgid "Generates a line infill pattern for a given path."
-msgstr ""
-
-#: gcoordinator.infill_generator.line_infill:5 of
-msgid "The distance between the lines in the infill pattern. Defaults to 1."
-msgstr ""
-
-#: gcoordinator.infill_generator.line_infill:7 of
-msgid "The angle of the infill pattern in radians. Defaults to np.pi/4."
-msgstr ""
-
-#: gcoordinator.infill_generator.line_infill:10 of
-msgid "A PathList object containing the infill pattern."
-msgstr ""
-
-#: gcoordinator.infill_generator.line_infill:13 of
-msgid "If the path argument is not a Path or PathList object."
-msgstr ""
-
-#: ../../gcoordinator.rst:32
-msgid "gcoordinator.path\\_generator module"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:1 of
-msgid "A class representing a path in 3D space."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:4 of
-msgid "Attributes:"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:5 of
-msgid "x"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:-1 of
-msgid "numpy.ndarray"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:6 of
-msgid "The x-coordinates of the path points."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:7 of
-msgid "y"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:8 of
-msgid "The y-coordinates of the path points."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:9 of
-msgid "z"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:10 of
-msgid "The z-coordinates of the path points."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:11 of
-msgid "rot"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:12 of
-msgid "The rotation at each point in the path, in radians."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:13 of
-msgid "tilt"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:14 of
-msgid "The tilt at each point in the path, in radians."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:16 of
-msgid "kinematics"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:16 of
-msgid ""
-"The kinematics of the printer. One of 'Cartesian', 'BedRotate', "
-"'BedTiltBC', or 'NozzleTilt'."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:18 of
-msgid "coords"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:19 of
-msgid ""
-"A 2D array of shape (n_points, 3) containing the (x, y, z) coordinates of"
-" the path points."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:20 of
-msgid "norms"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:21 of
-msgid ""
-"A 2D array of shape (n_points, 3) containing the (x, y, z) components of "
-"the normals at each point in the path."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:22 of
-msgid "center"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:23 of
-msgid "The center of the path, calculated as the mean of the path points."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:24 of
-msgid "start_coord"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:25 of
-msgid "The coordinates of the first point in the path."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:27 of
-msgid "end_coord"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:27 of
-msgid "The coordinates of the last point in the path."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:29 of
-msgid "nozzle_diameter"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:-1 of
-msgid "float"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:30 of
-msgid "The diameter of the printer nozzle, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:31 of
-msgid "filament_diameter"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:32 of
-msgid "The diameter of the printer filament, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:33 of
-msgid "layer_height"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:34 of
-msgid "The height of each printed layer, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:35 of
-msgid "print_speed"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:36 of
-msgid ""
-"The speed at which the printer extrudes filament, in millimeters per "
-"second."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:37 of
-msgid "travel_speed"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:38 of
-msgid ""
-"The speed at which the printer moves between points, in millimeters per "
-"second."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:39 of
-msgid "x_origin"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:40 of
-msgid ""
-"The x-coordinate of the origin of the printer's coordinate system, in "
-"millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:41 of
-msgid "y_origin"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:42 of
-msgid ""
-"The y-coordinate of the origin of the printer's coordinate system, in "
-"millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:43 of
-msgid "fan_speed"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:44 of
-msgid ""
-"The speed of the printer's cooling fan, as a percentage of its maximum "
-"speed."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:45 of
-msgid "nozzle_temperature"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:46 of
-msgid "The temperature of the printer nozzle, in degrees Celsius."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:47 of
-msgid "bed_temperature"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:48 of
-msgid "The temperature of the printer bed, in degrees Celsius."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:49 of
-msgid "retraction"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:-1 of
-msgid "bool"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:50 of
-msgid "Whether to retract the filament between moves."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:51 of
-msgid "retraction_distance"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:52 of
-msgid "The distance by which to retract the filament, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:53 of
-msgid "unretraction_distance"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:54 of
-msgid "The distance by which to unretract the filament, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:55 of
-msgid "z_hop"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:56 of
-msgid "Whether to perform a Z-hop between moves."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:57 of
-msgid "z_hop_distance"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:58 of
-msgid "The distance by which to Z-hop, in millimeters."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:60 of
-msgid "extrusion_multiplier"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:60 of
-msgid ""
-"A multiplier for the amount of filament extruded, used to adjust for "
-"filament diameter variations."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:63 of
-msgid "Methods:"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:64 of
-msgid "apply_default_settings()"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:65 of
-msgid "Applies the default settings to the object."
-msgstr ""
-
-#: gcoordinator.path_generator.Path:69 of
-msgid "apply_optional_settings()"
-msgstr ""
-
-#: gcoordinator.path_generator.Path:67 of
-msgid "Applies the optional settings to the object."
-msgstr ""
-
-#: gcoordinator.path_generator.Path.apply_optional_settings:1 of
-msgid "Applies optional settings to the current instance of the Path class."
-msgstr ""
-
-#: gcoordinator.path_generator.Path.apply_optional_settings:3 of
-msgid ""
-"This method iterates over the optional_settings dictionary and sets each "
-"key-value pair as an attribute of the current instance of the "
-"PathGenerator class."
-msgstr ""
-
-#: gcoordinator.path_generator.PathList:1 of
-msgid ""
-"A class representing a list of paths. This class has the same attributes "
-"of Path class. The attributes are applied to all paths in the PathList."
-msgstr ""
-
-#: gcoordinator.path_generator.PathList:6 of
-msgid "A list of Path objects."
-msgstr ""
-
-#: gcoordinator.path_generator.PathList:16 of
-msgid "Initializes a PathList object with a list of Path objects."
-msgstr ""
-
-#: gcoordinator.path_generator.PathList:20 of
-msgid "Sets an attribute to all paths in the PathList."
-msgstr ""
-
-#: gcoordinator.path_generator.PathList:24
-#: gcoordinator.path_generator.PathList.sort_paths:1 of
-msgid ""
-"Sorts the paths in the PathList object in order of proximity to the "
-"previous path's end point."
-msgstr ""
-
-#: gcoordinator.path_generator.flatten_path_list:1 of
-msgid ""
-"the full_object(list) is composed of Path and PathList. when calcuate, "
-"PathList nedds to be flatten. this function makes all elements in "
-"full_object to Path."
-msgstr ""
-
-#: gcoordinator.path_generator.flatten_path_list:5 of
-msgid "args    : list of Path and PathList returns : list of Path"
-msgstr ""
-
-#: ../../gcoordinator.rst:40
-msgid "gcoordinator.path\\_transformer module"
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:1 of
-msgid ""
-"Moves a Path or PathList object in 3D space by the specified amounts of "
-"translation and rotation."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:3 of
-msgid "The Path or PathList object to be transformed."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:5 of
-msgid "The amount of translation along the x-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:7 of
-msgid "The amount of translation along the y-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:9 of
-msgid "The amount of translation along the z-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:11 of
-msgid "The amount of rotation around the x-axis, in radians."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:13 of
-msgid "The amount of rotation around the y-axis, in radians."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:15 of
-msgid "The amount of rotation around the z-axis, in radians."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move:18 of
-msgid "The transformed Path or PathList object."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:1 of
-msgid "Moves a given path by a specified translation vector and rotation angles."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:3 of
-msgid "The path to be moved."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:5 of
-msgid "The x-component of the translation vector. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:7 of
-msgid "The y-component of the translation vector. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:9 of
-msgid "The z-component of the translation vector. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:11 of
-msgid "The roll angle in radians. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:13 of
-msgid "The pitch angle in radians. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:15 of
-msgid "The yaw angle in radians. Defaults to 0."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_path:18 of
-msgid "The moved path."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:1 of
-msgid ""
-"Moves a list of paths in 3D space according to the specified translation "
-"and rotation values."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:3 of
-msgid "The list of paths to be transformed."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:5 of
-msgid "The amount to translate the paths along the x-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:7 of
-msgid "The amount to translate the paths along the y-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:9 of
-msgid "The amount to translate the paths along the z-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:11 of
-msgid "The amount to rotate the paths around the x-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:13 of
-msgid "The amount to rotate the paths around the y-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:15 of
-msgid "The amount to rotate the paths around the z-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.move_pathlist:18 of
-msgid "A new PathList instance containing the transformed paths."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.offset:1 of
-msgid ""
-"Computes the offset polygon of a given path by moving each vertex along "
-"its normal vector by the offset_distance."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.offset:3 of
-msgid "The path to offset."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.offset:5 of
-msgid "The distance to offset the path by."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.offset:8 of
-msgid "The offset path."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.rotate_xy:1 of
-msgid "Rotates a 2D path around the origin by a given angle."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.rotate_xy:3 of
-msgid "The path to be rotated."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.rotate_xy:5 of
-msgid "The angle (in radians) by which to rotate the path."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.rotate_xy:8 of
-msgid "The rotated path."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:1 of
-msgid "Stretches a given path by the specified ratios along each axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:3 of
-msgid "The path to be stretched."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:5 of
-msgid "The ratio by which to stretch the path along the x-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:7 of
-msgid "The ratio by which to stretch the path along the y-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:9 of
-msgid "The ratio by which to stretch the path along the z-axis."
-msgstr ""
-
-#: gcoordinator.path_transformer.Transform.stretch:12 of
-msgid "The stretched path."
-msgstr ""
-
-#: ../../gcoordinator.rst:48
-msgid "gcoordinator.plot\\_3d module"
-msgstr ""
-
-#: gcoordinator.plot_3d:1 of
-msgid ""
-"This module provides a class for generating and displaying 3D plots using"
-" PyQtGraph's GLViewWidget."
-msgstr ""
-
-#: gcoordinator.plot_3d:3 of
-msgid ""
-"The Plot3D class contains methods for initializing a 3D plot window, "
-"adding a 3D grid to the view, and creating and drawing a sequence of "
-"coordinates that the nozzle moves through the entire list of "
-"full_objects."
-msgstr ""
-
-#: gcoordinator.plot_3d:7 of
-msgid "Functions:"
-msgstr ""
-
-#: gcoordinator.plot_3d:7 of
-msgid "show(full_object): Displays a 3D plot of the given object."
-msgstr ""
-
-#: gcoordinator.plot_3d:9 of
-msgid "Classes:"
-msgstr ""
-
-#: gcoordinator.plot_3d:10 of
-msgid ""
-"Plot3D: A class for generating and displaying 3D plots using PyQtGraph's "
-"GLViewWidget."
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:1 of
-msgid ""
-"A class for generating and displaying 3D plots using PyQtGraph's "
-"GLViewWidget."
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:5 of
-msgid "The Qt application instance."
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:7 of
-msgid "QApplication"
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:11 of
-msgid "The main window of the application."
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:13 of
-msgid "QMainWindow"
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:17 of
-msgid "The central widget of the main window."
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D:19 of
-msgid "QWidget"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:63
+msgid "Printers and filaments"
+msgstr "プリンタとフィラメント"
 
-#: gcoordinator.plot_3d.Plot3D:23 of
-msgid "The layout of the central widget."
+#: gcoordinator.machines.profile.list_machines:1 of
+msgid "List machine names usable with GCode(..., machine=...)."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:25 of
-msgid "QVBoxLayout"
+#: gcoordinator.machines.profile.list_machines:3 of
+msgid "only machines of this OrcaSlicer vendor (e.g. \"BBL\" for Bambu Lab, \"Creality\", \"Prusa\"; case-insensitive)."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:29 of
-msgid "The 3D view widget."
+#: gcoordinator.machines.profile.list_machines:6 of
+msgid "only names containing every word of this string (case-insensitive), e.g. \"a1 mini\"."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:31 of
-msgid "GLViewWidget"
+#: gcoordinator.machines.profile.list_machines:10 of
+msgid "sorted machine names, including custom machines (directories with a machine.json in the config directory)."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:35 of
-msgid "Initializes the class instance and generates the window and grid."
+#: gcoordinator.machines.profile.list_vendors:1 of
+msgid "List OrcaSlicer vendor names (for list_machines(vendor=...))."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:39 gcoordinator.plot_3d.Plot3D.generate_window:1
-#: of
-msgid "Initializes and displays a 3D plot window using PyQtGraph's GLViewWidget."
+#: gcoordinator.machines.profile.list_filaments:1 of
+msgid "Filaments usable on a printer, by the short name the \"filament\" setting takes (e.g. \"Bambu PETG Basic\")."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:43 of
-msgid "Adds a 3D grid to the view, with axis labels and tick marks."
+#: gcoordinator.machines.profile.show_machine_gcode:1 of
+msgid "Print the start/end G-code of a machine rendered with the given settings (a Settings, dict or settings file; its \"machine\" is replaced by `machine`) and a dummy 50 mm object at the bed center."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D:47 of
-msgid ""
-"Creates and draws a sequence of coordinates that the nozzle moves through"
-" the entire list of full_objects."
+#: gcoordinator.machines.profile.show_machine_gcode:5 of
+msgid "the printed text."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D.draw_grid:1 of
-msgid "Add a 3D grid to the view, with axis labels and tick marks."
+#: gcoordinator.machines.profile.override_dir:1 of
+msgid "Directory holding the local start/end G-code overrides of a machine."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D.show:1 of
-msgid ""
-"Create and draw a sequence of coordinates that the nozzle moves through "
-"the entire list of full_objects"
+#: gcoordinator.machines.orca.MachineProfileError:1 of
+msgid "Raised when a machine profile cannot be found, fetched or rendered."
 msgstr ""
 
-#: gcoordinator.plot_3d.Plot3D.show:3 of
-msgid "widget of graphics view"
-msgstr ""
-
-#: gcoordinator.plot_3d.Plot3D.show:5 of
-msgid "list of path objects"
-msgstr ""
-
-#: gcoordinator.plot_3d.show:1 of
-msgid "Displays a 3D plot of the given object."
-msgstr ""
-
-#: gcoordinator.plot_3d.show:3 of
-msgid "The object to be plotted."
-msgstr ""
-
-#: ../../gcoordinator.rst:56
-msgid "gcoordinator.settings module"
-msgstr ""
-
-#: gcoordinator.settings.get_default_settings:1 of
-msgid ""
-"This function loads the default settings for a 3D printer from a JSON "
-"file and retunrs them as a dictionary."
-msgstr ""
-
-#: gcoordinator.settings.get_default_settings:3 of
-msgid ""
-"The following constants are defined: - 'nozzle_diameter'      : the "
-"diameter of the printer's nozzle in millimeters - 'layer_height'         "
-": the height of each printed layer in millimeters - 'filament_diameter'"
-"    : the diameter of the filament used by the printer in millimeters - "
-"'print_speed'          : the speed at which the printer extrudes filament"
-" during printing in millimeters per minute - 'travel_speed'         : the"
-" speed at which the printer moves between printing locations in "
-"millimeters per minute - 'x_origin'             : the X coordinate of the"
-" printer's origin in millimeters - 'y_origin'             : the Y "
-"coordinate of the printer's origin in millimeters - 'fan_speed'"
-"            : the speed of the printer's fan in percent of maximum speed "
-"- 'nozzle_temperature'   : the temperature of the printer's nozzle in "
-"degrees Celsius - 'bed_temperature'      : the temperature of the "
-"printer's bed in degrees Celsius - 'retraction'           : a boolean "
-"indicating whether the printer should retract filament during travel "
-"moves - 'retraction_distance'  : the distance by which the printer should"
-" retract filament during travel moves in millimeters - "
-"'unretraction_distance': the distance by which the printer should "
-"unretract filament after travel moves in millimeters - 'z_hop'"
-"                : a boolean indicating whether the printer should raise "
-"the nozzle during travel moves - 'z_hop_distance'       : the height by "
-"which the printer should raise the nozzle during travel moves in "
-"millimeters - 'extrusion_multiplier' : a scaling factor for the amount of"
-" filament extruded by the printer"
-msgstr ""
-
-#: gcoordinator.settings.load_settings:1 of
-msgid ""
-"Loads the settings from a JSON config file. The format of the JSON file "
-"is as follows: "
-"https://gcoordinator.readthedocs.io/en/latest/tutorials/tutorial_4.html"
-msgstr ""
-
-#: gcoordinator.settings.load_settings:5 of
-msgid "The path to the JSON config file."
-msgstr ""
-
-#: gcoordinator.settings.load_settings:10 of
-msgid "If the config file has an invalid JSON format."
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/gcoordinator.rst:78
+msgid "The guide"
+msgstr "ガイド"
 
-#: ../../gcoordinator.rst:64
-msgid "Module contents"
+#: gcoordinator._guide.guide:1 of
+msgid "Print the guide: everything needed to write gcoordinator code, in one page. The same text: python -m gcoordinator guide"
 msgstr ""
 

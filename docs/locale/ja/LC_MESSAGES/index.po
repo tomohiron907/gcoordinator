@@ -1,109 +1,73 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2023, Tomohiro TANIGUCHI
-# This file is distributed under the same license as the gcoordinator
-# package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gcoordinator \n"
+"Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-12-01 13:32+0900\n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: ../../index.rst:21
-msgid "Quick Start:"
-msgstr "クイックスタート"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:43
+msgid "Getting started"
+msgstr "はじめに"
 
-#: ../../index.rst:51
-msgid "Api Reference:"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:51
+msgid "Tutorials"
+msgstr "チュートリアル"
 
-#: ../../index.rst:57
-msgid "Release Notes:"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:68
+msgid "Guides"
+msgstr "ガイド"
 
-#: ../../index.rst:7
-msgid "Welcome to G-coordinator/gcoordinator"
-msgstr "G-coordinator/gcoordinatorへようこそ"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:76
+msgid "Reference"
+msgstr "リファレンス"
 
-#: ../../index.rst:9
-msgid "G-coordinator/gcoordinator is 3D printing G-code generation software."
-msgstr "G-coordinator/gcoordiantor は，3Dプリンタ用G-code生成ソフトウェアです．"
-
-#: ../../index.rst:11
-msgid ""
-"Using Python, you can make detailed specifications for modeling and "
-"printing conditions. There are two components:"
-msgstr ""
-"pythonを用いて，造形や印刷条件の細かな指定が可能です．G-codeを生成するためのpythonライブラリgcoordinatorと"
-"，それをより簡単に使用するためのGUIアプリのG-coordinatorがあります．"
-
-#: ../../index.rst:14
-msgid "gcoordinator: Python library for G-code generation"
-msgstr "gcoordinator: G-code生成のためのPythonライブラリ"
-
-#: ../../index.rst:15
-msgid "G-coordinator: GUI application for easier utilization."
-msgstr "G-coordinator: G-code生成のためのGUIアプリ"
-
-#: ../../index.rst:17
-msgid ""
-"By installing the GUI app, you can generate G-code without needing a "
-"complete Python environment. Tasks such as modeling, previewing, and "
-"exporting G-code can be accomplished using just the gcoordinator library."
-" Depending on your needs, you can choose between the library and the GUI "
-"for your workflow."
-msgstr ""
-"GUIアプリをインストールすれば，python環境が整っていなくても，pythonコードを書いてG-"
-"codeを生成することが可能です．造形やプレビュー，G-codeの書き出しなどは，gcoordinatorのライブラリ単体でも可能です．ニーズに合わせて，ライブラリとGUIを選択してください．"
-
-#: ../../index.rst:35
-msgid "G-coordinator(GUI application)"
-msgstr ""
-
-#: ../../index.rst:36
-msgid "https://github.com/tomohiron907/G-coordinator"
-msgstr ""
-
-#: ../../index.rst:-1
-msgid "G-coordinator"
-msgstr ""
-
-#: ../../index.rst:43
-msgid "gcoordinator(python library)"
-msgstr ""
-
-#: ../../index.rst:44
-msgid "https://github.com/tomohiron907/gcoordinator"
-msgstr ""
-
-#: ../../index.rst:-1
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:2
 msgid "gcoordinator"
-msgstr ""
+msgstr "gcoordinator"
 
-#: ../../index.rst:65
-msgid "Indices and tables"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:4
+msgid "**gcoordinator** is a Python library for 3D printing (FDM): you write the paths of the nozzle as coordinates, and it turns them into G-code for your printer. There is no slicer between your code and the printer, so anything you can compute can be printed: spirals, lattices, textures, layers that are not flat."
+msgstr "**gcoordinator**\\ は，3Dプリント（FDM）のためのPythonライブラリです．ノズルの経路を座標で書くと，それをプリンタ用のG-codeに変換します．コードとプリンタの間にスライサーを挟まないので，計算できるものなら何でも印刷できます．らせん，格子，表面の模様，平らでない層なども自由に作れます．"
 
-#: ../../index.rst:67
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:26
+msgid "a ring with gyroid infill"
+msgstr "ジャイロイドのインフィルが入ったリング"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:30
+msgid "**Your printer, ready to use**: the start/end G-code, bed size and default temperatures and speeds come from the `OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_ profiles of thousands of printers and filaments. Bambu Lab printers also get a ``.gcode.3mf`` file to send with Bambu Connect."
+msgstr "**プリンタの設定がすぐ使える**\\ ：start/end G-code，ベッドサイズ，温度や速度の既定値は，数千種類のプリンタとフィラメントの\\ `OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_\\ プロファイルから取得します．Bambu Labのプリンタでは，Bambu Connectで送れる\\ ``.gcode.3mf``\\ ファイルも書き出せます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:34
+msgid "**Checked before printing**: points outside the bed stop the export; ``gcode.report()`` and ``python -m gcoordinator check`` tell the size, time and filament, and warn about lines printed in the air, layers spaced wrongly and collisions. ``gc.save_image()`` draws the print without a viewer."
+msgstr "**印刷前に確認できる**\\ ：ベッドからはみ出す点があるとG-codeは書き出されません．\\ ``gcode.report()``\\ と\\ ``python -m gcoordinator check``\\ は，大きさ，時間，フィラメント量を示し，宙に浮いた線，層の間隔のずれ，衝突を警告します．\\ ``gc.save_image()``\\ は，ビューアなしで造形を画像に描きます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:37
+msgid "**Made for coding agents too**: the whole API fits in one page that comes with the package (``python -m gcoordinator guide``), so an AI coding agent can write and check prints on its own."
+msgstr "**コーディングエージェントにも使いやすい**\\ ：API全体が1ページに収まるガイドをパッケージに同梱しているので（\\ ``python -m gcoordinator guide``\\ ），AIのコーディングエージェントが自分で印刷物を書いて確認できます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:40
+msgid "There is also **G-coordinator**, a desktop app with an editor and a 3D preview (see :doc:`guides/gui`)."
+msgstr "エディタと3Dプレビューを備えたデスクトップアプリ\\ **G-coordinator**\\ もあります（\\ :doc:`guides/gui`\\ を参照）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:83
 msgid ":ref:`genindex`"
-msgstr ""
+msgstr ":ref:`genindex`"
 
-#: ../../index.rst:68
-msgid ":ref:`modindex`"
-msgstr ""
-
-#: ../../index.rst:69
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/index.rst:84
 msgid ":ref:`search`"
-msgstr ""
+msgstr ":ref:`search`"
 

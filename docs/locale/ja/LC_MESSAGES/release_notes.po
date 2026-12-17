@@ -1,91 +1,254 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2023, Tomohiro TANIGUCHI
-# This file is distributed under the same license as the gcoordinator
-# package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gcoordinator \n"
+"Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-12-01 13:32+0900\n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: ../../release_notes.rst:2
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:2
 msgid "Release Notes"
 msgstr "リリースノート"
 
-#: ../../release_notes.rst:5
-msgid "G-coordinator ver3.0.0"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:5
+msgid "gcoordinator ver1.0.0 (unreleased)"
+msgstr "gcoordinator ver1.0.0（未リリース）"
 
-#: ../../release_notes.rst:9
-msgid ""
-"This version is a major update from ver2.0.0. Due to the lack of backward"
-" compatibility with version 2, some adjustments are necessary for the "
-"modeling code created in version 2 to work with version 3."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
+msgid "A cleanup of the whole library: simpler, stricter, and easier to use from code written by AI assistants (``gc.guide()`` or ``python -m gcoordinator guide`` prints a one-page guide). This release is not compatible with earlier ones. Code written for 0.x that uses a removed or changed name (``PathList``, ``gc.load_settings``, ``segment_print_speed``, ``gcode.start_gcode(file)``, a 0.x settings file, ...) fails with an error that says what replaces it."
+msgstr "ライブラリ全体を整理しました．よりシンプルで厳密になり，AIアシスタントが書くコードからも使いやすくなっています（\\ ``gc.guide()``\\ か\\ ``python -m gcoordinator guide``\\ で1ページのガイドを表示します）．このリリースは，以前のバージョンと互換性がありません．0.xのコードで削除・変更された名前（\\ ``PathList``\\ ，\\ ``gc.load_settings``\\ ，\\ ``segment_print_speed``\\ ，\\ ``gcode.start_gcode(file)``\\ ，0.xの設定ファイルなど）を使うと，何に置き換わったかを示すエラーになります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:14
+msgid "Printer and settings"
+msgstr "プリンタと設定"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:16
+msgid "The printer is required: ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\")``. The start/end G-code, bed size and nozzle diameter come from the printer's OrcaSlicer profile, and the default temperatures, speeds, fan, retraction and flow from its filament and process presets. ``filament=\"Bambu PETG Basic\"`` and ``bed_type=\"Cool Plate\"`` choose the filament and the bed."
+msgstr "プリンタの指定が必須になりました：\\ ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\")``\\ ．start/end G-code，ベッドの大きさ，ノズル径はプリンタのOrcaSlicerプロファイルから，温度，速度，ファン，リトラクション，フローの既定値はフィラメントとプロセスのプリセットから取得します．\\ ``filament=\"Bambu PETG Basic\"``\\ と\\ ``bed_type=\"Cool Plate\"``\\ でフィラメントとベッドを選びます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:20
+msgid "Settings are passed explicitly: ``gc.GCode(paths, gc.Settings.load(\"settings.json\"))``. The settings file is flat and holds only the values to change from the presets. ``gc.load_settings()``, the ``.temp_config.json`` file and the old settings format are gone."
+msgstr "設定は明示的に渡します：\\ ``gc.GCode(paths, gc.Settings.load(\"settings.json\"))``\\ ．設定ファイルは平らな形で，プリセットから変えたい値だけを書きます．\\ ``gc.load_settings()``\\ ，\\ ``.temp_config.json``\\ ファイル，古い設定の形式はなくなりました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:23
+msgid "Units: speeds in mm/s (were mm/min), ``fan_speed`` in percent (was 0-255)."
+msgstr "単位：速度はmm/s（以前はmm/min），\\ ``fan_speed``\\ はパーセント（以前は0〜255）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:24
+msgid "``gc.show_settings()`` lists the values in effect and where each came from; ``gc.list_filaments(machine)`` and ``gc.list_bed_types()`` list the choices."
+msgstr "``gc.show_settings()``\\ は，適用される値と，それぞれがどこから来たかを表示します．\\ ``gc.list_filaments(machine)``\\ と\\ ``gc.list_bed_types()``\\ で選択肢を一覧できます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:26
+msgid "Printers OrcaSlicer does not know, or modified ones, are defined with ``machine.json``."
+msgstr "OrcaSlicerが知らないプリンタや改造したプリンタは，\\ ``machine.json``\\ で定義します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:28
+msgid "Paths"
+msgstr "Path"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:30
+msgid "Settings of a Path are checked: a misspelled name (``print_sped``) or an invalid value is an error, for keyword arguments and attribute assignment alike."
+msgstr "Pathの設定を確かめるようになりました．名前のつづり間違い（\\ ``print_sped``\\ ）や無効な値は，キーワード引数でも属性への代入でもエラーになります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:32
+msgid "``print_speed`` and ``extrusion_multiplier`` take a number or one value per point (replacing ``segment_print_speed`` / ``segment_extrusion_multiplier``)."
+msgstr "``print_speed``\\ と\\ ``extrusion_multiplier``\\ は，数値か点ごとの値を受け取ります（\\ ``segment_print_speed``\\ ／\\ ``segment_extrusion_multiplier``\\ に代わるもの）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:34
+msgid "``nozzle_diameter``, ``filament_diameter`` and the origin are no longer Path settings: they are the same for the whole object. Change the line width with ``extrusion_multiplier``."
+msgstr "``nozzle_diameter``\\ ，\\ ``filament_diameter``\\ ，原点はPathの設定ではなくなり，物体全体で同じになりました．線の幅は\\ ``extrusion_multiplier``\\ で変えます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:36
+msgid "``coords``, ``start``, ``end`` and ``center`` follow ``x``, ``y``, ``z`` when they change."
+msgstr "``coords``\\ ，\\ ``start``\\ ，\\ ``end``\\ ，\\ ``center``\\ は，\\ ``x``\\ ，\\ ``y``\\ ，\\ ``z``\\ が変わるとそれに合わせて変わります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:37
+msgid "``PathList`` is removed: use plain (nested) lists. ``gc.sort_paths(paths)`` orders Paths to shorten travels. The recommended name of the list of everything to print is ``paths``."
+msgstr "``PathList``\\ を削除しました．ふつうの（入れ子の）リストを使います．\\ ``gc.sort_paths(paths)``\\ は，トラベルが短くなるようにPathを並べます．印刷するもの全部のリストの名前は\\ ``paths``\\ をおすすめします．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:39
+msgid "The travel after a Path takes all its settings (``retraction``, ``z_hop``, ``travel_path`` and now ``travel_speed``) from that Path."
+msgstr "Pathの後のトラベルは，すべての設定（\\ ``retraction``\\ ，\\ ``z_hop``\\ ，\\ ``travel_path``\\ ，そして新しく\\ ``travel_speed``\\ ）をそのPathから取ります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:42
+msgid "Infill and Transform"
+msgstr "インフィルとTransform"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:44
+msgid "The infill boundary is a Path or a list of Paths; inner paths are holes (even-odd rule). Infill methods return a sorted list of Paths and take Path settings as keyword arguments (``gc.Infill.grid(wall, spacing=2, print_speed=60)``)."
+msgstr "インフィルの境界はPathかPathのリストで，内側のPathは穴になります（偶奇規則）．インフィルのメソッドは並べ替えたPathのリストを返し，Pathの設定をキーワード引数で受け取ります（\\ ``gc.Infill.grid(wall, spacing=2, print_speed=60)``\\ ）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:47
+msgid "``Transform.move`` / ``rotate`` / ``scale`` / ``offset`` take a Path or a list of Paths and keep the settings of each Path. ``move`` only translates; ``rotate(paths, angle, center)`` turns counterclockwise around ``center``. Removed: ``stretch``, ``rotate_xy``, ``move_path``, ``move_pathlist`` and the roll/pitch/yaw arguments of ``move``."
+msgstr "``Transform.move``\\ ／\\ ``rotate``\\ ／\\ ``scale``\\ ／\\ ``offset``\\ は，PathかPathのリストを受け取り，各Pathの設定を保ちます．\\ ``move``\\ は平行移動だけを行い，\\ ``rotate(paths, angle, center)``\\ は\\ ``center``\\ のまわりに反時計回りに回します．\\ ``stretch``\\ ，\\ ``rotate_xy``\\ ，\\ ``move_path``\\ ，\\ ``move_pathlist``\\ と，\\ ``move``\\ のroll/pitch/yaw引数は削除しました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:51
+msgid "``Transform.offset(paths, distance)``: a closed path now grows with a positive distance whichever way its points go (it shrank when they went clockwise). Code that offset a clockwise path by a negative distance to grow it must now use a positive one."
+msgstr "``Transform.offset(paths, distance)``\\ ：閉じたPathは，点の並びの向きにかかわらず正の値で大きくなるようになりました（以前は時計回りだと小さくなっていました）．時計回りのPathを負の値で大きくしていたコードは，正の値に変えてください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:54
+msgid "Removed: ``gyroid_infill`` / ``line_infill`` (use ``gc.Infill.gyroid`` / ``gc.Infill.line``) and ``gui_export`` (use ``gc.preview``)."
+msgstr "削除：\\ ``gyroid_infill``\\ ／\\ ``line_infill``\\ （\\ ``gc.Infill.gyroid``\\ ／\\ ``gc.Infill.line``\\ を使ってください）と\\ ``gui_export``\\ （\\ ``gc.preview``\\ を使ってください）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:57
+msgid "G-code"
+msgstr "G-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:59
+msgid "Travels between paths are absolute ``G0`` moves (no more ``G91``/``G90`` switching)."
+msgstr "Pathの間のトラベルは，絶対座標の\\ ``G0``\\ になりました（\\ ``G91``\\ ／\\ ``G90``\\ の切り替えはなくなりました）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:60
+#, python-format
+msgid "X, Y, Z and F values equal to those of the line before are left out, and coordinates are written to 1 µm: the G-code is about 40% smaller."
+msgstr "前の行と同じX，Y，Z，Fの値を省き，座標を1 µm単位で書くようにしたので，G-codeが約40%小さくなりました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:62
+msgid "``gcode.to_string()`` returns the G-code. The start/end G-code is replaced with the ``start_gcode=`` / ``end_gcode=`` arguments (G-code text) instead of the ``start_gcode()`` / ``end_gcode()`` methods (file paths)."
+msgstr "``gcode.to_string()``\\ はG-codeを返します．start/end G-codeは，\\ ``start_gcode()``\\ ／\\ ``end_gcode()``\\ メソッド（ファイルのパス）の代わりに，引数\\ ``start_gcode=``\\ ／\\ ``end_gcode=``\\ （G-codeのテキスト）で置き換えます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:65
+msgid "``GCode`` does not modify the Paths given to it, so the same Paths can be exported for several printers or settings."
+msgstr "``GCode``\\ は渡されたPathを変更しないので，同じPathをいくつかのプリンタや設定で書き出せます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:67
+msgid "The heating at the start uses the first path's temperatures, and a path with another temperature or fan speed is followed by the next path's value."
+msgstr "開始時の加熱は最初のPathの温度を使い，温度やファン速度の違うPathの後では，次のPathの値に変わります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:69
+msgid "``gcode.save(\"object.gcode.3mf\")`` writes a Bambu Lab print file (Bambu Lab printers), to send with Bambu Connect; the printer shows the layer number, progress and time left."
+msgstr "``gcode.save(\"object.gcode.3mf\")``\\ は，Bambu Connectで送れるBambu Labの印刷ファイル（Bambu Labのプリンタ用）を書き出します．プリンタには層の番号，進み具合，残り時間が表示されます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:71
+msgid "``gc.Travel(x, y, z)``: the route of a travel, set as a Path's ``travel_path`` (a tuple ``(x, y, z)`` still works). The heights of a travel_path are used as they are: no z hop is added. ``Transform.move/rotate/scale`` take a Travel and move a Path's travel_path with it."
+msgstr "``gc.Travel(x, y, z)``\\ ：トラベルの経路で，Pathの\\ ``travel_path``\\ に設定します（タプル\\ ``(x, y, z)``\\ も使えます）．travel_pathの高さはそのまま使い，z hopは加えません．\\ ``Transform.move/rotate/scale``\\ はTravelを受け取り，Pathのtravel_pathも一緒に動かします．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:74
+msgid "Renamed (the 0.x names still work, with a FutureWarning): ``infill_distance`` is now ``spacing``, ``value`` (gyroid, schwartz_p) is ``iso_level``, ``Infill.custom_implicit(equation_fn, resolution)`` is ``Infill.implicit(f, grid_step)``, and ``Path.start_coord`` / ``end_coord`` are ``start`` / ``end``."
+msgstr "名前の変更（0.xの名前もFutureWarning付きで動きます）：\\ ``infill_distance``\\ は\\ ``spacing``\\ に，\\ ``value``\\ （gyroid，schwartz_p）は\\ ``iso_level``\\ に，\\ ``Infill.custom_implicit(equation_fn, resolution)``\\ は\\ ``Infill.implicit(f, grid_step)``\\ に，\\ ``Path.start_coord``\\ ／\\ ``end_coord``\\ は\\ ``start``\\ ／\\ ``end``\\ になりました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:77
+msgid "Infill lines are printed in alternating directions (``gc.sort_paths(paths, allow_reverse=True)``), so the travels between them are short."
+msgstr "インフィルの線を交互の向きに印刷するようにしたので（\\ ``gc.sort_paths(paths, allow_reverse=True)``\\ ），線の間のトラベルが短くなりました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:79
+msgid "``retraction_minimum_travel``: travels shorter than this (default: the printer's, e.g. 1 mm) are made without retraction and z hop, so retraction can be turned on for the whole object."
+msgstr "``retraction_minimum_travel``\\ ：これより短いトラベル（既定はプリンタの値．たとえば1 mm）は，リトラクションとz hopなしで行います．そのため，物体全体でリトラクションをオンにできます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:81
+msgid "Safety check: when a point of a path or of a travel is outside the printer's printable area, at or below Z 0, or above its printable height, ``gc.PrintableAreaError`` is raised and no G-code is written."
+msgstr "安全確認：Pathやトラベルの点が，プリンタの印刷できる範囲の外，Z 0以下，または印刷できる高さより上にあると，\\ ``gc.PrintableAreaError``\\ を出し，G-codeを書き出しません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:84
+msgid "``layer_height`` also takes one value per point, like ``print_speed``: the thickness of each part of a line, for layers that are not flat or not evenly spaced (non-planar printing)."
+msgstr "``layer_height``\\ も\\ ``print_speed``\\ と同じように点ごとの値を受け取ります．線の各部分の厚みを表し，平らでない層や間隔が一定でない層（non-planarプリント）に使います．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:86
+msgid "``gcode.report()`` returns what would be printed, without writing it: size, layers, time, filament, and the problems found (``errors``, ``warnings``), as a JSON-ready dict. Every line is measured against what is printed before it (flat layers or not): a line that would hit the print, that is printed in the air, or whose distance to what is under it does not match its ``layer_height`` is reported. ``gcode.layer_thickness()`` gives the measured thickness."
+msgstr "``gcode.report()``\\ は，書き出さずに，何が印刷されるか（大きさ，層数，時間，フィラメント，見つかった問題\\ ``errors``\\ ，\\ ``warnings``\\ ）をJSONにできるdictで返します．どの線も，それより前に印刷したものに対して測ります（層が平らでもそうでなくても）．造形物にぶつかる線，宙に印刷される線，下にあるものとの距離が\\ ``layer_height``\\ と合わない線を報告します．\\ ``gcode.layer_thickness()``\\ は測った厚みを返します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:91
+msgid "``gc.save_image(paths, \"check.png\", view=\"iso\")`` writes a PNG of the lines without a viewer (views ``top``, ``front``, ``side`` with a grid in mm; ``z_range=(low, high)`` for some heights only)."
+msgstr "``gc.save_image(paths, \"check.png\", view=\"iso\")``\\ は，ビューアなしで線のPNGを書き出します（視点\\ ``top``\\ ，\\ ``front``\\ ，\\ ``side``\\ にはmmの方眼が入ります．\\ ``z_range=(low, high)``\\ で一部の高さだけを描きます）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:93
+msgid "``python -m gcoordinator check script.py`` runs a script and prints the report of every GCode it makes (``--json``, ``--images DIR``); the exit status is 1 on errors."
+msgstr "``python -m gcoordinator check script.py``\\ はスクリプトを実行し，そこで作られたGCodeのレポートをすべて表示します（\\ ``--json``\\ ，\\ ``--images DIR``\\ ）．エラーがあると終了ステータスは1になります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:95
+msgid "The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed."
+msgstr "多軸の運動学（NozzleTilt，BedTiltBC，BedRotate）を削除しました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:97
+msgid "Package"
+msgstr "パッケージ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:99
+msgid "Python 3.10 or later; numpy is no longer pinned to 1.26.2 (numpy 2 works)."
+msgstr "Python 3.10以降が必要です．numpyは1.26.2に固定しなくなりました（numpy 2で動きます）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:100
+msgid "Module names: ``path``, ``transform``, ``infill``, ``gcode`` (were ``path_generator``, ``path_transformer``, ``infill_generator``, ``gcode_generator``)."
+msgstr "モジュール名：\\ ``path``\\ ，\\ ``transform``\\ ，\\ ``infill``\\ ，\\ ``gcode``\\ （以前は\\ ``path_generator``\\ ，\\ ``path_transformer``\\ ，\\ ``infill_generator``\\ ，\\ ``gcode_generator``\\ ）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:105
+msgid "gcoordinator ver0.0.24"
+msgstr "gcoordinator ver0.0.24"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:107
+msgid "The two preview entry points, ``gui_export()`` and ``preview()``, have been unified."
+msgstr "プレビューの2つの入口，\\ ``gui_export()``\\ と\\ ``preview()``\\ を1つにしました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:109
+msgid "``preview()`` is now the canonical name. It decides where to send the result automatically, so the same code previews correctly on both the G-coordinator app and the gcoordinator VSCode extension."
+msgstr "``preview()``\\ が正式な名前です．結果の送り先を自動で決めるので，同じコードでG-coordinatorアプリとVSCode拡張機能のgcoordinatorのどちらでもプレビューできます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:112
+msgid "``gui_export()`` is kept permanently as an alias of ``preview()``. Existing code does not need to be changed, and it now works with the VSCode extension too."
+msgstr "``gui_export()``\\ は\\ ``preview()``\\ の別名としてずっと残します．既存のコードを変える必要はなく，VSCode拡張機能でも動くようになりました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:122
+msgid "The legacy fallback that wrote ``buffer/full_object.pickle`` when no frontend was detected has been removed. The PyQt-based G-coordinator (ver2 series and the ver3 PyQt builds) is no longer supported. Please use the current G-coordinator app or the VSCode extension."
+msgstr "フロントエンドが見つからないときに\\ ``buffer/full_object.pickle``\\ を書き出していた古い処理を削除しました．PyQtで作られたG-coordinator（ver2系とver3のPyQt版）には対応しなくなりました．現在のG-coordinatorアプリかVSCode拡張機能を使ってください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:126
+msgid "Also fixed: previewing an empty ``full_object`` no longer skips writing the preview data, which used to make the app report \"No gc.gui_export() or gc.preview() call detected.\""
+msgstr "また，空の\\ ``full_object``\\ をプレビューしたときにプレビューのデータが書き出されず，アプリが「No gc.gui_export() or gc.preview() call detected.」と表示していた問題を直しました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:130
+msgid "G-coordinator ver3.0.0"
+msgstr "G-coordinator ver3.0.0"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:134
+msgid "This version is a major update from ver2.0.0. Due to the lack of backward compatibility with version 2, some adjustments are necessary for the modeling code created in version 2 to work with version 3."
 msgstr "ver2との後方互換性がないため，ver2で作成した造形コードはver3では一部修正の必要があります．"
 
-#: ../../release_notes.rst:12
-msgid ""
-"The internal G-code generation process has been standardized to the "
-"gcoordinator library version 0.0.14. As a result, some aspects of the "
-"fabrication code processing have been modified."
-msgstr "内部のG-code生成処理をgcoordinatorライブラリ0.0.14に統一．
-それに伴い，造形コードの処理の一部が変更．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:137
+msgid "The internal G-code generation process has been standardized to the gcoordinator library version 0.0.14. As a result, some aspects of the fabrication code processing have been modified."
+msgstr "内部のG-code生成処理をgcoordinatorライブラリ0.0.14に統一．それに伴い，造形コードの処理の一部が変更．"
 
-#: ../../release_notes.rst:15
-msgid ""
-"In G-coordinator ver2, the code for shaping was written inside a function"
-" called object_modeling(). In ver3, that restriction has been removed, "
-"and now shaping can be done through the execution of pure Python code."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:140
+msgid "In G-coordinator ver2, the code for shaping was written inside a function called object_modeling(). In ver3, that restriction has been removed, and now shaping can be done through the execution of pure Python code."
 msgstr "G-coordinator ver2では，造形のコードをobject_modeling()という関数の内部に記述していました．ver3では，その制限がなくなり，純粋なpythonコードの実行で造形ができるようになっています．"
 
-#: ../../release_notes.rst:18
-msgid ""
-"By passing the list of path objects, full_object, to the gui_export() "
-"function, you can preview and export G-code within the application."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:143
+msgid "By passing the list of path objects, full_object, to the gui_export() function, you can preview and export G-code within the application."
 msgstr "パスオブジェクトのリストfull_objectをgui_export()関数に渡すことで，アプリ上でのプレビューやG-codeの書き出しができます．"
 
-#: ../../release_notes.rst:68
-msgid ""
-"Furthermore, there have been slight changes in the way functions like "
-"Path(), Transform class, and gyroid_infill() are called. To avoid "
-"namespace pollution, it is recommended to access objects from the "
-"gcoordinator library by calling them through the gc alias."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:193
+msgid "Furthermore, there have been slight changes in the way functions like Path(), Transform class, and gyroid_infill() are called. To avoid namespace pollution, it is recommended to access objects from the gcoordinator library by calling them through the gc alias."
 msgstr "また，Path()や，Transformクラス，gyroid_infill()などの関数の呼び出し方も少し変更されました．名前空間の汚染を回避するため，gcoordinatorライブラリのオブジェクトにアクセスする時には，gcエイリアスから呼び出すことを推奨します．"
 
-#: ../../release_notes.rst:102
-msgid ""
-"In version 3, code refactoring was performed to streamline the complexity"
-" of the code, leading to certain functions being restricted or "
-"deprecated. Specifically:"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:227
+msgid "In version 3, code refactoring was performed to streamline the complexity of the code, leading to certain functions being restricted or deprecated. Specifically:"
 msgstr "ver3においては，煩雑化していたコードのリファクタリングに伴い，一部機能の制限，廃止を行いました．"
 
-#: ../../release_notes.rst:106
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:231
 msgid "Functionality to access parameter tree values in the editor"
 msgstr "エディタでパラメータツリーの値にアクセスする機能"
 
-#: ../../release_notes.rst:107
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:232
 msgid "The print() function in the editor"
 msgstr "エディタでのprint()関数"
 
-#: ../../release_notes.rst:108
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:233
 msgid "The Transform.fill() function"
 msgstr "Transform.fill()関数"
 
-#: ../../release_notes.rst:109
-msgid ""
-"These features are not included in ver3.0.0; however, we plan to "
-"reintroduce them in a more improved form through future updates."
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:235
+msgid "These features are not included in ver3.0.0; however, we plan to reintroduce them in a more improved form through future updates."
 msgstr "これらの機能はver3.0.0では搭載していませんが，今後のアップデートでより良い形で再登場させる予定です．"
 

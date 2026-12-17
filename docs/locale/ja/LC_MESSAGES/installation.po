@@ -1,80 +1,53 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2023, Tomohiro TANIGUCHI
-# This file is distributed under the same license as the gcoordinator
-# package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gcoordinator \n"
+"Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-11-22 12:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: ../../installation.rst:2
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:2
 msgid "Installation"
 msgstr "インストール"
 
-#: ../../installation.rst:5
-msgid "G-coordinator: GUI app"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:5
+msgid "gcoordinator (Python library)"
+msgstr "gcoordinator（Pythonライブラリ）"
 
-#: ../../installation.rst:6
-msgid ""
-"The GUI application for G-coordinator is available in both Mac (.app) and"
-" Windows (.exe) versions. Please download the respective compressed files"
-" (.dmg, .zip) from the links below. "
-"https://github.com/tomohiron907/G-coordinator/releases"
-msgstr "G-coordinatorのGUIアプリは，Mac版(.app)とWindows版(.exe)を用意しています．それぞれの圧縮ファイル(.dmg,  .zip)を以下からダウンロードしてください．アプリをダウンロードすれば，python環境を整えたり，ライブラリをインストールする必要はありません．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:7
+msgid "gcoordinator needs Python 3.10 or later. We recommend setting up a project with `uv <https://docs.astral.sh/uv/>`_:"
+msgstr "gcoordinatorにはPython 3.10以降が必要です．環境の構築には\\ `uv <https://docs.astral.sh/uv/>`_\\ をおすすめします："
 
-#: ../../installation.rst:11
-msgid ""
-"Furthermore, if you have a Python environment set up, you can launch the "
-"GUI by creating a clone of the Git repository and executing main.py. In "
-"this case, please install the necessary libraries for startup using the "
-"following command:"
-msgstr "また，python環境が整っている場合には，git リポジトリのクローンを作成して，main.pyを実行することでもGUIを起動できます．その場合には，起動に必要なライブラリを以下のコマンドでインストールしてください．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:17
+msgid "or install it with pip:"
+msgstr "pipでもインストールできます："
 
-#: ../../installation.rst:18
-msgid ""
-"Additionally, when launching, make sure to move to the \"src\" directory "
-"and execute main.py."
-msgstr "また，起動の際には，プロジェクトのルートディレクトリではなく，srcディレクトリに移動して，main.pyを実行してください．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:23
+msgid "The printer profiles are downloaded from OrcaSlicer the first time a printer is used, and cached (an index of every printer and filament comes with the package)."
+msgstr "プリンタのプロファイルは，そのプリンタを初めて使うときにOrcaSlicerからダウンロードされ，キャッシュされます（すべてのプリンタとフィラメントの索引はパッケージに同梱されています）．"
 
-#: ../../installation.rst:21
-msgid "gcoordinator: Python library"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:26
+msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)`` with the G-coordinator app or the gcoordinator VS Code extension open, or draw images with ``gc.save_image()`` (no viewer needed)."
+msgstr "書きながら経路を3Dで見るには，G-coordinatorアプリかVS Code拡張機能のgcoordinatorを開いた状態で\\ ``gc.preview(paths)``\\ を呼びます．\\ ``gc.save_image()``\\ で画像に描くこともできます（ビューアは不要です）．"
 
-#: ../../installation.rst:22
-msgid "The Python library for G-coordinator is available on PyPI."
-msgstr "G-coordinatorのG-code生成エンジンのgcoordinatorはPyPIからインストールできます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
+msgid "G-coordinator (desktop app)"
+msgstr "G-coordinator（デスクトップアプリ）"
 
-#: ../../installation.rst:24
-msgid ""
-"We strongly recommend setting up your environment with `uv "
-"<https://docs.astral.sh/uv/>`_:"
-msgstr "環境構築には\\ `uv <https://docs.astral.sh/uv/>`_\\ を使うことを強くお勧めします．"
-
-#: ../../installation.rst:33
-msgid ""
-"The dependencies pin specific versions, so gcoordinator must live in its "
-"own virtual environment. uv creates and manages one for you. Python 3.12 "
-"is recommended because the pinned numpy has no prebuilt wheels for 3.13 "
-"and later."
-msgstr "依存ライブラリの中にバージョンが固定されているものがあるため，gcoordinatorは専用の仮想環境で使う必要があります．uvを使えば仮想環境の作成と管理は自動で行われます．Python 3.12を推奨しているのは，固定されているnumpyのバージョンに3.13以降向けのビルド済みwheelが無いためです．"
-
-#: ../../installation.rst:37
-msgid ""
-"If you prefer to manage the environment yourself, you can also install it "
-"with pip:"
-msgstr "環境を自分で管理する場合は，pipでインストールすることもできます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:33
+msgid "The desktop app is available for macOS (.app) and Windows (.exe): https://github.com/tomohiron907/G-coordinator/releases. See :doc:`guides/gui`."
+msgstr "デスクトップアプリは，macOS（.app）とWindows（.exe）で使えます：https://github.com/tomohiron907/G-coordinator/releases ．\\ :doc:`guides/gui`\\ を参照してください．"
 

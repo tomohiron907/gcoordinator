@@ -1,395 +1,945 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2023, Tomohiro TANIGUCHI
-# This file is distributed under the same license as the gcoordinator
-# package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gcoordinator \n"
+"Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-11-22 12:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: ../../tutorials/pre_start_readings.rst:2
-msgid "Before using software"
-msgstr "その前に"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:2
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:55
+msgid "Bambu Lab printers"
+msgstr "Bambu Labのプリンタ"
 
-#: ../../tutorials/pre_start_readings.rst:4
-msgid ""
-"Before using G-coordinator/gcoordinator, let's take a moment to review "
-"what G-code is. The image below shows G-code opened in Repetier."
-msgstr ""
-"G-coordinator/gcoordinatorを使う前に，G-codeとは何かを振り返りましょう．以下の画像は，repetier でG-"
-"codeを開いたものです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:4
+msgid "Bambu Lab printers can print G-code from an SD card, or receive a ``.gcode.3mf`` print file over the network from Bambu Connect. gcoordinator writes one when the file name ends in ``.gcode.3mf``:"
+msgstr "Bambu Labのプリンタは，SDカードのG-codeを印刷するほか，Bambu Connectからネットワーク経由で\\ ``.gcode.3mf``\\ の印刷ファイルを受け取れます．ファイル名の末尾を\\ ``.gcode.3mf``\\ にすると，gcoordinatorはこの形式で書き出します："
 
-#: ../../tutorials/pre_start_readings.rst:-1
-msgid "repetier"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:18
+msgid "Open the file with Bambu Connect and send it to the printer. The file holds the G-code, the printer and filament, the estimated time and filament use, and preview images; the printer's screen shows the layer number, progress and time left."
+msgstr "このファイルをBambu Connectで開き，プリンタに送ってください．ファイルには，G-code，プリンタとフィラメント，予想時間とフィラメント使用量，プレビュー画像が入っています．プリンタの画面には，層の番号，進み具合，残り時間が表示されます．"
 
-#: ../../tutorials/pre_start_readings.rst:10
-msgid ""
-"In essence, it consists largely of lines like \"G1 F800 X114.97987 "
-"Y105.63424 Z2.00000 E0.00589\" being repeated extensively. This command "
-"instructs the nozzle to move from the current position to the coordinates"
-" X114.97987 Y105.63424 Z2.00000 at a feed rate of 800 mm/min while "
-"extruding 0.00589 mm of filament."
-msgstr ""
-"基本的には， G1 F800 X114.97987 Y105.63424 Z2.00000 E0.00589 "
-"こういった行が大量に繰り返されています． これは，現在の位置からX114.97987 Y105.63424 "
-"Z2.00000の位置まで，分速800ｍｍで移動しながら，フィラメントを0.00589mm押し出すという命令です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:23
+msgid "It works for the Bambu Lab printers OrcaSlicer knows (A1 mini, A1, P1S, X1 Carbon, ...). Other printers raise an error: save a ``.gcode`` file instead."
+msgstr "OrcaSlicerが対応しているBambu Labのプリンタ（A1 mini，A1，P1S，X1 Carbonなど）で使えます．それ以外のプリンタではエラーになるので，\\ ``.gcode``\\ ファイルで保存してください．"
 
-#: ../../tutorials/pre_start_readings.rst:13
-msgid ""
-"To break it down further, the elements to be controlled via G-code are "
-"the three coordinates (x, y, z), speed, and extrusion amount—amounting to"
-" a total of five parameters."
-msgstr "突き詰めれば，G-codeで制御すべき要素は，座標(x, y, z)の三要素とスピード，押し出し量の計５つです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:25
+msgid "Bambu Studio opens the file and shows it, but cannot print it yet."
+msgstr "Bambu Studioではファイルを開いて表示できますが，今のところ印刷はできません．"
 
-#: ../../tutorials/pre_start_readings.rst:15
-msgid ""
-"Additionally, both speed and extrusion can be automatically determined by"
-" the G-coordinator (though specific manual settings are also possible). "
-"Therefore, the key consideration lies in determining the coordinates "
-"where the nozzle should move."
-msgstr ""
-"さらに，スピードと，押し出しはG-coordinator "
-"から自動で決定できる（もちろん細かく個別に指定することも可能）なので，考えるべきは，どの位置にノズルが動くかという座標のみで良いです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/bambu.rst:26
+msgid "The safety check applies as for G-code: nothing is written when the print does not fit."
+msgstr "G-codeと同じく安全確認が行われ，印刷物が収まらないときは何も書き出しません．"
 
-#: ../../tutorials/tutorial_1.rst:2
-msgid "Simple Rectangle"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:2
+msgid "Checking before printing"
+msgstr "印刷前の確認"
 
-#: ../../tutorials/tutorial_1.rst:4
-msgid "Let's write code to draw a rectangle on a plane."
-msgstr "平面に単純な四角形を作ってみましょう．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:4
+msgid "gcoordinator prints exactly the lines you give it: there is no slicer to catch a wall that floats in the air or layers spaced differently from the layer height. These tools find such problems before you print."
+msgstr "gcoordinatorは，渡された線をそのまま印刷します．宙に浮いた壁や，層の高さと違う間隔で積んだ層を見つけてくれるスライサーはありません．ここで紹介する道具で，そうした問題を印刷前に見つけられます．"
 
-#: ../../tutorials/tutorial_1.rst:-1
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:9
+msgid "The report"
+msgstr "レポート"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:11
+msgid "``gcode.report()`` returns what the G-code would print, as a dict that can be saved as JSON. It writes nothing and does not raise:"
+msgstr "``gcode.report()``\\ は，そのG-codeで何が印刷されるかを，JSONとして保存できるdictで返します．ファイルは書き出さず，例外も出しません："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:33
+msgid "Key"
+msgstr "キー"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:33
+msgid "Value"
+msgstr "値"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:35
+msgid "``size``"
+msgstr "``size``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:35
+msgid "``[x, y, z]``: the size of the object in mm"
+msgstr "``[x, y, z]``\\ ：物体の大きさ（mm）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:36
+msgid "``bbox``"
+msgstr "``bbox``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:36
+#, python-brace-format
+msgid "``{\"min\": [x, y, z], \"max\": [x, y, z]}`` in object coordinates"
+msgstr "``{\"min\": [x, y, z], \"max\": [x, y, z]}``\\ （物体の座標）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:37
+msgid "``layers``"
+msgstr "``layers``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:37
+msgid "number of layers"
+msgstr "層の数"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:38
+msgid "``paths``"
+msgstr "``paths``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:38
+msgid "number of Paths; ``points``: number of points"
+msgstr "Pathの数．\\ ``points``\\ ：点の数"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:39
+msgid "``time``"
+msgstr "``time``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:39
+msgid "estimated printing time, as text; ``time_s``: in seconds (at the set speeds, without acceleration: the printer may take longer)"
+msgstr "予想印刷時間（文字列）．\\ ``time_s``\\ ：秒（設定した速度で計算し，加減速は含まないので，実際はもう少しかかることがあります）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:41
+msgid "``filament_mm``"
+msgstr "``filament_mm``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:41
+msgid "filament length; ``filament_g``: its weight"
+msgstr "フィラメントの長さ．\\ ``filament_g``\\ ：その重さ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:42
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:63
+msgid "``machine``"
+msgstr "``machine``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:42
+msgid "the printer; ``filament``: the filament preset"
+msgstr "プリンタ．\\ ``filament``\\ ：フィラメントのプリセット"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:43
+msgid "``errors``"
+msgstr "``errors``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:43
+msgid "problems that stop the export (``save()`` raises)"
+msgstr "書き出しを止める問題（\\ ``save()``\\ が例外を出します）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:44
+msgid "``warnings``"
+msgstr "``warnings``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:44
+msgid "problems that print, but maybe badly"
+msgstr "印刷はできるが，うまくいかないかもしれない問題"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:45
+msgid "``ok``"
+msgstr "``ok``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:45
+msgid "``True`` when there are no errors"
+msgstr "エラーがなければ\\ ``True``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:46
+msgid "``schema``"
+msgstr "``schema``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:46
+msgid "the version of this format (1)"
+msgstr "この形式のバージョン（1）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:49
+msgid "Each error and warning is a dict: ``code``, ``message`` (what is wrong and what to change), ``count``, and ``path`` / ``point`` (the index of the first Path / point concerned, or ``None``)."
+msgstr "エラーと警告はそれぞれdictで，\\ ``code``\\ ，\\ ``message``\\ （何が問題で何を変えればよいか），\\ ``count``\\ ，\\ ``path``\\ ／\\ ``point``\\ （問題のある最初のPath／点の番号，または\\ ``None``\\ ）を持ちます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:53
+msgid "Errors and warnings"
+msgstr "エラーと警告"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:55
+msgid "``outside_printable_area`` (error)"
+msgstr "``outside_printable_area``\\ （エラー）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:56
+msgid "A point or a travel is outside the printable area, at or below z = 0, or above the printable height."
+msgstr "点またはトラベルが，印刷できる範囲の外，z = 0以下，または印刷できる高さより上にあります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:59
+msgid "``collision``"
+msgstr "``collision``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:60
+msgid "A line is lower than material printed before it: the nozzle would run into the print. Print the lower parts first."
+msgstr "線が，それより前に印刷したものより低い位置にあり，ノズルが造形物にぶつかります．低い部分を先に印刷してください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:63
+msgid "``unsupported``"
+msgstr "``unsupported``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:64
+msgid "Nothing is under a line for more than ``max_bridge`` mm (default 10): it is printed in the air. Shorter bridges, and sparse infill resting on the layers below, are not reported."
+msgstr "線の下に，\\ ``max_bridge``\\ mm（既定は10）を超える長さにわたって何もなく，宙に印刷されます．それより短いブリッジや，下の層に乗った疎なインフィルは報告しません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:67
+msgid "``layer_too_thick`` / ``layer_too_thin``"
+msgstr "``layer_too_thick``\\ ／\\ ``layer_too_thin``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:68
+msgid "A line is farther from / closer to the material under it than its ``layer_height``, by more than ``thickness_tolerance`` (default 0.5, that is 50 %): too little or too much filament. Space the layers by ``layer_height``, or set ``layer_height`` to the real spacing."
+msgstr "線と，その下にあるものとの距離が，\\ ``layer_height``\\ より\\ ``thickness_tolerance``\\ （既定は0.5，つまり50 %）を超えて大きい／小さく，フィラメントが少なすぎる／多すぎます．層を\\ ``layer_height``\\ の間隔で積むか，\\ ``layer_height``\\ を実際の間隔に合わせてください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:72
+msgid "``volumetric_speed``"
+msgstr "``volumetric_speed``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:73
+msgid "A Path needs more filament per second than the filament can melt; lower its ``print_speed``."
+msgstr "Pathが，フィラメントが溶かせる量より多くのフィラメントを毎秒必要としています．そのPathの\\ ``print_speed``\\ を下げてください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:75
+msgid "The lines are not checked layer by layer: every part of every line is measured against what is printed before it, in printing order. So layers that are not flat are checked the same way (see :doc:`non_planar`). The thresholds are arguments:"
+msgstr "線は層ごとに確かめるのではなく，どの線のどの部分も，印刷順でそれより前に印刷したものに対して測ります．そのため，平らでない層も同じように確かめられます（\\ :doc:`non_planar`\\ を参照）．しきい値は引数で変えられます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:83
+msgid "A warning can be intended (a designed bridge, a squished first layer): decide, do not just silence it."
+msgstr "警告が意図どおりのこともあります（設計したブリッジ，押しつぶした1層目など）．ただ消すのではなく，判断してください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:86
+msgid "Images"
+msgstr "画像"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:88
+msgid ":func:`~gcoordinator.save_image` draws the lines into a PNG file, without a viewer:"
+msgstr ":func:`~gcoordinator.save_image`\\ は，ビューアなしで線をPNGファイルに描きます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:103
+msgid "``view=\"iso\"``"
+msgstr "``view=\"iso\"``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:107
+msgid "``view=\"front\"``"
+msgstr "``view=\"front\"``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:111
+msgid "``view=\"top\", z_range=(0.4, 0.4)``"
+msgstr "``view=\"top\", z_range=(0.4, 0.4)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:113
+msgid "``view`` is ``\"iso\"``, ``\"top\"`` (x right, y up), ``\"front\"`` (from -y: x right, z up) or ``\"side\"`` (from +x: y right, z up). The top, front and side views have grid lines every 1, 10 or 50 mm (for drawings up to 20 mm, up to 200 mm, and larger). The call returns the file, the view, the scale (``mm_per_pixel``) and the grid spacing (``grid_mm``). Other arguments: ``size`` (pixels, 800), ``color``, ``background`` (``None``: transparent) and ``grid``. ``paths`` may also be a GCode."
+msgstr "``view``\\ は\\ ``\"iso\"``\\ ，\\ ``\"top\"``\\ （xが右，yが上），\\ ``\"front\"``\\ （-y側から．xが右，zが上），\\ ``\"side\"``\\ （+x側から．yが右，zが上）のどれかです．top，front，sideの図には，1，10，50 mmごとの方眼が入ります（図の大きさが20 mmまで，200 mmまで，それ以上のとき）．戻り値は，ファイル，視点，縮尺（\\ ``mm_per_pixel``\\ ），方眼の間隔（\\ ``grid_mm``\\ ）です．ほかの引数は\\ ``size``\\ （ピクセル，800），\\ ``color``\\ ，\\ ``background``\\ （\\ ``None``\\ で透明），\\ ``grid``\\ です．\\ ``paths``\\ にはGCodeも渡せます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:120
+msgid "From the command line"
+msgstr "コマンドラインから"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:122
+msgid "``python -m gcoordinator check`` runs a script and reports every GCode it makes; the script does not need to save it. For the vase above, saved as ``vase.py``:"
+msgstr "``python -m gcoordinator check``\\ はスクリプトを実行し，そこで作られたGCodeをすべて報告します．スクリプトの中で保存しておく必要はありません．上の花瓶を\\ ``vase.py``\\ として保存した場合："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:143
+msgid "``--images DIR`` writes the iso, top and front images."
+msgstr "``--images DIR``\\ で，斜め，上，正面の画像を書き出します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:144
+#, python-brace-format
+msgid "``--json`` prints the reports as JSON: ``{\"ok\", \"script_error\", \"gcodes\": [report, ...]}``."
+msgstr "``--json``\\ で，レポートをJSONで出力します：\\ ``{\"ok\", \"script_error\", \"gcodes\": [report, ...]}``\\ ．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:145
+msgid "``--thickness-tolerance`` and ``--max-bridge`` are the thresholds of the report."
+msgstr "``--thickness-tolerance``\\ と\\ ``--max-bridge``\\ は，レポートのしきい値です．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:146
+msgid "The exit status is 1 when there are errors, the script fails (its traceback is shown, and the GCodes made before are still reported) or makes no GCode."
+msgstr "エラーがあるとき，スクリプトが失敗したとき（トレースバックを表示し，それまでに作られたGCodeは報告します），GCodeが1つも作られなかったときは，終了ステータスが1になります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:149
+msgid "The script's own output goes to standard error, so standard output holds only the report."
+msgstr "スクリプト自身の出力は標準エラーに出るので，標準出力にはレポートだけが出ます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:2
+msgid "Your first print"
+msgstr "はじめての印刷"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:4
+msgid "This page goes through the whole flow once: write the paths, check them, and write the G-code. The following pages explain each part."
+msgstr "このページでは，経路を書き，確かめ，G-codeを書き出すまでの流れを一通りたどります．それぞれの詳しい説明は，以降のページにあります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:8
+msgid "Write the paths"
+msgstr "経路を書く"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:10
+msgid "A print is a list of :class:`~gcoordinator.Path` objects, printed in order. Each Path is a polyline: arrays of x, y and z coordinates in mm. This script makes a ring, 60 mm wide and 8 mm high, with a hole and gyroid infill:"
+msgstr "印刷物は\\ :class:`~gcoordinator.Path`\\ のリストで，順に印刷されます．各Pathは折れ線で，x，y，zの座標（mm）の配列です．次のスクリプトは，幅60 mm，高さ8 mmで，穴とジャイロイドのインフィルがあるリングを作ります："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:30
+msgid "``machine`` names your printer; find its name with ``gc.list_machines(search=\"a1 mini\")``."
+msgstr "``machine``\\ にはプリンタの名前を書きます．名前は\\ ``gc.list_machines(search=\"a1 mini\")``\\ で探せます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:33
+msgid "Check it"
+msgstr "確かめる"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:35
+msgid "Before printing, look at what will be printed:"
+msgstr "印刷する前に，何が印刷されるかを見ておきます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:44
+msgid "the ring, drawn by gc.save_image"
+msgstr "gc.save_imageで描いたリング"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:48
+msgid "The same from the command line, with images of three views:"
+msgstr "コマンドラインからも同じことができ，3方向の画像も出せます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:54
+msgid "See :doc:`checking`."
+msgstr ":doc:`checking`\\ を参照してください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:57
+msgid "Write the G-code"
+msgstr "G-codeを書き出す"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/first_print.rst:64
+msgid "Copy ``ring.gcode`` to the printer (SD card, OctoPrint, ...) and print. The G-code starts with the printer's own start G-code, so it heats, homes and levels as it would with a slicer."
+msgstr "``ring.gcode``\\ をプリンタに送って（SDカード，OctoPrintなど）印刷します．G-codeはプリンタ自身のstart G-codeから始まるので，スライサーで作ったときと同じように加熱，原点復帰，レベリングを行います．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:2
+msgid "Infill"
+msgstr "インフィル"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:4
+msgid ":class:`~gcoordinator.Infill` fills a region with lines. The region is given by closed Paths at the layer's height; the infill is printed at the same height. Each method returns a list of Paths, ordered to keep the travels short."
+msgstr ":class:`~gcoordinator.Infill`\\ は，領域を線で埋めます．領域はその層の高さにある閉じたPathで指定し，インフィルも同じ高さに印刷されます．どのメソッドも，トラベルが短くなるように並べたPathのリストを返します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:22
+msgid "Regions with holes"
+msgstr "穴のある領域"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:24
+msgid "A list of Paths is one region, by the even-odd rule: ``[outer, hole]`` fills the ring between the two circles and leaves the hole empty. (Two separate calls would fill the hole too.) Islands inside holes work the same way: every Path that crosses a line toggles inside and outside."
+msgstr "Pathのリストは，偶奇規則で1つの領域になります．\\ ``[outer, hole]``\\ は2つの円の間のリングを埋め，穴は空けておきます（別々に呼ぶと穴も埋まります）．穴の中の島も同じで，線と交わるPathを1本越えるごとに内と外が入れ替わります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:29
+msgid "Keeping the infill off the walls"
+msgstr "インフィルを壁から離す"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:31
+msgid "The infill reaches the boundary line itself, which is the center line of the wall. To leave room for the walls, shrink the region with :meth:`~gcoordinator.Transform.offset`: the outer boundary inward, the hole outward, by about a nozzle diameter."
+msgstr "インフィルは境界の線そのもの，つまり壁の中心線まで届きます．壁の分の場所を空けるには，\\ :meth:`~gcoordinator.Transform.offset`\\ で領域を縮めます．外側の境界は内側へ，穴は外側へ，ノズル径くらいずらします．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:41
+msgid "Patterns"
+msgstr "パターン"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:43
+msgid "``spacing`` is the distance between the lines (or surfaces) in mm."
+msgstr "``spacing``\\ は線（または面）の間隔（mm）です．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:51
+msgid "``line(boundary, spacing=1, angle=np.pi/4)``"
+msgstr "``line(boundary, spacing=1, angle=np.pi/4)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:55
+msgid "``grid(boundary, spacing=1)``"
+msgstr "``grid(boundary, spacing=1)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:59
+msgid "``triangle(boundary, spacing=1)``"
+msgstr "``triangle(boundary, spacing=1)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:63
+msgid "``gyroid(boundary, spacing=1, iso_level=0)``"
+msgstr "``gyroid(boundary, spacing=1, iso_level=0)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:67
+msgid "``schwartz_p(boundary, spacing=1, iso_level=0)``"
+msgstr "``schwartz_p(boundary, spacing=1, iso_level=0)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:71
+msgid "``implicit(boundary, f, grid_step=0.4)``"
+msgstr "``implicit(boundary, f, grid_step=0.4)``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:73
+msgid "``gyroid`` and ``schwartz_p`` are 3D surfaces cut at the layer's height, so they change from layer to layer and hold together in 3D. ``iso_level`` shifts the surface (gyroid: -1 to 1)."
+msgstr "``gyroid``\\ と\\ ``schwartz_p``\\ は3次元の曲面を層の高さで切ったものなので，層ごとに形が変わり，3次元的につながります．\\ ``iso_level``\\ は曲面をずらします（gyroidでは-1〜1）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:76
+msgid "``line`` prints its lines in alternating directions. To cross the lines from layer to layer, turn them every other layer:"
+msgstr "``line``\\ は線を交互の向きに印刷します．層ごとに線を交差させるには，1層おきに向きを回します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:85
+msgid "Your own pattern"
+msgstr "自分のパターン"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:87
+msgid "``implicit`` follows the zero contour of any function ``f(X, Y, z)``. ``X`` and ``Y`` are numpy grids (meshgrid) covering the region, and ``z`` is the layer's height; return an array like ``X``. ``grid_step`` is the grid spacing in mm (smaller: finer and slower)."
+msgstr "``implicit``\\ は，任意の関数\\ ``f(X, Y, z)``\\ が0になる等高線をたどります．\\ ``X``\\ と\\ ``Y``\\ は領域を覆うnumpyの格子（meshgrid），\\ ``z``\\ は層の高さで，\\ ``X``\\ と同じ形の配列を返します．\\ ``grid_step``\\ は格子の間隔（mm）で，小さいほど細かく，遅くなります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:99
+msgid "Settings of the infill"
+msgstr "インフィルの設定"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/infill.rst:101
+msgid "The infill does not take the settings of the boundary Paths. Keyword arguments are Path settings set on every infill Path:"
+msgstr "インフィルは，境界のPathの設定を引き継ぎません．キーワード引数は，すべてのインフィルのPathに設定するPathの設定です："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:2
+msgid "Non-planar printing"
+msgstr "Non-planarプリント"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:4
+msgid "Slicers print flat layers. With gcoordinator the z of every point is yours, so layers can follow a curved surface: smooth tops without stair steps, or lines that run along a shape."
+msgstr "スライサーは平らな層で印刷します．gcoordinatorではすべての点のzを自分で決められるので，層を曲面に沿わせられます．階段状の段差のない滑らかな上面や，形に沿って走る線が作れます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:7
+msgid "a plate whose top layers follow a wave"
+msgstr "上の層が波に沿った板"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:25
+msgid "The layer height along a line"
+msgstr "線に沿った層の高さ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:27
+msgid "The amount of filament is computed from ``layer_height``. When the layers are not evenly spaced, the distance to the layer below changes along a line, and so must ``layer_height``: it also takes one value per point. ``gcode.layer_thickness()`` measures that distance for every point (the height above whatever is printed under it before), so it can be set as the layer height:"
+msgstr "フィラメントの量は\\ ``layer_height``\\ から計算します．層の間隔が一定でないと，下の層までの距離が線に沿って変わるので，\\ ``layer_height``\\ も変える必要があります．そのため\\ ``layer_height``\\ は点ごとの値も受け取ります．\\ ``gcode.layer_thickness()``\\ はこの距離（それより前にその下に印刷したものからの高さ）をすべての点で測るので，それを層の高さとして設定できます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:42
+msgid "``gcode.paths`` are the Paths given to GCode, in order (a nested list is flattened), so the arrays line up with them."
+msgstr "``gcode.paths``\\ はGCodeに渡したPathを順に並べたもの（入れ子のリストは平らにします）なので，配列とPathが対応します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:46
+msgid "Checking non-planar prints"
+msgstr "Non-planarプリントの確認"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:48
+msgid "``gcode.report()`` does not assume flat layers: every part of every line is measured against what is printed before it. It warns when a line is lower than something printed earlier (``collision``: the nozzle would hit it), when it is printed in the air (``unsupported``), and when its distance to what is under it does not match its ``layer_height`` (see :doc:`checking`)."
+msgstr "``gcode.report()``\\ は層が平らだとは仮定せず，どの線のどの部分も，それより前に印刷したものに対して測ります．線が前に印刷したものより低いとき（\\ ``collision``\\ ：ノズルがぶつかる），宙に印刷されるとき（\\ ``unsupported``\\ ），下にあるものとの距離が\\ ``layer_height``\\ と合わないときに警告します（\\ :doc:`checking`\\ を参照）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/non_planar.rst:53
+msgid "The nozzle is only checked at its tip: on steep slopes the side of the nozzle, or the print head, can still hit the print. Keep the slopes gentle (the limit depends on the nozzle's shape)."
+msgstr "ノズルは先端でしか確かめていません．急な斜面では，ノズルの側面やプリントヘッドが造形物にぶつかることがあります．斜面はゆるやかにしてください（限界はノズルの形によります）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:2
+msgid "What G-code is"
+msgstr "G-codeとは"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:4
+msgid "Before using gcoordinator, let's take a moment to review what G-code is. The image below shows G-code opened in Repetier."
+msgstr "gcoordinatorを使う前に，G-codeとは何かを少し振り返っておきます．下の画像は，RepetierでG-codeを開いたところです．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:7
+msgid "G-code in Repetier"
+msgstr "RepetierでのG-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:10
+msgid "It consists mostly of lines like ``G1 F800 X114.97987 Y105.63424 Z2.00000 E0.00589``, repeated many times. This line moves the nozzle from where it is to X114.97987 Y105.63424 Z2.00000 at a feed rate of 800 mm/min, pushing 0.00589 mm of filament into the nozzle on the way."
+msgstr "G-codeのほとんどは，\\ ``G1 F800 X114.97987 Y105.63424 Z2.00000 E0.00589``\\ のような行の繰り返しです．この行は，ノズルを今の位置からX114.97987 Y105.63424 Z2.00000まで，送り速度800 mm/minで動かし，その間に0.00589 mmのフィラメントをノズルに送り込みます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:14
+msgid "So G-code controls five things: the three coordinates (x, y, z), the speed and the extrusion. gcoordinator computes the extrusion from the length of each move and the layer height, and takes the speeds from your printer's presets (you can set both yourself). What is left to you is the interesting part: **where the nozzle goes**."
+msgstr "つまりG-codeは，3つの座標（x，y，z），速度，押出量の5つを制御しています．gcoordinatorは押出量を各移動の長さと層の高さから計算し，速度はプリンタのプリセットから取得します（どちらも自分で設定できます）．あなたに残るのは一番面白いところ，\\ **ノズルがどこを通るか**\\ です．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/pre_start_readings.rst:19
+msgid "gcoordinator writes speeds in mm/s (the G-code uses mm/min) and puts the origin (0, 0) at the center of the bed, so a shape centered on (0, 0) is printed in the middle of the bed."
+msgstr "gcoordinatorでは速度をmm/sで書き（G-codeではmm/min），原点(0, 0)をベッドの中央に置きます．そのため，(0, 0)を中心にした形はベッドの真ん中に印刷されます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:2
+msgid "Moving, rotating, scaling, offsetting"
+msgstr "移動，回転，拡大縮小，オフセット"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:4
+msgid ":class:`~gcoordinator.Transform` makes new Paths from existing ones. Each method takes a Path or a (nested) list of Paths, returns the same shape, and keeps the settings of each Path."
+msgstr ":class:`~gcoordinator.Transform`\\ は，既存のPathから新しいPathを作ります．どのメソッドも，Pathか（入れ子の）Pathのリストを受け取って同じ形で返し，各Pathの設定は保ちます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:21
+msgid "a square: as it is, moved, rotated, scaled and offset"
+msgstr "正方形：元の形，移動，回転，縮小，オフセット"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:25
+msgid "``move(paths, x=0, y=0, z=0)``: translates."
+msgstr "``move(paths, x=0, y=0, z=0)``\\ ：平行移動します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:26
+msgid "``rotate(paths, angle, center=(0, 0))``: turns around a vertical axis through ``center``, counterclockwise, by ``angle`` radians."
+msgstr "``rotate(paths, angle, center=(0, 0))``\\ ：\\ ``center``\\ を通る鉛直な軸のまわりに，反時計回りに\\ ``angle``\\ ラジアン回します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:28
+msgid "``scale(paths, sx, sy=None, sz=1, center=(0, 0))``: ``sy`` is ``sx`` when not given; z is not scaled unless ``sz`` is given, so the layers keep their height."
+msgstr "``scale(paths, sx, sy=None, sz=1, center=(0, 0))``\\ ：\\ ``sy``\\ を省くと\\ ``sx``\\ と同じになります．\\ ``sz``\\ を指定しなければzは拡大縮小しないので，層の高さは変わりません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:30
+msgid "``offset(paths, distance)``: moves each point sideways in the XY plane by ``distance`` mm. A closed Path (its first point is its last) grows with a positive distance and shrinks with a negative one. An open Path moves to the right of its direction of travel with a positive distance."
+msgstr "``offset(paths, distance)``\\ ：各点をXY平面内で横に\\ ``distance``\\ mmずらします．閉じたPath（最初の点と最後の点が同じ）は，正の値で大きく，負の値で小さくなります．開いたPathは，正の値で進行方向の右側にずれます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/transform.rst:34
+msgid "A whole layer, or a whole object, is transformed at once:"
+msgstr "1つの層全体や物体全体も，まとめて変換できます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:2
+msgid "Travels, retraction and order"
+msgstr "トラベル，リトラクション，印刷順"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:4
+msgid "Between two Paths the nozzle travels, without printing, from the end of one to the start of the next, as a straight ``G0`` move at ``travel_speed``."
+msgstr "2つのPathの間では，ノズルは印刷せずに，前のPathの終点から次のPathの始点まで，\\ ``travel_speed``\\ でまっすぐ\\ ``G0``\\ で移動（トラベル）します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:8
+msgid "Retraction and z hop"
+msgstr "リトラクションとz hop"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:10
+msgid "``retraction`` pulls the filament back before a travel, so it does not ooze and leave strings; ``z_hop`` lifts the nozzle during the travel. Both are off by default; turn them on for the whole object or for some Paths:"
+msgstr "``retraction``\\ はトラベルの前にフィラメントを引き戻し，フィラメントが垂れて糸を引くのを防ぎます．\\ ``z_hop``\\ はトラベルの間ノズルを持ち上げます．どちらも既定ではオフで，物体全体か，一部のPathでオンにします："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:29
+msgid "The distances come from the presets (``retraction_distance``, ``unretraction_distance``, ``z_hop_distance``). Travels shorter than ``retraction_minimum_travel`` (from the printer, e.g. 1 mm) are made without retraction and z hop, so turning retraction on for the whole object does not slow down infill."
+msgstr "距離はプリセット（\\ ``retraction_distance``\\ ，\\ ``unretraction_distance``\\ ，\\ ``z_hop_distance``\\ ）から取得します．\\ ``retraction_minimum_travel``\\ （プリンタの値．たとえば1 mm）より短いトラベルは，リトラクションとz hopなしで行うので，物体全体でリトラクションをオンにしてもインフィルが遅くなりません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:34
+msgid "The settings of a Path apply to the travel **after** it: ``retraction``, ``z_hop``, ``travel_speed`` and ``travel_path``."
+msgstr "Pathの設定のうち\\ ``retraction``\\ ，\\ ``z_hop``\\ ，\\ ``travel_speed``\\ ，\\ ``travel_path``\\ は，そのPathの\\ **後の**\\ トラベルに適用されます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:38
+msgid "The route of a travel"
+msgstr "トラベルの経路"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:40
+msgid "``travel_path`` makes the travel after a Path go through points of your choice, given as a :class:`~gcoordinator.Travel`, before it goes to the start of the next Path. For example, up and over instead of straight across:"
+msgstr "``travel_path``\\ を設定すると，そのPathの後のトラベルは，\\ :class:`~gcoordinator.Travel`\\ で指定した点を通ってから次のPathの始点に向かいます．たとえば，まっすぐ横切る代わりに，上に上がって越えていくには："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:51
+msgid "The heights of a Travel are used as they are: no z hop is added. The moves between its points are straight lines, so to leave a Path or reach the next one vertically, add the point above it. A Travel is not printed: it does not go into the list of Paths."
+msgstr "Travelの高さはそのまま使い，z hopは加えません．点と点の間はまっすぐ移動するので，Pathから垂直に離れたり，次のPathに垂直に下りたりするには，その真上の点を加えてください．Travelは印刷されないので，Pathのリストには入れません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:56
+msgid "The order of the Paths"
+msgstr "Pathの順番"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:58
+msgid "Paths are printed in the order of the list. :func:`~gcoordinator.sort_paths` reorders them to make the travels short (nearest neighbor, starting with the first Path):"
+msgstr "Pathはリストの順に印刷されます．\\ :func:`~gcoordinator.sort_paths`\\ は，トラベルが短くなるようにPathを並べ替えます（最初のPathから，一番近いものを順にたどります）："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/travel.rst:67
+msgid "``allow_reverse=True`` prints a Path end first when its end is closer; the infill methods sort their lines this way, so the lines are printed in alternating directions."
+msgstr "``allow_reverse=True``\\ にすると，終点のほうが近いときはPathを終点から印刷します．インフィルのメソッドもこの方法で線を並べるので，線は交互の向きに印刷されます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:2
+msgid "A rectangle"
+msgstr "四角形"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:4
+msgid "Let's draw a rectangle on the bed."
+msgstr "ベッドの上に四角形を描いてみましょう．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:6
 msgid "rectangle path"
-msgstr ""
+msgstr "四角形の経路"
 
-#: ../../tutorials/tutorial_1.rst:12
-msgid "First, let's import the gcoordinator library:"
-msgstr "まず，gcoordinatorライブラリを読み込みます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:10
+msgid "First, import gcoordinator (and numpy, which most prints use):"
+msgstr "まず，gcoordinator（と，ほとんどの印刷で使うnumpy）をimportします："
 
-#: ../../tutorials/tutorial_1.rst:18
-msgid ""
-"The coordinates for the nozzle's movement are (0, 0, 0), (10, 0, 0), (10,"
-" 10, 0), (0, 10, 0), and (0, 0, 0). Considering the starting and ending "
-"points, we'll sequentially move through these five coordinates."
-msgstr ""
-"平面上で，四角形を描くコードを書いてみましょう．ノズルが移動していく座標は，(0, 0, 0), (10, 0, 0), (10, 10, 0),"
-" (0, 10, 0), (0, 0, 0)です．始点と終点の座表も考えて，５つの座表を順に移動していきます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:17
+msgid "The nozzle goes through (0, 0), (10, 0), (10, 10), (0, 10) and back to (0, 0). gcoordinator takes the coordinates as three sequences, one for x, one for y and one for z:"
+msgstr "ノズルは(0, 0)，(10, 0)，(10, 10)，(0, 10)を通って(0, 0)に戻ります．gcoordinatorは座標を，x，y，zそれぞれの並びとして受け取ります："
 
-#: ../../tutorials/tutorial_1.rst:21
-msgid ""
-"In gcoordinator, it is necessary to have coordinate sequences for x, y, "
-"and z. Therefore, we'll create coordinate sequences like the following."
-msgstr "gcoordinatorでは，x座標列，y座標列，z座標列が造形に必要です．そのため，以下のような座標列を作成します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:26
+msgid "z is the height of the nozzle in mm: the first layer is printed at the layer height, 0.2 mm (z = 0 is the bed itself). From these sequences, we make a :class:`~gcoordinator.Path`:"
+msgstr "zはノズルの高さ（mm）です．1層目は層の高さである0.2 mmで印刷します（z = 0はベッドの面そのものです）．これらの並びから\\ :class:`~gcoordinator.Path`\\ を作ります："
 
-#: ../../tutorials/tutorial_1.rst:31
-msgid "From these sequences, we'll create the nozzle path."
-msgstr "それらの座標列から，ノズルパスを作成します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:33
+msgid "A Path is printed from its first point to its last, so the first point is repeated at the end to close the rectangle. All Paths to print go into a list, in printing order:"
+msgstr "Pathは最初の点から最後の点へと印刷されるので，四角形を閉じるために最初の点を最後にもう一度入れています．印刷するPathはすべて，印刷する順にリストに入れます："
 
-#: ../../tutorials/tutorial_1.rst:37
-msgid "We'll add the created path to a list called \"full_object.\""
-msgstr "作成したパスをfull_objectというリストに追加します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:40
+msgid "``gc.preview(paths)`` shows them in the G-coordinator app or the gcoordinator VS Code extension; ``gc.save_image(paths, \"rectangle.png\")`` draws them into an image file."
+msgstr "``gc.preview(paths)``\\ でG-coordinatorアプリかVS Code拡張機能のgcoordinatorに表示でき，\\ ``gc.save_image(paths, \"rectangle.png\")``\\ で画像ファイルに描けます．"
 
-#: ../../tutorials/tutorial_1.rst:44
-msgid ""
-"If you're using G-coordinator (GUI app), you can preview it with "
-"gc.gui_export(full_object). If you're using gcoordinator as a Python "
-"library, you can use gc.show(full_object) to display the preview."
-msgstr ""
-"full_objectのリストは，G-coordinator(GUIアプリ）なら，gc.gui_export(full_object). "
-"gcoordinator(pythonライブラリ)なら，gc.show(full_object)でプレビューが表示されます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:47
+msgid "The whole program:"
+msgstr "プログラム全体："
 
-#: ../../tutorials/tutorial_1.rst:53
-msgid "Here is the final code to draw a rectangle on a plane:"
-msgstr "以下が全体のコードです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_2.rst:2
+msgid "A rectangular wall"
+msgstr "四角形の壁"
 
-#: ../../tutorials/tutorial_2.rst:2
-msgid "Recatngle Wall"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_2.rst:4
+msgid "An object is printed layer by layer: to make a wall, we stack rectangles, each one layer higher than the one before."
+msgstr "物体は1層ずつ印刷されます．壁を作るには，四角形を1層ずつ高くしながら積み重ねます．"
 
-#: ../../tutorials/tutorial_2.rst:4
-msgid ""
-"As you may know, in 3D printing, a single path is not sufficient to "
-"create a three-dimensional object because the printing process involves "
-"layering. It is necessary to stack the paths vertically."
-msgstr "ご存知の通り，3Dプリンタでは，積層をするため，パス一つでは，造形物にはなりません．先ほど作ったパスを縦に積み重ねる必要があります．"
-
-#: ../../tutorials/tutorial_2.rst:-1
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_2.rst:7
 msgid "rectangle wall"
-msgstr ""
+msgstr "四角形の壁"
 
-#: ../../tutorials/tutorial_2.rst:11
-msgid ""
-"This can be achieved by using a for loop to increment the z-coordinate "
-"sequence for each path, effectively raising them one on top of the other."
-msgstr "for文を用いて，それぞれのパスのz座標列をパスごとに高くすればいいです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_2.rst:24
+msgid "``layer`` goes 0, 1, 2, ..., so layer k is printed at z = (k + 1) x 0.2 mm: the first layer at 0.2 mm, the second at 0.4 mm, and so on. 0.2 mm is a typical layer height."
+msgstr "``layer``\\ は0，1，2，…と増えるので，k番目の層はz = (k + 1) × 0.2 mmに印刷されます．1層目は0.2 mm，2層目は0.4 mm，と続きます．0.2 mmはよく使われる層の高さです．"
 
-#: ../../tutorials/tutorial_2.rst:27
-msgid ""
-"In the Z-coordinate sequence, I am creating a sequence of coordinates "
-"with the same number of terms as the X-coordinate sequence, where the "
-"values are set to (height+1)*0.2."
-msgstr "z座標列では，ｘ座標列と同じ項数で，値が(height+1)*0.2となる座標列を作成しています．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_2.rst:27
+msgid "The layers must be as far apart as the ``layer_height`` setting (0.2 mm by default for most printers), because the amount of filament is computed from it. To print 0.3 mm layers, space them 0.3 mm apart and set ``layer_height`` to 0.3 (see :doc:`tutorial_4`)."
+msgstr "フィラメントの量は\\ ``layer_height``\\ の設定（多くのプリンタで既定は0.2 mm）から計算するので，層の間隔はこの値と同じにする必要があります．0.3 mmの層で印刷するには，層を0.3 mm間隔にして，\\ ``layer_height``\\ を0.3にします（\\ :doc:`tutorial_4`\\ を参照）．"
 
-#: ../../tutorials/tutorial_2.rst:30
-msgid ""
-"Adding 1 to the height is done within a for loop to ensure that even when"
-" the height starts from 0, the Z-coordinate begins at 0.2."
-msgstr "heightに1を足しているのは，forループで，heightの値が0からスタートしても，z座標は，0.2から始まって欲しいからです．また，0.2は，一般的なレイヤー厚さとして例に挙げています．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:2
+msgid "A cylinder"
+msgstr "円柱"
 
-#: ../../tutorials/tutorial_2.rst:32
-msgid "The value 0.2 is provided as an example of a typical layer thickness."
-msgstr "また，0.2は，一般的なレイヤー厚さとして例に挙げています．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:4
+msgid "Round shapes are made of many points. numpy computes them all at once:"
+msgstr "丸い形はたくさんの点でできています．numpyを使うと，それらを一度に計算できます："
 
-#: ../../tutorials/tutorial_3.rst:2
-msgid "Cylinder Wall"
-msgstr ""
-
-#: ../../tutorials/tutorial_3.rst:4
-msgid ""
-"Next, let's try sculpting a slightly more complex cylinder. This can be "
-"achieved by making the vertices of the previous rectangular prism large "
-"enough. Since there are a considerable number of vertices, we will use "
-"NumPy to create the coordinate sequence."
-msgstr "次に，もう少し複雑な円柱を造形してみましょう．これは，先ほどの，四角柱の頂点を十分大きいものにすれば実現できます．頂点の数が非常に多いので，numpyを用いて，座標列を作成します．"
-
-#: ../../tutorials/tutorial_3.rst:-1
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:6
 msgid "cylinder wall"
-msgstr ""
+msgstr "円柱の壁"
 
-#: ../../tutorials/tutorial_3.rst:13
-msgid ""
-"A cylinder (precisely a regular 99-gon) can be sculpted using the "
-"following code:"
-msgstr "円柱(正確には正99角形)は，以下のコードで造形できます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:25
+msgid "``t`` holds 100 angles from 0 to 2π. The x coordinates are the cosines of the angles times the radius, 10 mm, and the y coordinates the sines; ``np.full_like(t, h)`` makes an array as long as ``t`` filled with the height h. The last angle, 2π, gives the same point as the first, so the circle is closed."
+msgstr "``t``\\ は0から2πまでの100個の角度です．x座標は角度のコサインに半径10 mmを掛けたもの，y座標はサインを掛けたものです．\\ ``np.full_like(t, h)``\\ は，\\ ``t``\\ と同じ長さで，値がすべて高さhの配列を作ります．最後の角度2πは最初と同じ点になるので，円は閉じます．"
 
-#: ../../tutorials/tutorial_3.rst:31
-msgid ""
-"The code creates a sequence named 'arg,' consisting of 100 angles ranging"
-" from 0 to 2π."
-msgstr "argという0から2πで項数が100個の角度に関する数列を作成します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:30
+msgid "Anything you can write as a formula can be printed this way. For example, a radius that changes with the height and the angle makes a twisted, ribbed vase:"
+msgstr "式で書けるものなら，何でもこの方法で印刷できます．たとえば，半径を高さと角度で変えると，ねじれた筋のある花瓶ができます："
 
-#: ../../tutorials/tutorial_3.rst:33
-msgid ""
-"The x-coordinate sequence is obtained by multiplying the cosine of each "
-"angle by the radius, and the y-coordinate sequence is obtained by "
-"multiplying the sine of each angle by the radius."
-msgstr "その角度のcos, sinに半径をかけたものががx座標列，y座標列です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_3.rst:42
+msgid "a ribbed vase"
+msgstr "筋のある花瓶"
 
-#: ../../tutorials/tutorial_3.rst:35
-msgid ""
-"The z-coordinate sequence follows the same pattern as before, "
-"incrementing by 0.2 for each height unit in line with the x and "
-"y-coordinate sequences."
-msgstr "z座標列は，前回と同じく，項数がx,y座標列と同じで，値heightごとに0.2ずつ大きくなっていく数列です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:2
+msgid "Print settings"
+msgstr "印刷設定"
 
-#: ../../tutorials/tutorial_4.rst:2
-msgid "Print Settings"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:5
+msgid "Where the values come from"
+msgstr "値はどこから来るか"
 
-#: ../../tutorials/tutorial_4.rst:5 ../../tutorials/tutorial_5.rst:5
-#: ../../tutorials/tutorial_6.rst:9
-msgid "G-coordinator (GUI application)"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:7
+msgid "You do not have to set temperatures and speeds: gcoordinator takes them from the presets of your printer and filament (`OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_ profiles). You only give the values you want to change. Each value is resolved in this order, later winning:"
+msgstr "温度や速度を自分で設定する必要はありません．gcoordinatorは，プリンタとフィラメントのプリセット（\\ `OrcaSlicer <https://github.com/SoftFever/OrcaSlicer>`_\\ のプロファイル）から値を取得します．変えたい値だけを指定してください．それぞれの値は次の順に決まり，後のものが優先されます："
 
-#: ../../tutorials/tutorial_4.rst:8
-msgid ""
-"The print settings currently allow you to specify the parameters as shown"
-" in the image below."
-msgstr "印刷設定は，現段階では，以下の画像に示すパラメータを指定することができます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:11
+msgid "gcoordinator's built-in defaults"
+msgstr "gcoordinatorの組み込みの既定値"
 
-#: ../../tutorials/tutorial_4.rst:-1
-msgid "print_settings"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:12
+msgid "the OrcaSlicer presets of the printer, the filament and the process"
+msgstr "プリンタ，フィラメント，プロセスのOrcaSlicerプリセット"
 
-#: ../../tutorials/tutorial_4.rst:13
-msgid "There are some important points to note regarding these parameters:"
-msgstr "これらのパラメータに関していくつかの注意点があります．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:13
+msgid "your settings (for the whole object)"
+msgstr "あなたの設定（物体全体）"
 
-#: ../../tutorials/tutorial_4.rst:15
-msgid ""
-"layer_height: Since it is the value used to calculate the extrusion "
-"amount, it needs to be aligned with the layer pitch."
-msgstr "layer_height：押し出し量を計算する時に参照する値であるので，造形ピッチと揃える必要がある"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:14
+msgid "the settings of a Path (for that Path only)"
+msgstr "Pathの設定（そのPathだけ）"
 
-#: ../../tutorials/tutorial_4.rst:16
-msgid "speed: the unit is in mm/min."
-msgstr "スピード: 印刷とトラベル速度．mm/minの単位"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:17
+msgid "Settings for the whole object"
+msgstr "物体全体の設定"
 
-#: ../../tutorials/tutorial_4.rst:17
-msgid "fan speed is represented by values ranging from 0 to 255."
-msgstr "ファンスピードは0から255の値"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:19
+msgid "Pass them to :class:`~gcoordinator.GCode` as a :class:`~gcoordinator.Settings`, a dict, or a settings file:"
+msgstr ":class:`~gcoordinator.GCode`\\ に，\\ :class:`~gcoordinator.Settings`\\ ，dict，設定ファイルのどれかで渡します："
 
-#: ../../tutorials/tutorial_4.rst:18
-msgid ""
-"The origin value indicates the shift amount from the origin. In typical "
-"3D printers, the origin is set at the front left of the bed. However, in "
-"G-coordinator, the origin is set at the center of the bed for the "
-"simplicity of writing the formulation. For example, if the bed of the 3D "
-"printer is 200mm × 200mm, the center (100, 100) is set as the origin. The"
-" coordinates (10, -20) in G-coordinator will be recorded as (110, 80) in "
-"G-code."
-msgstr ""
-"originの値は，原点からシフト量を示す．一般の3Dプリンタでは，原点をベッドの左手前に設定していますが，G-coordinatorでは，造形の数式を簡単に書くために，原点をベッドの中央に設定しています．"
-" 例えば，使用する3Dプリンタのベッドが200mm×200mmなので，その中心の(100, 100) "
-"を原点と設定しています．G-coordinator上で(10,-20)の座標が，G-code上では(110, 80)に変換されて記録されます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:34
+msgid "A settings file is a JSON file with the same names; it holds only the values to change:"
+msgstr "設定ファイルは同じ名前を使うJSONファイルで，変えたい値だけを書きます："
 
-#: ../../tutorials/tutorial_4.rst:19
-msgid "extrusion_multiplier represents the filament extrusion coefficient."
-msgstr "extrusion_multiplierは，樹脂の射出係数"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:52
+msgid "``machine``, ``filament`` and ``bed_type`` can also be given directly: ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\", filament=\"Bambu PETG Basic\")``."
+msgstr "``machine``\\ ，\\ ``filament``\\ ，\\ ``bed_type``\\ は直接渡すこともできます：\\ ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\", filament=\"Bambu PETG Basic\")``\\ ．"
 
-#: ../../tutorials/tutorial_4.rst:21
-msgid ""
-"These values are the basic settings applied by default to all paths for "
-"printing."
-msgstr "これらの値は，印刷する全てのパスにデフォルトで適用される基本設定です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:56
+msgid "The settings"
+msgstr "設定の一覧"
 
-#: ../../tutorials/tutorial_4.rst:23
-msgid ""
-"However, there are often situations where you want to specify the "
-"conditions of the 3D printer more finely."
-msgstr "しかし，3Dプリンタの条件をもっと細かく指定したい場合がよくあります．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:58
+msgid "Units are mm, mm/s and °C; ``fan_speed`` is in percent."
+msgstr "単位はmm，mm/s，°Cで，\\ ``fan_speed``\\ はパーセントです．"
 
-#: ../../tutorials/tutorial_4.rst:25
-msgid "Such adjustments are made in the editor."
-msgstr "そうした調整はエディタで行います．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:61
+msgid "Setting"
+msgstr "設定"
 
-#: ../../tutorials/tutorial_4.rst:27
-msgid ""
-"For example, let's consider a situation where you want to increase "
-"filament extrusion for the first layer to enhance bed adhesion."
-msgstr "例えば，ファーストレイヤはベッドの定着をするために，樹脂の射出を多くしたいという状況を想定しましょう．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:61
+msgid "Default"
+msgstr "既定値"
 
-#: ../../tutorials/tutorial_4.rst:29
-msgid "In that case, you would modify the code as follows."
-msgstr "その場合には，以下のようにコードを修正します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:63
+msgid "(required) ``gc.list_machines(search=\"...\")``"
+msgstr "（必須）\\ ``gc.list_machines(search=\"...\")``"
 
-#: ../../tutorials/tutorial_4.rst:50
-msgid ""
-"Additionally, you can individually configure other settings for each "
-"path, such as the retraction and printing speed."
-msgstr "その他にも，リトラクションの有無や印刷スピードなども，パスに対して個別に設定可能です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:64
+msgid "``filament``"
+msgstr "``filament``"
 
-#: ../../tutorials/tutorial_4.rst:62 ../../tutorials/tutorial_5.rst:22
-#: ../../tutorials/tutorial_6.rst:19
-msgid "gcoordinator (Python library)"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:64
+msgid "the printer's default; ``gc.list_filaments(machine)``"
+msgstr "プリンタの既定．\\ ``gc.list_filaments(machine)``"
 
-#: ../../tutorials/tutorial_4.rst:64
-msgid ""
-"The print settings can be configured in the same way as in the GUI "
-"application. In the gcoordinator library, the basic settings applied to "
-"all paths are managed through the following JSON. Specific configurations"
-" for individual paths are also done in the code, as mentioned earlier."
-msgstr "gcoordinatorライブラリでは，全てのパスに適用される基本設定を以下のjsonで管理を行います．また，個別のパスに対する指定は，上と同じくコード上で行います．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:65
+msgid "``bed_type``"
+msgstr "``bed_type``"
 
-#: ../../tutorials/tutorial_4.rst:68
-msgid ""
-":download:`base_settings.json "
-"<../../gcoordinator/settings/base_settings.json>`"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:65
+msgid "the printer's default; ``gc.list_bed_types()``"
+msgstr "プリンタの既定．\\ ``gc.list_bed_types()``"
 
-#: ../../tutorials/tutorial_4.rst:139
-msgid ""
-"By downloading and adjusting the JSON file, specifying its path in "
-"advance allows it to be loaded as the global print settings."
-msgstr "ダウンロードして，パラメータを調整したjsonファイルは，そのパスを事前に指定することで，グローバルな印刷設定として読み込まれます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:66
+msgid "``origin``"
+msgstr "``origin``"
 
-#: ../../tutorials/tutorial_4.rst:146
-msgid ""
-"When using a GUI application, there's no need to specify the JSON path, "
-"as the values of the parameter tree are retrieved directly."
-msgstr "GUIアプリを使う場合には，パラメータツリーの値を取得するので，jsonのパスを指定する必要はありません．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:66
+msgid "``[x, y]``: where the object's (0, 0) is on the bed; the bed center"
+msgstr "``[x, y]``\\ ：物体の(0, 0)をベッドのどこに置くか．ベッドの中央"
 
-#: ../../tutorials/tutorial_5.rst:2
-msgid "Start, End G-code"
-msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:67
+msgid "``layer_height``"
+msgstr "``layer_height``"
 
-#: ../../tutorials/tutorial_5.rst:8
-msgid ""
-"The configuration of the Start and End G-code is done within the window "
-"that pops up when you press the \"machine_settings\" button above the "
-"print settings."
-msgstr "スタート，エンドG-codeの設定は，印刷設定の上のmachine_settingsのボタンを押してポップアップするウィンドウの中で行います．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:67
+msgid "process preset (e.g. 0.2)"
+msgstr "プロセスのプリセット（たとえば0.2）"
 
-#: ../../tutorials/tutorial_5.rst:14
-msgid ""
-"In each field, you can simply copy and paste the Start and End G-code "
-"used by your usual slicer, for example."
-msgstr "それぞれの欄に，普段使っているスライサなどのスタート，エンドG-codeをコピーペーストすればいいです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:68
+msgid "``print_speed``"
+msgstr "``print_speed``"
 
-#: ../../tutorials/tutorial_5.rst:16
-msgid ""
-"After making these configuration changes, it is necessary to restart the "
-"software."
-msgstr "これらの設定の変更後には，ソフトの再起動が必要です．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:68
+msgid "process preset (outer wall speed)"
+msgstr "プロセスのプリセット（外壁の速度）"
 
-#: ../../tutorials/tutorial_5.rst:24
-msgid ""
-"To generate G-code using the library as a standalone component, you need "
-"to save the Start and End G-code in separate text files. Then, specify "
-"the paths to these saved text files to generate the G-code."
-msgstr ""
-"ライブラリ単体で，G-codeを生成するには，スタート，エンドG-"
-"codeをそれぞれ別のテキストファイルに保存します．その保存したテキストファイルのパスを指定して，G-codeが生成されます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:69
+msgid "``travel_speed``"
+msgstr "``travel_speed``"
 
-#: ../../tutorials/tutorial_5.rst:27
-msgid "The procedure is as follows:"
-msgstr "その手順は以下の通りである．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:69
+msgid "process preset"
+msgstr "プロセスのプリセット"
 
-#: ../../tutorials/tutorial_6.rst:2
-msgid "G-code exporting"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:70
+msgid "``fan_speed``"
+msgstr "``fan_speed``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:70
+msgid "filament preset (maximum fan speed)"
+msgstr "フィラメントのプリセット（最大ファン速度）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:71
+msgid "``nozzle_temperature``"
+msgstr "``nozzle_temperature``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:71
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:73
+msgid "filament preset"
+msgstr "フィラメントのプリセット"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:72
+msgid "``bed_temperature``"
+msgstr "``bed_temperature``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:72
+msgid "filament preset, for the bed type"
+msgstr "フィラメントのプリセット（ベッドの種類ごと）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:73
+msgid "``filament_diameter``"
+msgstr "``filament_diameter``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:74
+msgid "``extrusion_multiplier``"
+msgstr "``extrusion_multiplier``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:74
+msgid "filament preset (flow ratio)"
+msgstr "フィラメントのプリセット（フロー比）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:75
+msgid "``retraction``"
+msgstr "``retraction``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:75
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:78
+msgid "``false``"
+msgstr "``false``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:76
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:77
+msgid "``retraction_distance``"
+msgstr "``retraction_distance``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:76
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:79
+msgid "filament or printer preset"
+msgstr "フィラメントかプリンタのプリセット"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:77
+msgid "``unretraction_distance``"
+msgstr "``unretraction_distance``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:78
+msgid "``z_hop``"
+msgstr "``z_hop``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:79
+msgid "``z_hop_distance``"
+msgstr "``z_hop_distance``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:80
+msgid "``retraction_minimum_travel``"
+msgstr "``retraction_minimum_travel``"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:80
+msgid "printer preset (e.g. 1 mm); shorter travels are made without retraction and z hop"
+msgstr "プリンタのプリセット（たとえば1 mm）．これより短いトラベルは，リトラクションとz hopなしで行います"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:84
+msgid "The nozzle diameter and the bed size come from the printer. Only values are taken from the presets, not slicer rules such as slower first layers or cooling by layer time: a value set on a Path is always used as it is."
+msgstr "ノズル径とベッドの大きさはプリンタから取得します．プリセットから取るのは値だけで，1層目を遅くする，層の時間で冷却を変えるといったスライサーの規則は使いません．Pathに設定した値は，いつもそのまま使われます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:88
+msgid "``layer_height`` is used to compute how much filament to extrude: the layers must be that far apart. A speed above 1000 mm/s gives a warning, as it is probably a G-code feed rate (mm/min) by mistake."
+msgstr "``layer_height``\\ は押し出すフィラメントの量の計算に使うので，層の間隔はこの値と同じにする必要があります．1000 mm/sを超える速度は，G-codeの送り速度（mm/min）と間違えている可能性が高いので，警告を出します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:92
+msgid "Settings of a Path"
+msgstr "Pathの設定"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:94
+msgid "A Path can override the settings for itself, with keyword arguments or attributes:"
+msgstr "Pathは，キーワード引数か属性で，自分だけの設定を上書きできます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:104
+msgid "A setting the Path does not give reads ``None``; setting it to ``None`` removes it, so the object's value applies again. ``gcode.path_settings(path)`` gives every value in effect for a Path."
+msgstr "Pathが指定していない設定は\\ ``None``\\ になります．\\ ``None``\\ を代入するとその設定は消え，物体全体の値に戻ります．\\ ``gcode.path_settings(path)``\\ で，そのPathに適用されるすべての値が分かります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:107
+msgid "``print_speed``, ``extrusion_multiplier`` and ``layer_height`` also take one value per point (an array as long as ``x``): the segment from point i to point i + 1 uses value i."
+msgstr "``print_speed``\\ ，\\ ``extrusion_multiplier``\\ ，\\ ``layer_height``\\ は，点ごとの値（\\ ``x``\\ と同じ長さの配列）も受け取ります．点iから点i + 1までの区間には，i番目の値を使います．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:109
+msgid "The line is as wide as the nozzle; make it wider or narrower with ``extrusion_multiplier`` (1.5: 50 % more). A Path's value replaces the filament preset's flow ratio."
+msgstr "線の幅はノズル径と同じです．\\ ``extrusion_multiplier``\\ で太く，または細くできます（1.5なら50 %多く）．Pathの値は，フィラメントのプリセットのフロー比を置き換えます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:111
+msgid "``retraction``, ``z_hop``, ``travel_speed`` and ``travel_path`` apply to the travel after the Path (see :doc:`travel`)."
+msgstr "``retraction``\\ ，\\ ``z_hop``\\ ，\\ ``travel_speed``\\ ，\\ ``travel_path``\\ は，そのPathの後のトラベルに適用されます（\\ :doc:`travel`\\ を参照）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:113
+msgid "``nozzle_diameter``, ``filament_diameter`` and ``origin`` are the same for the whole object and cannot be set on a Path."
+msgstr "``nozzle_diameter``\\ ，\\ ``filament_diameter``\\ ，\\ ``origin``\\ は物体全体で同じなので，Pathには設定できません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_4.rst:116
+msgid "A misspelled name or an invalid value is an error that says what is wrong:"
+msgstr "名前のつづりを間違えたり，無効な値を設定したりすると，何が問題かを示すエラーになります："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:2
+msgid "Printers and start/end G-code"
+msgstr "プリンタとstart/end G-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:5
+msgid "Choosing the printer"
+msgstr "プリンタを選ぶ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:7
+msgid "The printer is the only thing you must give. Its name is the name of an OrcaSlicer printer profile:"
+msgstr "必ず指定しなければならないのはプリンタだけです．名前はOrcaSlicerのプリンタプロファイルの名前です："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:18
+msgid "A misspelled name is an error that suggests the closest names. The printer's profile is downloaded the first time it is used and cached."
+msgstr "名前を間違えると，近い名前を示すエラーになります．プリンタのプロファイルは，初めて使うときにダウンロードされ，キャッシュされます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:21
+msgid "From the profile, gcoordinator takes the start and end G-code, the bed size and shape, the printable height, the nozzle diameter, and the default values of the settings."
+msgstr "gcoordinatorはプロファイルから，start/end G-code，ベッドの大きさと形，印刷できる高さ，ノズル径，設定の既定値を取得します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:25
+msgid "Start and end G-code"
+msgstr "start/end G-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:27
+msgid "The G-code begins with the printer's start G-code (heating, homing, leveling, purging) and ends with its end G-code, as a slicer's would. To see them:"
+msgstr "G-codeは，スライサーと同じように，プリンタのstart G-code（加熱，原点復帰，レベリング，パージ）で始まり，end G-codeで終わります．中身を見るには："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:34
+msgid "To use your own start and end G-code for one print, give the G-code text:"
+msgstr "1回の印刷だけ自分のstart/end G-codeを使うには，G-codeのテキストを渡します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:45
+msgid "To change them for good, save them as ``start_gcode.txt`` and ``end_gcode.txt`` in the directory ``gc.machines.override_dir(\"Bambu Lab A1 mini 0.4 nozzle\")``."
+msgstr "ずっと変えておくには，ディレクトリ\\ ``gc.machines.override_dir(\"Bambu Lab A1 mini 0.4 nozzle\")``\\ に\\ ``start_gcode.txt``\\ と\\ ``end_gcode.txt``\\ として保存します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:49
+msgid "Modified and other printers"
+msgstr "改造したプリンタ，その他のプリンタ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:51
+msgid "A modified printer, for example an A1 mini with a 1.2 mm nozzle, is defined by a directory ``gc.machines.override_dir(\"A1 mini 1.2\")`` with a ``machine.json`` naming the printer it is based on and what differs (``bed_size``, ``printable_height``, ``nozzle_diameter``):"
+msgstr "改造したプリンタ，たとえば1.2 mmノズルのA1 miniは，ディレクトリ\\ ``gc.machines.override_dir(\"A1 mini 1.2\")``\\ に，元にするプリンタと違うところ（\\ ``bed_size``\\ ，\\ ``printable_height``\\ ，\\ ``nozzle_diameter``\\ ）を書いた\\ ``machine.json``\\ を置いて定義します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:59
+msgid "The start/end G-code and everything else come from that printer; ``start_gcode.txt`` or ``end_gcode.txt`` in the same directory replace them. It is then used as ``machine=\"A1 mini 1.2\"``."
+msgstr "start/end G-codeなど，それ以外はすべて元のプリンタから取得します．同じディレクトリの\\ ``start_gcode.txt``\\ や\\ ``end_gcode.txt``\\ はそれを置き換えます．使うときは\\ ``machine=\"A1 mini 1.2\"``\\ とします．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_5.rst:62
+msgid "A printer OrcaSlicer does not know is defined the same way, by a directory ``gc.machines.override_dir(\"My Printer\")`` with ``start_gcode.txt``, ``end_gcode.txt`` and:"
+msgstr "OrcaSlicerが知らないプリンタも同じように，ディレクトリ\\ ``gc.machines.override_dir(\"My Printer\")``\\ に\\ ``start_gcode.txt``\\ ，\\ ``end_gcode.txt``\\ と次の内容を置いて定義します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:2
+msgid "Writing the G-code"
 msgstr "G-codeの書き出し"
 
-#: ../../tutorials/tutorial_6.rst:4
-msgid ""
-"Through the steps outlined so far, you've been able to configure the "
-"modeling, print settings, and Start/End G-code. Now, all that's left is "
-"to export the G-code."
-msgstr "これまでのステップで，造形，印刷設定，スタート・エンドG-codeの設定ができました．あとは，G-codeを書き出すだけです．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:20
+msgid "``GCode`` does not change the Paths given to it, so the same Paths can be written for several printers or settings."
+msgstr "``GCode``\\ は渡されたPathを変更しないので，同じPathを，いくつかのプリンタや設定で書き出せます．"
 
-#: ../../tutorials/tutorial_6.rst:10
-msgid ""
-"clicking the \"G-code export\" button will bring up the G-code preview "
-"screen, showing only the first 1000 lines of the G-code."
-msgstr "G-code exportボタンを押せば，G-codeプレビュー画面が表示されます．G-codeの最初の1000行のみがプレビューされます．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:24
+msgid "What the G-code contains"
+msgstr "G-codeの中身"
 
-#: ../../tutorials/tutorial_6.rst:15
-msgid ""
-"By clicking the \"Save G-code file\" button, you can save the generated "
-"G-code to a specified location. However, when saving with a custom name, "
-"it's necessary to input the file extension at the same time."
-msgstr ""
-"save G-code file　のボタンを押せば，生成されたG-"
-"codeを指定の場所に保存することができます．ただし，名前をつけて保存する時に，拡張子も同時に入力する必要があります．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:26
+msgid "the printer's start G-code, then heating to the first Path's temperatures (unless the start G-code does it), its fan speed, and relative extrusion (``M83``);"
+msgstr "プリンタのstart G-code，続いて最初のPathの温度への加熱（start G-codeが行わない場合），ファン速度，相対押出（\\ ``M83``\\ ）"
 
-#: ../../tutorials/tutorial_6.rst:21
-msgid ""
-"To save the generated G-code using the library, you can call the save "
-"method on the GCode object you created previously."
-msgstr "ライブラリを使って，生成したG-codeを保存するには，先ほど作成したGCodeオブジェクトのsaveメソッドを呼び出します．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:28
+msgid "each Path as ``G1`` moves, in absolute coordinates; X, Y, Z and F values that are the same as on the line before are left out;"
+msgstr "各Pathを絶対座標の\\ ``G1``\\ の移動で．前の行と同じX，Y，Z，Fの値は省きます"
 
-#: ../../tutorials/tutorial_6.rst:27
-msgid ""
-"Based on the information provided so far, the code for outputting G-code "
-"using the gcoordinator library as a standalone component would look "
-"something like the following:"
-msgstr "以上より，G-codeをgcoordinatorライブラリ単体で出力するにはこれまでの内容を踏まえると以下のようなコードになります．"
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:30
+msgid "between Paths, a ``G0`` travel, with retraction and z hop when they are on (see :doc:`travel`), and temperature or fan changes when the next Path has other values;"
+msgstr "Pathの間に\\ ``G0``\\ のトラベル．リトラクションとz hopがオンならそれも行い（\\ :doc:`travel`\\ を参照），次のPathの値が違えば温度やファンを変えます"
 
-#~ msgid "印刷設定"
-#~ msgstr ""
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:32
+msgid "the printer's end G-code."
+msgstr "プリンタのend G-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:34
+msgid "The object's (0, 0) is placed at the center of the bed, or at ``origin`` when the settings give it."
+msgstr "物体の(0, 0)は，ベッドの中央か，設定で指定した\\ ``origin``\\ に置かれます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:37
+msgid "The safety check"
+msgstr "安全確認"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:39
+msgid "No G-code is written when a point of a Path or of a travel (including a ``travel_path`` and the z hop) is outside the printer's printable area, at or below z = 0, or above its printable height. :class:`~gcoordinator.PrintableAreaError` says which point, where it is and where the bed is:"
+msgstr "Pathの点やトラベルの点（\\ ``travel_path``\\ やz hopも含みます）が，プリンタの印刷できる範囲の外，z = 0以下，または印刷できる高さより上にあると，G-codeは書き出されません．\\ :class:`~gcoordinator.PrintableAreaError`\\ は，どの点か，それがどこにあり，ベッドがどこにあるかを示します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:51
+msgid "To find problems that do not stop the export, such as lines printed in the air, use ``gcode.report()`` (see :doc:`checking`)."
+msgstr "宙に印刷される線など，書き出しを止めない問題を見つけるには，\\ ``gcode.report()``\\ を使います（\\ :doc:`checking`\\ を参照）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_6.rst:57
+msgid "A file name ending in ``.gcode.3mf`` writes a Bambu Lab print file, to send with Bambu Connect (see :doc:`bambu`):"
+msgstr "ファイル名の末尾を\\ ``.gcode.3mf``\\ にすると，Bambu Connectで送れるBambu Labの印刷ファイルを書き出します（\\ :doc:`bambu`\\ を参照）："
 

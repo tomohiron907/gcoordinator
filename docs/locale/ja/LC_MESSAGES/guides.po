@@ -1,0 +1,237 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2023-2026, Tomohiro TANIGUCHI
+# This file is distributed under the same license as the gcoordinator package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: gcoordinator 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ja\n"
+"Language-Team: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:2
+msgid "Using gcoordinator with coding agents"
+msgstr "コーディングエージェントと使う"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:4
+msgid "gcoordinator is made to be written by AI coding agents (Claude Code, Codex, Cursor, ...) as well as by people: describe what you want to print, and the agent writes the script, checks it and fixes it."
+msgstr "gcoordinatorは，人だけでなくAIのコーディングエージェント（Claude Code，Codex，Cursorなど）が書くことも想定して作られています．印刷したいものを説明すれば，エージェントがスクリプトを書き，確認し，直します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:8
+msgid "The guide"
+msgstr "ガイド"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:10
+msgid "The whole API, its rules and the common mistakes fit in one page that comes with the package, so an agent writes correct code without reading the source:"
+msgstr "API全体とその決まり，よくある間違いが1ページに収まったガイドがパッケージに同梱されているので，エージェントはソースコードを読まなくても正しいコードを書けます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:17
+msgid "(``gc.guide()`` prints it too; it is also published as `/llms.txt <../llms.txt>`_.) To have an agent use it, add these lines to your project's ``AGENTS.md`` or ``CLAUDE.md``:"
+msgstr "（\\ ``gc.guide()``\\ でも表示でき，\\ `/llms.txt <../llms.txt>`_\\ としても公開しています．）エージェントに使わせるには，プロジェクトの\\ ``AGENTS.md``\\ か\\ ``CLAUDE.md``\\ に次の行を加えてください："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:27
+msgid "The loop"
+msgstr "作業の流れ"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:29
+msgid "An agent cannot see the print, so it checks its work with the tools of :doc:`../tutorials/checking`:"
+msgstr "エージェントは印刷物を見られないので，\\ :doc:`../tutorials/checking`\\ の道具で自分の作業を確かめます："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:31
+msgid "write a script that builds the Paths and a ``gc.GCode(paths, machine=...)``;"
+msgstr "Pathと\\ ``gc.GCode(paths, machine=...)``\\ を作るスクリプトを書く"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:32
+msgid "run ``python -m gcoordinator check script.py --images check/``: the size, layers, time, errors and warnings, and iso / top / front images;"
+msgstr "``python -m gcoordinator check script.py --images check/``\\ を実行する：大きさ，層数，時間，エラーと警告，斜め・上・正面の画像"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:34
+msgid "compare the size with the one asked for, read every warning, and look at the images;"
+msgstr "大きさを頼まれた寸法と比べ，警告をすべて読み，画像を見る"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:35
+msgid "fix the script and repeat; write the G-code only when it is right."
+msgstr "スクリプトを直して繰り返す．G-codeを書き出すのは，正しくなってから"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:37
+msgid "``--json`` gives the report as JSON for tools; its ``schema`` field is the version of the format."
+msgstr "``--json``\\ ではレポートをツール向けのJSONで出します．その\\ ``schema``\\ は形式のバージョンです．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:40
+msgid "Errors written for agents"
+msgstr "エージェント向けのエラー"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:42
+msgid "Mistakes raise errors that say what to change, so the agent can fix them without help: a misspelled setting suggests the right name, an unknown printer the closest names, a point off the bed gives the point and the bed's limits, and names of gcoordinator 0.x (which agents may have seen in older code) say what replaced them."
+msgstr "間違えると，何を変えればよいかを示すエラーになるので，エージェントは人の助けなしに直せます．設定名のつづり間違いには正しい名前を，知らないプリンタには近い名前を示し，ベッドからはみ出した点にはその点とベッドの範囲を示します．gcoordinator 0.xの名前（エージェントが古いコードで見ているかもしれません）には，何に置き換わったかを示します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:2
+msgid "G-coordinator (desktop app)"
+msgstr "G-coordinator（デスクトップアプリ）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:4
+msgid "G-coordinator is a desktop app for macOS and Windows with a code editor, a 3D preview and print settings, built on the gcoordinator library: https://github.com/tomohiron907/G-coordinator/releases"
+msgstr "G-coordinatorは，コードエディタ，3Dプレビュー，印刷設定を備えたmacOSとWindows向けのデスクトップアプリで，gcoordinatorライブラリの上に作られています：https://github.com/tomohiron907/G-coordinator/releases"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:7
+msgid "G-coordinator"
+msgstr "G-coordinator"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:12
+msgid "The current G-coordinator release is built on gcoordinator 0.x: in the app, speeds are in mm/min and the fan speed is 0-255, and the print settings and start/end G-code are set in the app, as described here. The rest of this documentation describes the library, version 1."
+msgstr "現在のG-coordinatorはgcoordinator 0.xの上に作られています．アプリでは速度がmm/min，ファン速度が0〜255で，印刷設定とstart/end G-codeはこのページのとおりアプリの中で設定します．このページ以外のドキュメントは，ライブラリのバージョン1について説明しています．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:17
+msgid "Print settings"
+msgstr "印刷設定"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:19
+msgid "The print settings panel holds the default settings of every Path."
+msgstr "印刷設定のパネルには，すべてのPathに共通する既定の設定があります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:21
+msgid "print settings"
+msgstr "印刷設定"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:24
+msgid "``layer_height`` is used to compute the extrusion, so it must match the spacing of the layers."
+msgstr "``layer_height``\\ は押出量の計算に使うので，層の間隔と同じにする必要があります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:25
+msgid "Speeds are in mm/min; the fan speed is 0-255."
+msgstr "速度の単位はmm/min，ファン速度は0〜255です．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:26
+msgid "``origin`` is where the object's (0, 0) is on the bed: for a 200 mm x 200 mm bed, (100, 100), so (10, -20) in the code is printed at (110, 80)."
+msgstr "``origin``\\ は，物体の(0, 0)をベッドのどこに置くかです．200 mm × 200 mmのベッドなら(100, 100)とし，コードの(10, -20)は(110, 80)に印刷されます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:28
+msgid "``extrusion_multiplier`` scales the amount of filament."
+msgstr "``extrusion_multiplier``\\ はフィラメントの量の倍率です．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:30
+msgid "Settings of a single Path are set in the code, for example more filament on the first layer:"
+msgstr "1本のPathだけの設定はコードの中で行います．たとえば，1層目だけフィラメントを多くするには："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:38
+msgid "Start and end G-code"
+msgstr "start/end G-code"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:40
+msgid "The \"machine_settings\" button above the print settings opens a window for the start and end G-code; paste those of your slicer. Restart the app after changing them."
+msgstr "印刷設定の上の「machine_settings」ボタンで，start/end G-codeの設定画面が開きます．いつも使っているスライサーのものを貼り付けてください．変更したら，アプリを再起動します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:49
+msgid "Exporting G-code"
+msgstr "G-codeの書き出し"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/gui.rst:51
+msgid "The \"G-code export\" button shows the first 1000 lines of the G-code; \"Save G-code file\" saves it (type the file extension with the name)."
+msgstr "「G-code export」ボタンでG-codeの最初の1000行が表示され，「Save G-code file」で保存できます（名前には拡張子も入力してください）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:2
+msgid "Moving from gcoordinator 0.x"
+msgstr "gcoordinator 0.xからの移行"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:4
+msgid "gcoordinator 1.0 cleans up the whole library and is not compatible with 0.x. Code written for 0.x that uses a removed or changed name fails with an error that says what replaces it, and the names that were only renamed still work, with a warning. :doc:`../release_notes` lists every change."
+msgstr "gcoordinator 1.0ではライブラリ全体を整理したため，0.xとの互換性はありません．0.xのコードで削除・変更された名前を使うと，何に置き換わったかを示すエラーになります．名前が変わっただけのものは，警告を出したうえでそのまま動きます．変更点の一覧は\\ :doc:`../release_notes`\\ にあります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:9
+msgid "The main changes"
+msgstr "主な変更"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:11
+msgid "**The printer is required**: ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\")``. The start/end G-code and the default settings come from the printer's OrcaSlicer profile."
+msgstr "**プリンタの指定が必須**\\ ：\\ ``gc.GCode(paths, machine=\"Bambu Lab A1 mini 0.4 nozzle\")``\\ ．start/end G-codeと設定の既定値は，そのプリンタのOrcaSlicerプロファイルから取得します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:13
+msgid "**Settings are passed explicitly**: ``gc.GCode(paths, gc.Settings.load(\"settings.json\"))``. ``gc.load_settings()`` and the ``.temp_config.json`` file are gone, and the settings file is flat: it holds only the values to change."
+msgstr "**設定は明示的に渡す**\\ ：\\ ``gc.GCode(paths, gc.Settings.load(\"settings.json\"))``\\ ．\\ ``gc.load_settings()``\\ と\\ ``.temp_config.json``\\ ファイルはなくなり，設定ファイルは平らな形で，変えたい値だけを書きます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:16
+msgid "**Units**: speeds in mm/s (were mm/min), ``fan_speed`` in percent (was 0-255)."
+msgstr "**単位**\\ ：速度はmm/s（以前はmm/min），\\ ``fan_speed``\\ はパーセント（以前は0〜255）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:17
+msgid "**No PathList**: use plain lists of Paths; to set a value on many Paths, loop over them."
+msgstr "**PathListはなくなりました**\\ ：Pathのふつうのリストを使います．多くのPathに値を設定するときは，ループで回します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:18
+msgid "**Start/end G-code** come from the printer; ``start_gcode=`` / ``end_gcode=`` take G-code text."
+msgstr "**start/end G-code**\\ はプリンタから取得します．\\ ``start_gcode=``\\ ／\\ ``end_gcode=``\\ にはG-codeのテキストを渡します．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:19
+msgid "**Module names**: ``path``, ``transform``, ``infill``, ``gcode`` (were ``path_generator``, ...)."
+msgstr "**モジュール名**\\ ：\\ ``path``\\ ，\\ ``transform``\\ ，\\ ``infill``\\ ，\\ ``gcode``\\ （以前は\\ ``path_generator``\\ など）．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:22
+msgid "Renamed (the old names still work and warn)"
+msgstr "名前の変更（古い名前も警告付きで動きます）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:27
+msgid "0.x"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:28
+msgid "1.0"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:29
+msgid "``Infill.gyroid(..., infill_distance=)``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:30
+msgid "``spacing=`` (all patterns)"
+msgstr "``spacing=``\\ （すべてのパターン）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:31
+msgid "``Infill.gyroid(..., value=)``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:32
+msgid "``iso_level=``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:33
+msgid "``Infill.custom_implicit(equation_fn, resolution=)``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:34
+msgid "``Infill.implicit(f, grid_step=)``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:35
+msgid "``path.start_coord`` / ``path.end_coord``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:36
+msgid "``path.start`` / ``path.end``"
+msgstr ""
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:39
+msgid "Changed behavior"
+msgstr "動作の変更"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:41
+msgid "``Transform.offset`` grows a closed Path with a positive distance whichever way its points go (a clockwise Path used to shrink). Code that offset a clockwise Path by a negative distance to grow it must now use a positive one."
+msgstr "``Transform.offset``\\ は，閉じたPathを，点の並びの向きにかかわらず正の値で大きくします（以前は時計回りのPathが小さくなっていました）．時計回りのPathを負の値で大きくしていたコードは，正の値に変えてください．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:44
+msgid "Travels are absolute ``G0`` moves, and unchanged X/Y/Z/F values are left out of the G-code."
+msgstr "トラベルは絶対座標の\\ ``G0``\\ になり，変わらないX/Y/Z/Fの値はG-codeから省かれます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/migration.rst:45
+msgid "No G-code is written when the print does not fit the printer (``gc.PrintableAreaError``)."
+msgstr "印刷物がプリンタに収まらないときは，G-codeを書き出しません（\\ ``gc.PrintableAreaError``\\ ）．"
+

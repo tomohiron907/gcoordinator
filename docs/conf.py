@@ -33,6 +33,10 @@ autodoc_typehints = 'none'      # the signatures and docstrings say the types
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'make_images.py']
 
+# Japanese translation: docs/locale/ja/LC_MESSAGES/*.po. After changing the English pages:
+#   sphinx-build -b gettext docs docs/_build/gettext
+#   sphinx-intl update -p docs/_build/gettext -l ja -d docs/locale
+# then translate the new and fuzzy entries; check with sphinx-build -D language=ja -b html docs out
 locale_dirs = ['locale/']
 gettext_compact = True
 
