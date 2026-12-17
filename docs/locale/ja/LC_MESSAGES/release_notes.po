@@ -24,8 +24,8 @@ msgid "Release Notes"
 msgstr "リリースノート"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:5
-msgid "gcoordinator ver1.0.0 (unreleased)"
-msgstr "gcoordinator ver1.0.0（未リリース）"
+msgid "gcoordinator ver1.0.0 (2026-12-18)"
+msgstr "gcoordinator ver1.0.0（2026-12-18）"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
 msgid "A cleanup of the whole library: simpler, stricter, and easier to use from code written by AI assistants (``gc.guide()`` or ``python -m gcoordinator guide`` prints a one-page guide). This release is not compatible with earlier ones. Code written for 0.x that uses a removed or changed name (``PathList``, ``gc.load_settings``, ``segment_print_speed``, ``gcode.start_gcode(file)``, a 0.x settings file, ...) fails with an error that says what replaces it."

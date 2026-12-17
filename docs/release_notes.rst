@@ -1,7 +1,7 @@
 Release Notes
 =============
 
-gcoordinator ver1.0.0 (unreleased)
+gcoordinator ver1.0.0 (2026-12-18)
 ----------------------------------
 
 A cleanup of the whole library: simpler, stricter, and easier to use from code written by
