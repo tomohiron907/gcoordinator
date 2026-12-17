@@ -30,6 +30,7 @@ from gcoordinator.settings  import Settings, SettingsError, resolve_settings, sh
 from gcoordinator.machines  import (MachineProfileError, list_filaments, list_machines, list_vendors,
                                     show_machine_gcode)
 from gcoordinator.preview   import preview
+from gcoordinator.image     import save_image
 from gcoordinator._guide    import guide
 
 
@@ -43,6 +44,7 @@ def __getattr__(name):
 
 __all__ = [
     "Path", "Travel", "sort_paths", "Transform", "Infill", "GCode", "PrintableAreaError", "preview",
+    "save_image",
     "Settings", "SettingsError", "MachineProfileError", "resolve_settings", "show_settings",
     "list_machines", "list_vendors", "list_filaments", "list_bed_types", "show_machine_gcode",
     "guide",

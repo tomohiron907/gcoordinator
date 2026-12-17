@@ -85,6 +85,8 @@ G-code
   Every line is measured against what is printed before it (flat layers or not): a line that would
   hit the print, that is printed in the air, or whose distance to what is under it does not match
   its ``layer_height`` is reported. ``gcode.layer_thickness()`` gives the measured thickness.
+- ``gc.save_image(paths, "check.png", view="iso")`` writes a PNG of the lines without a viewer
+  (views ``top``, ``front``, ``side`` with a grid in mm; ``z=(low, high)`` for some heights only).
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.
 
 Package

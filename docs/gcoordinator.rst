@@ -33,6 +33,12 @@ gcoordinator.preview module
 .. automodule:: gcoordinator.preview
    :members: preview
 
+gcoordinator.image module
+-------------------------
+
+.. automodule:: gcoordinator.image
+   :members: save_image
+
 gcoordinator.settings module
 ----------------------------
 

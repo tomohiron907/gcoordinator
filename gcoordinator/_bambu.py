@@ -16,9 +16,7 @@ import hashlib
 import json
 import math
 import re
-import struct
 import zipfile
-import zlib
 
 import numpy as np
 
@@ -432,75 +430,6 @@ def gcode_text(gcode, settings) -> tuple:
     return text, stats
 
 
-# -- preview images ------------------------------------------------------------
-
-def _png(rgba) -> bytes:
-    """PNG file of an (h, w, 4) uint8 array."""
-    h, w, _ = rgba.shape
-    raw = b"".join(b"\x00" + rgba[y].tobytes() for y in range(h))
-
-    def chunk(kind, data):
-        return (struct.pack(">I", len(data)) + kind + data
-                + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
-
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
-
-
-def _hex_color(color):
-    c = color.lstrip("#")
-    try:
-        return np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], dtype=float)
-    except (ValueError, IndexError):
-        return np.array([242.0, 117.0, 78.0])
-
-
-def preview_png(paths, size, color="#F2754E", view="iso", line_width=0.4) -> bytes:
-    """
-    A size x size PNG of the printed paths (transparent background): seen from
-    the front right and above ("iso") or from the top ("top"), shaded by height.
-    """
-    x = np.concatenate([p.x for p in paths])
-    y = np.concatenate([p.y for p in paths])
-    z = np.concatenate([p.z for p in paths])
-    starts = np.cumsum([0] + [len(p.x) for p in paths])[:-1]
-    keep = np.ones(len(x), dtype=bool)
-    keep[starts] = False                      # a segment ends at every point but the first of a path
-    if view == "top":
-        u, v, depth = x, -y, z
-    else:
-        c, s = math.cos(math.radians(45)), math.sin(math.radians(45))
-        u = c * x - s * y
-        v = -(0.5 * (s * x + c * y) + 0.85 * z)
-        depth = z * 0.85 - 0.5 * (s * x + c * y)
-    # samples along each segment, about a pixel apart
-    span = max(np.ptp(u), np.ptp(v), 1e-9)
-    scale = (size * 0.9) / span
-    seg = np.flatnonzero(keep)
-    du, dv = (u[seg] - u[seg - 1]) * scale, (v[seg] - v[seg - 1]) * scale
-    n = np.maximum(1, np.ceil(np.hypot(du, dv)).astype(int))
-    idx = np.repeat(seg, n)
-    t = (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n) + 1) / np.repeat(n, n)
-    su = u[idx - 1] + (u[idx] - u[idx - 1]) * t
-    sv = v[idx - 1] + (v[idx] - v[idx - 1]) * t
-    sd = depth[idx - 1] + (depth[idx] - depth[idx - 1]) * t
-    sz = z[idx - 1] + (z[idx] - z[idx - 1]) * t
-    px = ((su - (u.min() + u.max()) / 2) * scale + size / 2).astype(int).clip(0, size - 1)
-    py = ((sv - (v.min() + v.max()) / 2) * scale + size / 2).astype(int).clip(0, size - 1)
-    order = np.argsort(sd, kind="stable")
-    zr = (sz - z.min()) / max(np.ptp(z), 1e-9)
-    shade = (0.55 + 0.45 * zr)[:, None] * _hex_color(color)[None, :]
-    img = np.zeros((size, size, 4), dtype=np.uint8)
-    py, px, rgb = py[order], px[order], shade[order].clip(0, 255).astype(np.uint8)
-    brush = range(max(1, int(round(line_width * scale))))     # lines as wide as the nozzle
-    for dy in brush:
-        for dx in brush:
-            yy, xx = (py + dy).clip(0, size - 1), (px + dx).clip(0, size - 1)
-            img[yy, xx, :3] = rgb
-            img[yy, xx, 3] = 255
-    return _png(img)
-
-
 # -- the archive ---------------------------------------------------------------
 
 def slice_info(gcode, info, fil) -> str:
@@ -567,6 +496,7 @@ def write_gcode_3mf(gcode, file_path) -> None:
     fil = filament_info(gcode)
     color = fil["color"] if fil["color"].upper() not in ("#FFFFFF", "") else "#F2754E"
     nd = gcode.resolved.values["nozzle_diameter"]
+    from gcoordinator.image import preview_png
     big = preview_png(gcode.paths, 512, color, line_width=nd)
     top = preview_png(gcode.paths, 512, color, view="top", line_width=nd)
     files = [
