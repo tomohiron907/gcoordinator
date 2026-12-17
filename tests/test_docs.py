@@ -1,9 +1,10 @@
 """
-The code examples of the guide (gcoordinator/llms.txt) and the README run.
-Coding agents copy them, so they must stay correct.
+The code examples of the guide (gcoordinator/llms.txt), the README and the
+documentation (docs/) run. People and coding agents copy them, so they must
+stay correct.
 
-Each document's ```python blocks run in order in one namespace, like a reader
-following it; a ```json block is written to settings.json before the next block.
+Each document's python blocks run in order in one namespace, like a reader
+following it; a json block is written to settings.json before the next block.
 """
 
 import contextlib
@@ -25,8 +26,19 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 def blocks(path):
     text = open(path, encoding="utf-8").read()
-    for m in re.finditer(r"```(python|json)\n(.*?)```", text, re.S):
-        yield m.group(1), textwrap.dedent(m.group(2)), text[:m.start()].count("\n") + 2
+    if path.endswith(".rst"):
+        pattern = r"^\.\. code-block:: (python|JSON|json)\n(?:[ \t]+:.*\n)*\n((?:[ \t]+.*\n|[ \t]*\n)+)"
+        flags = re.M
+    else:
+        pattern, flags = r"```(python|json)\n(.*?)```", re.S
+    for m in re.finditer(pattern, text, flags):
+        yield m.group(1).lower(), textwrap.dedent(m.group(2)), text[:m.start()].count("\n") + 2
+
+
+DOC_PAGES = ["docs/index.rst"] + [
+    f"docs/tutorials/{name}.rst" for name in (
+        "first_print", "tutorial_1", "tutorial_2", "tutorial_3", "tutorial_4", "tutorial_5",
+        "tutorial_6", "infill", "transform", "travel", "checking", "non_planar", "bambu")]
 
 
 class DocExamplesTest(MachineTestBase):
@@ -58,6 +70,13 @@ class DocExamplesTest(MachineTestBase):
         ns = self.run_document("gcoordinator/llms.txt")
         self.assertTrue(os.path.exists("out.gcode"))
         self.assertGreater(len(ns["paths"]), 0)
+
+    def test_documentation(self):
+        for rel in DOC_PAGES:
+            with self.subTest(rel):
+                ns = self.run_document(rel)
+                if rel.endswith("non_planar.rst"):        # the page says the warnings go away
+                    self.assertEqual(ns["gcode"].report()["warnings"], [])
 
     def test_readme(self):
         self.run_document("README.md")

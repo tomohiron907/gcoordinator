@@ -1,46 +1,80 @@
-gcoordinator package
-====================
+API reference
+=============
+
+Everything is used as ``import gcoordinator as gc``: ``gc.Path``, ``gc.GCode``, ...
 
 .. automodule:: gcoordinator
 
-gcoordinator.path module
-------------------------
+Paths
+-----
 
-.. automodule:: gcoordinator.path
-   :members: Path, Travel, sort_paths
+.. autoclass:: gcoordinator.Path
+   :members: coords, start, end, center, SETTINGS
 
-gcoordinator.infill module
---------------------------
+.. autoclass:: gcoordinator.Travel
 
-.. automodule:: gcoordinator.infill
-   :members: Infill
+.. autofunction:: gcoordinator.sort_paths
 
-gcoordinator.transform module
------------------------------
+Infill
+------
 
-.. automodule:: gcoordinator.transform
-   :members: Transform
+.. autoclass:: gcoordinator.Infill
+   :members: line, grid, triangle, gyroid, schwartz_p, implicit
 
-gcoordinator.gcode module
--------------------------
+Transform
+---------
 
-.. automodule:: gcoordinator.gcode
-   :members: GCode
+.. autoclass:: gcoordinator.Transform
+   :members: move, rotate, scale, offset
 
-gcoordinator.preview module
----------------------------
+G-code
+------
 
-.. automodule:: gcoordinator.preview
-   :members: preview
+.. autoclass:: gcoordinator.GCode
+   :members: save, to_string, report, layer_thickness, path_settings
 
-gcoordinator.image module
--------------------------
+.. autoexception:: gcoordinator.PrintableAreaError
 
-.. automodule:: gcoordinator.image
-   :members: save_image
+Images and preview
+------------------
 
-gcoordinator.settings module
-----------------------------
+.. autofunction:: gcoordinator.save_image
 
-.. automodule:: gcoordinator.settings
-   :members: Settings, SettingsError, ResolvedSettings, resolve_settings, show_settings, list_bed_types
+.. autofunction:: gcoordinator.preview
+
+Settings
+--------
+
+.. autoclass:: gcoordinator.Settings
+   :members: load, save, updated, get, to_dict
+
+.. autofunction:: gcoordinator.resolve_settings
+
+.. autoclass:: gcoordinator.settings.ResolvedSettings
+   :members: show
+
+.. autofunction:: gcoordinator.show_settings
+
+.. autofunction:: gcoordinator.list_bed_types
+
+.. autoexception:: gcoordinator.SettingsError
+
+Printers and filaments
+----------------------
+
+.. autofunction:: gcoordinator.list_machines
+
+.. autofunction:: gcoordinator.list_vendors
+
+.. autofunction:: gcoordinator.list_filaments
+
+.. autofunction:: gcoordinator.show_machine_gcode
+
+.. autofunction:: gcoordinator.machines.override_dir
+
+.. autoexception:: gcoordinator.MachineProfileError
+
+The guide
+---------
+
+.. autofunction:: gcoordinator.guide

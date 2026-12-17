@@ -1,51 +1,62 @@
-G-code exporting
-=================
-
-Through the steps outlined so far, you've been able to configure the modeling, print settings, and Start/End G-code. 
-Now, all that's left is to export the G-code.
-
-
-G-coordinator (GUI application) 
--------------------------------
-clicking the "G-code export" button will bring up the G-code preview screen, showing only the first 1000 lines of the G-code. 
-
-.. image:: ../_static/tutorials/6/G-code_preview.png
-   :scale: 60 %
-
-By clicking the "Save G-code file" button, you can save the generated G-code to a specified location. 
-However, when saving with a custom name, it's necessary to input the file extension at the same time.
-
-gcoordinator (Python library)
------------------------------
-
-To save the generated G-code using the library, you can call the save method on the GCode object you created previously.
+Writing the G-code
+==================
 
 .. code-block:: python
 
-    gcode.save("test.gcode")
-
-Based on the information provided so far, the code for outputting G-code using the gcoordinator library as a standalone component would look something like the following:
-
-.. code-block:: python
-
-    import gcoordinator as gc
     import numpy as np
-
-    settings = gc.Settings.load('path/to/your/settings.json')
+    import gcoordinator as gc
 
     paths = []
+    t = np.linspace(0, 2 * np.pi, 100)
     for layer in range(10):
-        arg = np.linspace(0, 2*np.pi, 5)
-        x = 20 * np.cos(arg)
-        y = 20 * np.sin(arg)
-        z = np.full_like(x, (layer + 1) * 0.2)
-        wall = gc.Path(x, y, z)
-        outer_wall = gc.Transform.offset(wall, 0.4)
-        paths.append(wall)
-        paths.append(outer_wall)
+        z = np.full_like(t, (layer + 1) * 0.2)
+        wall = gc.Path(20 * np.cos(t), 20 * np.sin(t), z)
+        paths += [wall, gc.Transform.offset(wall, 0.4)]     # two walls
 
-    gc.preview(paths)
+    gcode = gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle")
+    gcode.save("two_walls.gcode")
+    text = gcode.to_string()            # the same G-code as a string
 
+``GCode`` does not change the Paths given to it, so the same Paths can be written for several
+printers or settings.
 
-    gcode = gc.GCode(paths, settings)
-    gcode.save('path/to/your/test.gcode')
+What the G-code contains
+------------------------
+
+- the printer's start G-code, then heating to the first Path's temperatures (unless the start
+  G-code does it), its fan speed, and relative extrusion (``M83``);
+- each Path as ``G1`` moves, in absolute coordinates; X, Y, Z and F values that are the same as on
+  the line before are left out;
+- between Paths, a ``G0`` travel, with retraction and z hop when they are on (see :doc:`travel`),
+  and temperature or fan changes when the next Path has other values;
+- the printer's end G-code.
+
+The object's (0, 0) is placed at the center of the bed, or at ``origin`` when the settings give it.
+
+The safety check
+----------------
+
+No G-code is written when a point of a Path or of a travel (including a ``travel_path`` and the
+z hop) is outside the printer's printable area, at or below z = 0, or above its printable height.
+:class:`~gcoordinator.PrintableAreaError` says which point, where it is and where the bed is:
+
+.. code-block:: python
+
+    too_big = [gc.Path(120 * np.cos(t), 120 * np.sin(t), np.full_like(t, 0.2))]
+    try:
+        gc.GCode(too_big, machine="Bambu Lab A1 mini 0.4 nozzle").save("too_big.gcode")
+    except gc.PrintableAreaError as e:
+        print(e)
+
+To find problems that do not stop the export, such as lines printed in the air, use
+``gcode.report()`` (see :doc:`checking`).
+
+Bambu Lab printers
+------------------
+
+A file name ending in ``.gcode.3mf`` writes a Bambu Lab print file, to send with Bambu Connect
+(see :doc:`bambu`):
+
+.. code-block:: python
+
+    gcode.save("two_walls.gcode.3mf")

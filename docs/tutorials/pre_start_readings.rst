@@ -1,16 +1,20 @@
-Before using software
-=====================
+What G-code is
+==============
 
-Before using G-coordinator/gcoordinator, let's take a moment to review what G-code is. 
-The image below shows G-code opened in Repetier. 
+Before using gcoordinator, let's take a moment to review what G-code is.
+The image below shows G-code opened in Repetier.
 
 .. image:: ../_static/reptier.png
-   :alt: repetier
+   :alt: G-code in Repetier
 
-In essence, it consists largely of lines like "G1 F800 X114.97987 Y105.63424 Z2.00000 E0.00589" being repeated extensively. 
-This command instructs the nozzle to move from the current position to the coordinates X114.97987 Y105.63424 Z2.00000 at a feed rate of 800 mm/min while extruding 0.00589 mm of filament.
+It consists mostly of lines like ``G1 F800 X114.97987 Y105.63424 Z2.00000 E0.00589``, repeated
+many times. This line moves the nozzle from where it is to X114.97987 Y105.63424 Z2.00000 at a feed
+rate of 800 mm/min, pushing 0.00589 mm of filament into the nozzle on the way.
 
-To break it down further, the elements to be controlled via G-code are the three coordinates (x, y, z), speed, and extrusion amount—amounting to a total of five parameters. 
+So G-code controls five things: the three coordinates (x, y, z), the speed and the extrusion.
+gcoordinator computes the extrusion from the length of each move and the layer height, and takes
+the speeds from your printer's presets (you can set both yourself). What is left to you is the
+interesting part: **where the nozzle goes**.
 
-Additionally, both speed and extrusion can be automatically determined by the G-coordinator (though specific manual settings are also possible). 
-Therefore, the key consideration lies in determining the coordinates where the nozzle should move.
+gcoordinator writes speeds in mm/s (the G-code uses mm/min) and puts the origin (0, 0) at the
+center of the bed, so a shape centered on (0, 0) is printed in the middle of the bed.

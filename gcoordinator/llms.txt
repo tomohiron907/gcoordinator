@@ -77,8 +77,7 @@ by the even-odd rule: `[outer, hole]` fills the ring between them and leaves the
 The infill does not take the boundary Paths' settings: extra keyword arguments are Path settings
 set on every infill Path (e.g. `print_speed=60`).
 The infill reaches the boundary line itself (the wall's center line). To keep it off the walls,
-shrink the region: offset the outer wall inward and the hole's wall outward (closed counterclockwise
-loops, as `np.linspace(0, 2*np.pi, n)` makes them):
+shrink the region: offset the outer wall inward (< 0) and the hole's wall outward (> 0):
 
 ```python
 t = np.linspace(0, 2 * np.pi, 100)

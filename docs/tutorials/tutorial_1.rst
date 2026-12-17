@@ -1,69 +1,58 @@
-Simple Rectangle
-=================
+A rectangle
+===========
 
-Let's write code to draw a rectangle on a plane. 
+Let's draw a rectangle on the bed.
 
 .. image:: ../_static/tutorials/1/rectangle_path.png
     :scale: 50 %
     :alt: rectangle path
 
-
-
-First, let's import the gcoordinator library:
+First, import gcoordinator (and numpy, which most prints use):
 
 .. code-block:: python
 
-    import gcoordinator as gc   
+    import numpy as np
+    import gcoordinator as gc
 
-The coordinates for the nozzle's movement are (0, 0, 0), (10, 0, 0), (10, 10, 0), (0, 10, 0), and (0, 0, 0). 
-Considering the starting and ending points, we'll sequentially move through these five coordinates.
-
-In gcoordinator, it is necessary to have coordinate sequences for x, y, and z. 
-Therefore, we'll create coordinate sequences like the following. 
+The nozzle goes through (0, 0), (10, 0), (10, 10), (0, 10) and back to (0, 0). gcoordinator takes
+the coordinates as three sequences, one for x, one for y and one for z:
 
 .. code-block:: python
 
-    x = [0, 10.0, 10.0, 0, 0]
-    y = [0, 0, 10.0, 10.0, 0]
+    x = [0, 10, 10, 0, 0]
+    y = [0, 0, 10, 10, 0]
     z = [0.2, 0.2, 0.2, 0.2, 0.2]
 
-
-The z coordinate is the height of the layer: the first layer is printed at 0.2 mm.
-From these sequences, we'll create the nozzle path.
+z is the height of the nozzle in mm: the first layer is printed at the layer height, 0.2 mm (z = 0
+is the bed itself). From these sequences, we make a :class:`~gcoordinator.Path`:
 
 .. code-block:: python
 
     rectangle = gc.Path(x, y, z)
 
-A Path is printed from its first point to its last, so the first point is repeated at the end
-to close the rectangle.
-We'll add the created path to a list called "paths", which holds every Path to print, in printing order.
+A Path is printed from its first point to its last, so the first point is repeated at the end to
+close the rectangle. All Paths to print go into a list, in printing order:
 
 .. code-block:: python
 
-    paths = []
-    paths.append(rectangle)   
+    paths = [rectangle]
 
-Passing paths to gc.preview() displays the preview.
-The same call works with both the G-coordinator app and the gcoordinator VSCode extension.
+``gc.preview(paths)`` shows them in the G-coordinator app or the gcoordinator VS Code extension;
+``gc.save_image(paths, "rectangle.png")`` draws them into an image file.
 
 .. code-block:: python
 
     gc.preview(paths)
 
-Here is the final code to draw a rectangle on a plane:
+The whole program:
 
 .. code-block:: python
 
     import gcoordinator as gc
 
-    paths = []
-
-    x = [0, 10.0, 10.0, 0, 0]
-    y = [0, 0, 10.0, 10.0, 0]
+    x = [0, 10, 10, 0, 0]
+    y = [0, 0, 10, 10, 0]
     z = [0.2, 0.2, 0.2, 0.2, 0.2]
-
-    rectangle = gc.Path(x, y, z)
-    paths.append(rectangle)
+    paths = [gc.Path(x, y, z)]
 
     gc.preview(paths)

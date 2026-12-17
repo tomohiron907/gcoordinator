@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 sys.path.insert(0, os.path.abspath('../'))
 
@@ -11,9 +12,11 @@ sys.path.insert(0, os.path.abspath('../'))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'gcoordinator'
-copyright = '2023, Tomohiro TANIGUCHI'
+copyright = '2023-2026, Tomohiro TANIGUCHI'
 author = 'Tomohiro TANIGUCHI'
-release = '0.0.12'
+with open(os.path.join(os.path.dirname(__file__), '..', 'pyproject.toml'), encoding='utf-8') as f:
+    release = re.search(r'^version = "(.+)"', f.read(), re.M).group(1)
+version = release
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -24,8 +27,11 @@ extensions = ['sphinx.ext.autodoc',
             'sphinx.ext.napoleon']
 
 
+autodoc_member_order = 'bysource'
+autodoc_typehints = 'none'      # the signatures and docstrings say the types
+
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'make_images.py']
 
 locale_dirs = ['locale/']
 gettext_compact = True

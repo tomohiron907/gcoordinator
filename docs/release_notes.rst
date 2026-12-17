@@ -231,4 +231,5 @@ Specifically:
 - Functionality to access parameter tree values in the editor
 - The print() function in the editor
 - The Transform.fill() function
+
 These features are not included in ver3.0.0; however, we plan to reintroduce them in a more improved form through future updates.
