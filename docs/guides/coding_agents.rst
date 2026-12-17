@@ -32,7 +32,9 @@ An agent cannot see the print, so it checks its work with the tools of :doc:`../
 2. run ``python -m gcoordinator check script.py --images check/``: the size, layers, time,
    errors and warnings, and iso / top / front images;
 3. compare the size with the one asked for, read every warning, and look at the images;
-4. fix the script and repeat; write the G-code only when it is right.
+4. show it to the person: ``python -m gcoordinator view script.py`` opens it in 3D in their browser
+   (or updates the open tab), where they can turn it and go through it layer by layer;
+5. fix the script and repeat; write the G-code only when it is right.
 
 ``--json`` gives the report as JSON for tools; its ``schema`` field is the version of the format.
 

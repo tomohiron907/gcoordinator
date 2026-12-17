@@ -115,7 +115,9 @@ Each takes a Path or a (nested) list of Paths, returns the same shape, and keeps
 ```python
 gc.preview(paths)
 ```
-Shows the paths. The same code previews in the G-coordinator app and in the gcoordinator VSCode extension.
+Shows the paths in 3D: in the G-coordinator app, in the gcoordinator VSCode extension when it runs, or else in
+the browser (a tab opens; running the script again updates it). `python -m gcoordinator view script.py` shows a
+script in the browser without calling `gc.preview()`.
 
 ## G-code generation
 ```python

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:31+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -60,18 +60,22 @@ msgid "compare the size with the one asked for, read every warning, and look at 
 msgstr "大きさを頼まれた寸法と比べ，警告をすべて読み，画像を見る"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:35
+msgid "show it to the person: ``python -m gcoordinator view script.py`` opens it in 3D in their browser (or updates the open tab), where they can turn it and go through it layer by layer;"
+msgstr "人に見せる：\\ ``python -m gcoordinator view script.py``\\ で，その人のブラウザに3Dで表示します（開いているタブがあれば更新します）．回して見たり，層ごとにたどったりできます"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:37
 msgid "fix the script and repeat; write the G-code only when it is right."
 msgstr "スクリプトを直して繰り返す．G-codeを書き出すのは，正しくなってから"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:37
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:39
 msgid "``--json`` gives the report as JSON for tools; its ``schema`` field is the version of the format."
 msgstr "``--json``\\ ではレポートをツール向けのJSONで出します．その\\ ``schema``\\ は形式のバージョンです．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:40
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:42
 msgid "Errors written for agents"
 msgstr "エージェント向けのエラー"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:42
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:44
 msgid "Mistakes raise errors that say what to change, so the agent can fix them without help: a misspelled setting suggests the right name, an unknown printer the closest names, a point off the bed gives the point and the bed's limits, and names of gcoordinator 0.x (which agents may have seen in older code) say what replaced them."
 msgstr "間違えると，何を変えればよいかを示すエラーになるので，エージェントは人の助けなしに直せます．設定名のつづり間違いには正しい名前を，知らないプリンタには近い名前を示し，ベッドからはみ出した点にはその点とベッドの範囲を示します．gcoordinator 0.xの名前（エージェントが古いコードで見ているかもしれません）には，何に置き換わったかを示します．"
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:31+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -40,8 +40,8 @@ msgid "The printer profiles are downloaded from OrcaSlicer the first time a prin
 msgstr "プリンタのプロファイルは，そのプリンタを初めて使うときにOrcaSlicerからダウンロードされ，キャッシュされます（すべてのプリンタとフィラメントの索引はパッケージに同梱されています）．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:26
-msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)`` with the G-coordinator app or the gcoordinator VS Code extension open, or draw images with ``gc.save_image()`` (no viewer needed)."
-msgstr "書きながら経路を3Dで見るには，G-coordinatorアプリかVS Code拡張機能のgcoordinatorを開いた状態で\\ ``gc.preview(paths)``\\ を呼びます．\\ ``gc.save_image()``\\ で画像に描くこともできます（ビューアは不要です）．"
+msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)``: it shows them in your browser, or in the G-coordinator app or the gcoordinator VS Code extension when one is open. ``gc.save_image()`` draws them into image files."
+msgstr "書きながら経路を3Dで見るには，\\ ``gc.preview(paths)``\\ を呼びます．ブラウザに表示されます（G-coordinatorアプリかVS Code拡張機能のgcoordinatorが開いていれば，そちらに表示されます）．\\ ``gc.save_image()``\\ は画像ファイルに描きます．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
 msgid "G-coordinator (desktop app)"

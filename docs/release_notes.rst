@@ -90,6 +90,11 @@ G-code
   its ``layer_height`` is reported. ``gcode.layer_thickness()`` gives the measured thickness.
 - ``gc.save_image(paths, "check.png", view="iso")`` writes a PNG of the lines without a viewer
   (views ``top``, ``front``, ``side`` with a grid in mm; ``z_range=(low, high)`` for some heights only).
+- ``gc.preview(paths)`` shows the paths in the browser when neither the G-coordinator app nor the
+  VS Code extension is open: a local viewer (the extension's, three.js included) opens a tab, and
+  running the script again updates it. ``python -m gcoordinator view script.py`` shows a script;
+  ``GCOORDINATOR_PREVIEW=browser|vscode|none`` chooses the destination. ``gc.preview()`` also takes a
+  GCode.
 - ``python -m gcoordinator check script.py`` runs a script and prints the report of every GCode it
   makes (``--json``, ``--images DIR``); the exit status is 1 on errors.
 - The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed.

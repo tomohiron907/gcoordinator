@@ -116,6 +116,22 @@ drawings up to 20 mm, up to 200 mm, and larger). The call returns the file, the 
 (``mm_per_pixel``) and the grid spacing (``grid_mm``). Other arguments: ``size`` (pixels, 800),
 ``color``, ``background`` (``None``: transparent) and ``grid``. ``paths`` may also be a GCode.
 
+In 3D
+-----
+
+``gc.preview(paths)`` (or ``gc.preview(gcode)``) shows the lines in 3D, to turn and zoom, with
+sliders to go through the Paths and along the last one. Without the G-coordinator app or the
+VS Code extension, it opens a tab in your browser; running the script again updates that tab. The
+viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after an hour without use.
+
+.. code-block:: bash
+
+    python -m gcoordinator view vase.py
+
+``view`` runs a script and shows what it passes to ``gc.preview()``, or else the last GCode it
+makes. The environment variable ``GCOORDINATOR_PREVIEW`` chooses where ``gc.preview()`` shows the
+lines: ``browser``, ``vscode`` or ``none``.
+
 From the command line
 ---------------------
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:31+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -410,34 +410,38 @@ msgid "Return type"
 msgstr ""
 
 #: gcoordinator.preview.preview:1 of
-msgid "Displays the computation result of the given object."
+msgid "Show paths in 3D: the G-coordinator app, the gcoordinator VS Code extension, or the browser."
 msgstr ""
 
-#: gcoordinator.preview.preview:3 of
+#: gcoordinator.preview.preview:4 of
 msgid "The destination is chosen automatically:"
 msgstr ""
 
-#: gcoordinator.preview.preview:5 of
-msgid "When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the MessagePack preview data and a pickle of paths are written to those paths. The G-coordinator desktop app sets both."
+#: gcoordinator.preview.preview:6 of
+msgid "When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the preview data and a pickle of paths are written to those files. The G-coordinator desktop app sets both."
 msgstr ""
 
-#: gcoordinator.preview.preview:8 of
-msgid "Otherwise the MessagePack data is POSTed to the local HTTP server of the gcoordinator VSCode extension."
+#: gcoordinator.preview.preview:9 of
+msgid "Otherwise the data goes to the gcoordinator VS Code extension, when it runs."
 msgstr ""
 
-#: gcoordinator.preview.preview:11 of
-msgid "The same call therefore works with both frontends."
+#: gcoordinator.preview.preview:10 of
+msgid "Otherwise it is shown in the browser: a local viewer (127.0.0.1) opens a tab, and later calls update that tab. The URL is printed to standard error."
 msgstr ""
 
 #: gcoordinator.preview.preview:13 of
-msgid "A Path or a (nested) list of Paths."
+msgid "The environment variable GCOORDINATOR_PREVIEW chooses the destination instead: \"browser\", \"vscode\" or \"none\" (no preview). python -m gcoordinator view script.py runs a script with the browser viewer."
 msgstr ""
 
-#: gcoordinator.preview.preview:14 of
-msgid "The port number the VSCode extension is listening on (default: 5163)."
+#: gcoordinator.preview.preview:17 of
+msgid "A Path, a (nested) list of Paths, or a GCode (its paths)."
 msgstr ""
 
-#: gcoordinator.preview.preview:16 of
+#: gcoordinator.preview.preview:18 of
+msgid "The port number the VS Code extension is listening on (default: 5163). The browser viewer uses 5164 (GCOORDINATOR_VIEWER_PORT to change it)."
+msgstr ""
+
+#: gcoordinator.preview.preview:21 of
 msgid "None"
 msgstr ""
 

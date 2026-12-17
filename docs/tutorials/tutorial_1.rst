@@ -37,8 +37,9 @@ close the rectangle. All Paths to print go into a list, in printing order:
 
     paths = [rectangle]
 
-``gc.preview(paths)`` shows them in the G-coordinator app or the gcoordinator VS Code extension;
-``gc.save_image(paths, "rectangle.png")`` draws them into an image file.
+``gc.preview(paths)`` shows them in 3D in your browser (or in the G-coordinator app or the
+gcoordinator VS Code extension, when one is open); ``gc.save_image(paths, "rectangle.png")`` draws
+them into an image file.
 
 .. code-block:: python
 

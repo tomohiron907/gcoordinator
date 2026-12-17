@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="viewer.css">
+  <style>
+    #status { position: absolute; top: 12px; left: 12px; padding: 6px 10px; border-radius: 4px;
+              background: rgba(0, 0, 0, 0.6); color: #ddd; display: none; pointer-events: none; }
+    #status.visible { display: block; }
+  </style>
+  <title>gcoordinator preview</title>
+</head>
+<body>
+  <div id="main">
+    <div id="canvas-container">
+      <div id="status" class="visible">Connecting ...</div>
+      <div id="computing-overlay">
+        <div id="computing-badge">
+          <div class="computing-spinner"></div>
+          Computing...
+        </div>
+      </div>
+    </div>
+    <div id="hslider-panel">
+      <span id="curve-val">0</span>
+      <input type="range" id="curve-slider" min="1" max="1" value="1">
+      <span id="curve-total">0</span>
+    </div>
+  </div>
+  <div id="vslider-panel">
+    <span id="layer-total">0</span>
+    <input type="range" id="layer-slider" min="0" max="0" value="0">
+    <span id="layer-val">0</span>
+  </div>
+  <div id="sm-toast"></div>
+  <script src="viewer.js"></script>
+</body>
+</html>

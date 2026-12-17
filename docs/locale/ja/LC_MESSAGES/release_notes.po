@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:31+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -165,90 +165,94 @@ msgid "``gc.save_image(paths, \"check.png\", view=\"iso\")`` writes a PNG of the
 msgstr "``gc.save_image(paths, \"check.png\", view=\"iso\")``\\ は，ビューアなしで線のPNGを書き出します（視点\\ ``top``\\ ，\\ ``front``\\ ，\\ ``side``\\ にはmmの方眼が入ります．\\ ``z_range=(low, high)``\\ で一部の高さだけを描きます）．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:93
+msgid "``gc.preview(paths)`` shows the paths in the browser when neither the G-coordinator app nor the VS Code extension is open: a local viewer (the extension's, three.js included) opens a tab, and running the script again updates it. ``python -m gcoordinator view script.py`` shows a script; ``GCOORDINATOR_PREVIEW=browser|vscode|none`` chooses the destination. ``gc.preview()`` also takes a GCode."
+msgstr "``gc.preview(paths)``\\ は，G-coordinatorアプリもVS Code拡張機能も開いていないとき，ブラウザに表示します．ローカルのビューア（拡張機能のもので，three.jsを同梱）がタブを開き，スクリプトを実行し直すとそのタブが更新されます．\\ ``python -m gcoordinator view script.py``\\ でスクリプトを表示でき，\\ ``GCOORDINATOR_PREVIEW=browser|vscode|none``\\ で表示先を選べます．\\ ``gc.preview()``\\ はGCodeも受け取ります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:98
 msgid "``python -m gcoordinator check script.py`` runs a script and prints the report of every GCode it makes (``--json``, ``--images DIR``); the exit status is 1 on errors."
 msgstr "``python -m gcoordinator check script.py``\\ はスクリプトを実行し，そこで作られたGCodeのレポートをすべて表示します（\\ ``--json``\\ ，\\ ``--images DIR``\\ ）．エラーがあると終了ステータスは1になります．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:95
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:100
 msgid "The multi-axis kinematics (NozzleTilt, BedTiltBC, BedRotate) have been removed."
 msgstr "多軸の運動学（NozzleTilt，BedTiltBC，BedRotate）を削除しました．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:97
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:102
 msgid "Package"
 msgstr "パッケージ"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:99
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:104
 msgid "Python 3.10 or later; numpy is no longer pinned to 1.26.2 (numpy 2 works)."
 msgstr "Python 3.10以降が必要です．numpyは1.26.2に固定しなくなりました（numpy 2で動きます）．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:100
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:105
 msgid "Module names: ``path``, ``transform``, ``infill``, ``gcode`` (were ``path_generator``, ``path_transformer``, ``infill_generator``, ``gcode_generator``)."
 msgstr "モジュール名：\\ ``path``\\ ，\\ ``transform``\\ ，\\ ``infill``\\ ，\\ ``gcode``\\ （以前は\\ ``path_generator``\\ ，\\ ``path_transformer``\\ ，\\ ``infill_generator``\\ ，\\ ``gcode_generator``\\ ）．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:105
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:110
 msgid "gcoordinator ver0.0.24"
 msgstr "gcoordinator ver0.0.24"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:107
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:112
 msgid "The two preview entry points, ``gui_export()`` and ``preview()``, have been unified."
 msgstr "プレビューの2つの入口，\\ ``gui_export()``\\ と\\ ``preview()``\\ を1つにしました．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:109
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:114
 msgid "``preview()`` is now the canonical name. It decides where to send the result automatically, so the same code previews correctly on both the G-coordinator app and the gcoordinator VSCode extension."
 msgstr "``preview()``\\ が正式な名前です．結果の送り先を自動で決めるので，同じコードでG-coordinatorアプリとVSCode拡張機能のgcoordinatorのどちらでもプレビューできます．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:112
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:117
 msgid "``gui_export()`` is kept permanently as an alias of ``preview()``. Existing code does not need to be changed, and it now works with the VSCode extension too."
 msgstr "``gui_export()``\\ は\\ ``preview()``\\ の別名としてずっと残します．既存のコードを変える必要はなく，VSCode拡張機能でも動くようになりました．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:122
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:127
 msgid "The legacy fallback that wrote ``buffer/full_object.pickle`` when no frontend was detected has been removed. The PyQt-based G-coordinator (ver2 series and the ver3 PyQt builds) is no longer supported. Please use the current G-coordinator app or the VSCode extension."
 msgstr "フロントエンドが見つからないときに\\ ``buffer/full_object.pickle``\\ を書き出していた古い処理を削除しました．PyQtで作られたG-coordinator（ver2系とver3のPyQt版）には対応しなくなりました．現在のG-coordinatorアプリかVSCode拡張機能を使ってください．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:126
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:131
 msgid "Also fixed: previewing an empty ``full_object`` no longer skips writing the preview data, which used to make the app report \"No gc.gui_export() or gc.preview() call detected.\""
 msgstr "また，空の\\ ``full_object``\\ をプレビューしたときにプレビューのデータが書き出されず，アプリが「No gc.gui_export() or gc.preview() call detected.」と表示していた問題を直しました．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:130
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:135
 msgid "G-coordinator ver3.0.0"
 msgstr "G-coordinator ver3.0.0"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:134
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:139
 msgid "This version is a major update from ver2.0.0. Due to the lack of backward compatibility with version 2, some adjustments are necessary for the modeling code created in version 2 to work with version 3."
 msgstr "ver2との後方互換性がないため，ver2で作成した造形コードはver3では一部修正の必要があります．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:137
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:142
 msgid "The internal G-code generation process has been standardized to the gcoordinator library version 0.0.14. As a result, some aspects of the fabrication code processing have been modified."
 msgstr "内部のG-code生成処理をgcoordinatorライブラリ0.0.14に統一．それに伴い，造形コードの処理の一部が変更．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:140
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:145
 msgid "In G-coordinator ver2, the code for shaping was written inside a function called object_modeling(). In ver3, that restriction has been removed, and now shaping can be done through the execution of pure Python code."
 msgstr "G-coordinator ver2では，造形のコードをobject_modeling()という関数の内部に記述していました．ver3では，その制限がなくなり，純粋なpythonコードの実行で造形ができるようになっています．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:143
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:148
 msgid "By passing the list of path objects, full_object, to the gui_export() function, you can preview and export G-code within the application."
 msgstr "パスオブジェクトのリストfull_objectをgui_export()関数に渡すことで，アプリ上でのプレビューやG-codeの書き出しができます．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:193
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:198
 msgid "Furthermore, there have been slight changes in the way functions like Path(), Transform class, and gyroid_infill() are called. To avoid namespace pollution, it is recommended to access objects from the gcoordinator library by calling them through the gc alias."
 msgstr "また，Path()や，Transformクラス，gyroid_infill()などの関数の呼び出し方も少し変更されました．名前空間の汚染を回避するため，gcoordinatorライブラリのオブジェクトにアクセスする時には，gcエイリアスから呼び出すことを推奨します．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:227
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:232
 msgid "In version 3, code refactoring was performed to streamline the complexity of the code, leading to certain functions being restricted or deprecated. Specifically:"
 msgstr "ver3においては，煩雑化していたコードのリファクタリングに伴い，一部機能の制限，廃止を行いました．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:231
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:236
 msgid "Functionality to access parameter tree values in the editor"
 msgstr "エディタでパラメータツリーの値にアクセスする機能"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:232
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:237
 msgid "The print() function in the editor"
 msgstr "エディタでのprint()関数"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:233
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:238
 msgid "The Transform.fill() function"
 msgstr "Transform.fill()関数"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:235
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:240
 msgid "These features are not included in ver3.0.0; however, we plan to reintroduce them in a more improved form through future updates."
 msgstr "これらの機能はver3.0.0では搭載していませんが，今後のアップデートでより良い形で再登場させる予定です．"
 

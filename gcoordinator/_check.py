@@ -14,8 +14,9 @@ import traceback
 IMAGE_VIEWS = ("iso", "top", "front")
 
 
-def run_script(script):
-    """([GCode made by the script], error text or None). The script's output goes to stderr."""
+def run_script(script, preview_to_file=True):
+    """([GCode made by the script], error text or None). The script's output goes to stderr.
+    gc.preview() writes to a temporary file (no viewer is opened) unless preview_to_file is False."""
     from gcoordinator.gcode import GCode
 
     made = []
@@ -25,7 +26,8 @@ def run_script(script):
     error = None
     with tempfile.TemporaryDirectory() as tmp:
         # gc.preview() writes its data to a file instead of looking for a viewer
-        os.environ["GCOORDINATOR_EXPORT_FILE"] = os.path.join(tmp, "preview.msgpack")
+        if preview_to_file:
+            os.environ["GCOORDINATOR_EXPORT_FILE"] = os.path.join(tmp, "preview.msgpack")
         GCode._recorder = made
         sys.argv = [script]
         sys.path.insert(0, os.path.dirname(script))

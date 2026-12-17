@@ -1,0 +1,3 @@
+Built from the gcoordinator VS Code extension (https://github.com/tomohiron907/gcoordinator-extension)
+commit 7d290d0
+by tools/update_viewer.sh. three.js: MIT License, see LICENSE.three.txt.

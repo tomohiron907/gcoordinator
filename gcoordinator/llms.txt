@@ -13,6 +13,8 @@ Work in this loop (details: "Checking the result"):
 2. Run `python -m gcoordinator check script.py --images check/`: it prints the size, layers, time,
    errors and warnings, and writes iso / top / front images.
 3. Compare the size with the intended one, read every warning, and look at the images.
+   For the person you work with, `python -m gcoordinator view script.py` shows it in 3D in their
+   browser (it opens a tab, or updates the open one).
 4. Fix the script and repeat; save (`gcode.save(...)`) only when it is right.
 
 ## Minimal program
@@ -30,7 +32,7 @@ for layer in range(40):
     paths += [outer, hole]
     paths.append(gc.Infill.gyroid([outer, hole], spacing=5))   # hole stays empty
 
-gc.preview(paths)              # optional: shows them in the G-coordinator app / VSCode extension
+gc.preview(paths)              # optional: shows them in 3D (app, VSCode extension or a browser tab)
 gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 ```
 
@@ -111,8 +113,11 @@ layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
 
 - `gc.sort_paths(paths, allow_reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
   `allow_reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
-- `gc.preview(paths)`: show the paths in the G-coordinator app or the gcoordinator VSCode extension;
-  without either it only prints that it could not connect (harmless).
+- `gc.preview(paths)` (paths, or a GCode): show them in 3D for a person: in the G-coordinator app, in
+  the gcoordinator VSCode extension when it runs, else in a browser tab (a local viewer on 127.0.0.1;
+  running the script again updates the tab; the URL is printed to stderr). `check` never opens it.
+  The environment variable GCOORDINATOR_PREVIEW=browser|vscode|none chooses the destination.
+  `python -m gcoordinator view script.py` shows a script (its preview, or else its last GCode).
 - `gc.guide()`: print this page.
 
 ## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)

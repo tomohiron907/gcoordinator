@@ -23,9 +23,9 @@ or install it with pip:
 The printer profiles are downloaded from OrcaSlicer the first time a printer is used, and cached
 (an index of every printer and filament comes with the package).
 
-To see the paths in 3D while you write them, call ``gc.preview(paths)`` with the G-coordinator
-app or the gcoordinator VS Code extension open, or draw images with ``gc.save_image()`` (no viewer
-needed).
+To see the paths in 3D while you write them, call ``gc.preview(paths)``: it shows them in your
+browser, or in the G-coordinator app or the gcoordinator VS Code extension when one is open.
+``gc.save_image()`` draws them into image files.
 
 G-coordinator (desktop app)
 ---------------------------

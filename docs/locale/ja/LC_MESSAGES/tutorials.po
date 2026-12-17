@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gcoordinator 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:04+0900\n"
+"POT-Creation-Date: 2026-12-18 03:31+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -239,31 +239,43 @@ msgid "``view`` is ``\"iso\"``, ``\"top\"`` (x right, y up), ``\"front\"`` (from
 msgstr "``view``\\ は\\ ``\"iso\"``\\ ，\\ ``\"top\"``\\ （xが右，yが上），\\ ``\"front\"``\\ （-y側から．xが右，zが上），\\ ``\"side\"``\\ （+x側から．yが右，zが上）のどれかです．top，front，sideの図には，1，10，50 mmごとの方眼が入ります（図の大きさが20 mmまで，200 mmまで，それ以上のとき）．戻り値は，ファイル，視点，縮尺（\\ ``mm_per_pixel``\\ ），方眼の間隔（\\ ``grid_mm``\\ ）です．ほかの引数は\\ ``size``\\ （ピクセル，800），\\ ``color``\\ ，\\ ``background``\\ （\\ ``None``\\ で透明），\\ ``grid``\\ です．\\ ``paths``\\ にはGCodeも渡せます．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:120
+msgid "In 3D"
+msgstr "3Dで見る"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:122
+msgid "``gc.preview(paths)`` (or ``gc.preview(gcode)``) shows the lines in 3D, to turn and zoom, with sliders to go through the Paths and along the last one. Without the G-coordinator app or the VS Code extension, it opens a tab in your browser; running the script again updates that tab. The viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after an hour without use."
+msgstr "``gc.preview(paths)``\\ （または\\ ``gc.preview(gcode)``\\ ）は，線を3Dで表示します．回したり拡大したりでき，スライダーでPathを順にたどったり，最後のPathに沿って進めたりできます．G-coordinatorアプリもVS Code拡張機能もなければ，ブラウザのタブに表示し，スクリプトを実行し直すとそのタブが更新されます．ビューアはあなたのコンピュータの中だけで動き（\\ ``http://127.0.0.1:5164``\\ ），1時間使われないと止まります．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:131
+msgid "``view`` runs a script and shows what it passes to ``gc.preview()``, or else the last GCode it makes. The environment variable ``GCOORDINATOR_PREVIEW`` chooses where ``gc.preview()`` shows the lines: ``browser``, ``vscode`` or ``none``."
+msgstr "``view``\\ はスクリプトを実行し，\\ ``gc.preview()``\\ に渡したもの，なければ最後に作ったGCodeを表示します．\\ ``gc.preview()``\\ の表示先は，環境変数\\ ``GCOORDINATOR_PREVIEW``\\ で選べます：\\ ``browser``\\ ，\\ ``vscode``\\ ，\\ ``none``\\ ．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:136
 msgid "From the command line"
 msgstr "コマンドラインから"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:122
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:138
 msgid "``python -m gcoordinator check`` runs a script and reports every GCode it makes; the script does not need to save it. For the vase above, saved as ``vase.py``:"
 msgstr "``python -m gcoordinator check``\\ はスクリプトを実行し，そこで作られたGCodeをすべて報告します．スクリプトの中で保存しておく必要はありません．上の花瓶を\\ ``vase.py``\\ として保存した場合："
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:143
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:159
 msgid "``--images DIR`` writes the iso, top and front images."
 msgstr "``--images DIR``\\ で，斜め，上，正面の画像を書き出します．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:144
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:160
 #, python-brace-format
 msgid "``--json`` prints the reports as JSON: ``{\"ok\", \"script_error\", \"gcodes\": [report, ...]}``."
 msgstr "``--json``\\ で，レポートをJSONで出力します：\\ ``{\"ok\", \"script_error\", \"gcodes\": [report, ...]}``\\ ．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:145
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:161
 msgid "``--thickness-tolerance`` and ``--max-bridge`` are the thresholds of the report."
 msgstr "``--thickness-tolerance``\\ と\\ ``--max-bridge``\\ は，レポートのしきい値です．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:146
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:162
 msgid "The exit status is 1 when there are errors, the script fails (its traceback is shown, and the GCodes made before are still reported) or makes no GCode."
 msgstr "エラーがあるとき，スクリプトが失敗したとき（トレースバックを表示し，それまでに作られたGCodeは報告します），GCodeが1つも作られなかったときは，終了ステータスが1になります．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:149
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:165
 msgid "The script's own output goes to standard error, so standard output holds only the report."
 msgstr "スクリプト自身の出力は標準エラーに出るので，標準出力にはレポートだけが出ます．"
 
@@ -564,10 +576,10 @@ msgid "A Path is printed from its first point to its last, so the first point is
 msgstr "Pathは最初の点から最後の点へと印刷されるので，四角形を閉じるために最初の点を最後にもう一度入れています．印刷するPathはすべて，印刷する順にリストに入れます："
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:40
-msgid "``gc.preview(paths)`` shows them in the G-coordinator app or the gcoordinator VS Code extension; ``gc.save_image(paths, \"rectangle.png\")`` draws them into an image file."
-msgstr "``gc.preview(paths)``\\ でG-coordinatorアプリかVS Code拡張機能のgcoordinatorに表示でき，\\ ``gc.save_image(paths, \"rectangle.png\")``\\ で画像ファイルに描けます．"
+msgid "``gc.preview(paths)`` shows them in 3D in your browser (or in the G-coordinator app or the gcoordinator VS Code extension, when one is open); ``gc.save_image(paths, \"rectangle.png\")`` draws them into an image file."
+msgstr "``gc.preview(paths)``\\ でブラウザに3Dで表示でき（G-coordinatorアプリかVS Code拡張機能のgcoordinatorが開いていれば，そちらに表示されます），\\ ``gc.save_image(paths, \"rectangle.png\")``\\ で画像ファイルに描けます．"
 
-#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:47
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:48
 msgid "The whole program:"
 msgstr "プログラム全体："
 
