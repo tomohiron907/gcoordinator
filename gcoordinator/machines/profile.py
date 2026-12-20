@@ -185,8 +185,9 @@ class MachineProfile:
 
     @property
     def default_bed_type(self):
-        """The bed type the printer's profile names, or "Cool Plate"."""
-        return orca.normalize_bed_type(self.machine.get("default_bed_type")) or "Cool Plate"
+        """The bed type the printer's profile names, or the one OrcaSlicer chooses without it
+        (a High Temp Plate; a Cool Plate for Bambu Lab's X1 family)."""
+        return orca.default_bed_type(self.machine)
 
     def bed_center_gcode(self):
         """

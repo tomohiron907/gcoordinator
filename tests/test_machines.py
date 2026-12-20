@@ -178,6 +178,19 @@ def end_part(gcode_text):
     return gcode_text.split(";===== end gcode:")[1]
 
 
+class DefaultBedTypeTest(unittest.TestCase):
+    """The bed type without one chosen: OrcaSlicer's Preset::get_default_bed_type."""
+
+    def test_default_bed_type(self):
+        self.assertEqual(orca.default_bed_type({"default_bed_type": "Textured PEI Plate"}), "Textured PEI Plate")
+        self.assertEqual(orca.default_bed_type({"default_bed_type": "1"}), "Cool Plate")     # a number
+        # no bed type in the profile (Prusa, Voron, ...): a High Temp Plate, not a Cool Plate
+        self.assertEqual(orca.default_bed_type({}), "High Temp Plate")
+        self.assertEqual(orca.default_bed_type({"model_id": "C11"}), "High Temp Plate")     # P1P
+        for model_id in ("BL-P001", "BL-P002", "C13"):                                       # the X1 family
+            self.assertEqual(orca.default_bed_type({"model_id": model_id}), "Cool Plate")
+
+
 class MacroTest(unittest.TestCase):
     def r(self, text, **ctx):
         return macro.render(text, ctx)

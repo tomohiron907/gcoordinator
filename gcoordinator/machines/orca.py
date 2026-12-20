@@ -58,6 +58,17 @@ def normalize_bed_type(value):
     return value if value in BED_TYPES else None
 
 
+# Bambu Lab's X1, X1 Carbon and X1E: the printers OrcaSlicer gives a Cool Plate when
+# their profile names no bed type (Preset::get_default_bed_type); the others get a High Temp Plate
+_COOL_PLATE_MODELS = {"BL-P001", "BL-P002", "C13"}
+
+
+def default_bed_type(machine):
+    """The bed type OrcaSlicer chooses for a machine profile (dict) when none is chosen."""
+    return (normalize_bed_type(machine.get("default_bed_type"))
+            or ("Cool Plate" if machine.get("model_id") in _COOL_PLATE_MODELS else "High Temp Plate"))
+
+
 def short_filament_name(name):
     """'Bambu PETG Basic @BBL A1M 0.4 nozzle' -> 'Bambu PETG Basic'."""
     return name.split(" @")[0]
@@ -534,8 +545,7 @@ def build_context(machine, filament, process, settings, print_info):
     for k in ("bed_temperature_initial_layer", "first_layer_bed_temperature"):
         ctx[k] = vec(B1)
     ctx["bed_temperature_initial_layer_single"] = B1
-    bed_type = normalize_bed_type(settings.get("bed_type")) \
-        or normalize_bed_type(machine.get("default_bed_type")) or "Cool Plate"
+    bed_type = normalize_bed_type(settings.get("bed_type")) or default_bed_type(machine)
     ctx["curr_bed_type"] = bed_type
     # the plate specific variables of the current bed hold the bed temperature too
     ctx[BED_TYPES[bed_type]] = vec(B)

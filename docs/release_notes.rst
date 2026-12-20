@@ -1,6 +1,14 @@
 Release Notes
 =============
 
+gcoordinator ver1.0.2 (unreleased)
+----------------------------------
+
+- A printer whose profile names no bed type (most printers that are not Bambu Lab's: Prusa,
+  Voron, ...) printed on a Cool Plate by default, so the bed temperature was the filament's
+  Cool Plate value (35 °C for many PLA presets). The default is now the one OrcaSlicer chooses:
+  a High Temp Plate, and a Cool Plate only for Bambu Lab's X1, X1 Carbon and X1E.
+
 gcoordinator ver1.0.1 (2026-12-21)
 ----------------------------------
 
