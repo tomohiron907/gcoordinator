@@ -1,9 +1,15 @@
 Release Notes
 =============
 
-gcoordinator ver1.0.1 (unreleased)
+gcoordinator ver1.0.1 (2026-12-21)
 ----------------------------------
 
+- ``gc.save_image()`` draws the lines as the 3D preview does: each line a tube with a diamond
+  cross-section, flat shaded under the preview's lights, so every layer shows as its own line
+  (the lines were smoothed into one surface before). The ``"iso"`` view looks from where the
+  preview starts, and the default colors are the preview's: white lines on dark grey
+  (``color="#F2754E", background="#FFFFFF"`` for the old ones). The preview images in a
+  ``.gcode.3mf`` file are drawn the same way.
 - ``gcode.layer_thickness()`` and ``gcode.report()``: a wall sloping in by more than about a
   third of the nozzle per layer was measured, at some points, against a much older layer at the
   same place instead of the layer it rests on. ``layer_thickness()`` gave a few points far too

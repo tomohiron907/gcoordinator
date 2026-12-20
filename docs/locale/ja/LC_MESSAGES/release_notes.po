@@ -24,6 +24,18 @@ msgid "Release Notes"
 msgstr "リリースノート"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:5
+msgid "gcoordinator ver1.0.1 (2026-12-21)"
+msgstr "gcoordinator ver1.0.1（2026-12-21）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
+msgid "``gc.save_image()`` draws the lines as the 3D preview does: each line a tube with a diamond cross-section, flat shaded under the preview's lights, so every layer shows as its own line (the lines were smoothed into one surface before). The ``\"iso\"`` view looks from where the preview starts, and the default colors are the preview's: white lines on dark grey (``color=\"#F2754E\", background=\"#FFFFFF\"`` for the old ones). The preview images in a ``.gcode.3mf`` file are drawn the same way."
+msgstr "``gc.save_image()``\\ が，3Dプレビューと同じように線を描くようになりました．線はそれぞれ断面がひし形のチューブで，プレビューと同じ光で面ごとに陰影をつけるので，1層ずつ線として見えます（以前は線がなめらかな1枚の面にならされていました）．\\ ``\"iso\"``\\ の視点はプレビューを開いたときの向きになり，色の既定値もプレビューと同じ，暗い灰色の背景に白い線になりました（以前の色は\\ ``color=\"#F2754E\", background=\"#FFFFFF\"``\\ ）．\\ ``.gcode.3mf``\\ ファイルのプレビュー画像も同じ方法で描きます．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:13
+msgid "``gcode.layer_thickness()`` and ``gcode.report()``: a wall sloping in by more than about a third of the nozzle per layer was measured, at some points, against a much older layer at the same place instead of the layer it rests on. ``layer_thickness()`` gave a few points far too thick (setting them as ``layer_height`` over-extruded there), and ``report()`` could warn about them."
+msgstr "``gcode.layer_thickness()``\\ と\\ ``gcode.report()``\\ ：1層あたりノズル径の3分の1ほどより大きく内側へ傾く壁で，一部の点の厚さを，すぐ下の層ではなく同じ場所にあるずっと前の層から測っていました．そのため\\ ``layer_thickness()``\\ がいくつかの点を厚すぎる値にし（それを\\ ``layer_height``\\ にすると，そこで押し出しすぎになっていました），\\ ``report()``\\ がそれらの点について警告することがありました．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:5
 msgid "gcoordinator ver1.0.0 (2026-12-18)"
 msgstr "gcoordinator ver1.0.0（2026-12-18）"
 
