@@ -89,7 +89,7 @@ Images
 
 .. code-block:: python
 
-    gc.save_image(paths, "vase.png")                         # from the front right and above
+    gc.save_image(paths, "vase.png")                         # from the front and above, like gc.preview()
     gc.save_image(paths, "vase_top.png", view="top")         # from above, with a grid
     gc.save_image(paths, "vase_front.png", view="front")     # from the front; the bed is a dark line
     gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # some heights only
@@ -114,7 +114,7 @@ Images
 (from +x: y right, z up). The top, front and side views have grid lines every 1, 10 or 50 mm (for
 drawings up to 20 mm, up to 200 mm, and larger). The call returns the file, the view, the scale
 (``mm_per_pixel``) and the grid spacing (``grid_mm``). Other arguments: ``size`` (pixels, 800),
-``color``, ``background`` (``None``: transparent) and ``grid``. ``paths`` may also be a GCode.
+``color`` and ``background`` (white on dark grey, as in the 3D preview; ``None``: transparent) and ``grid``. ``paths`` may also be a GCode.
 
 In 3D
 -----

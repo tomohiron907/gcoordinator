@@ -206,7 +206,7 @@ look at the images.
 Look at the shape: `gc.save_image()` writes a PNG (open it to look at it; it needs no viewer).
 
 ```python
-gc.save_image(paths, "check.png")                           # from the front right and above
+gc.save_image(paths, "check.png")                           # from the front and above, like gc.preview()
 gc.save_image(paths, "top.png", view="top")                 # from above: x right, y up
 gc.save_image(paths, "front.png", view="front")             # from -y: x right, z up; the bed is a dark line
 gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # only the lines between these heights
@@ -214,8 +214,8 @@ gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # only the l
 
 `view`: "iso", "top", "front", "side" (from +x: y right, z up). The top / front / side views have grid
 lines every 1, 10 or 50 mm (drawings up to 20 mm, up to 200 mm, larger); the call returns
-`{"file", "view", "mm_per_pixel", "grid_mm"}`. Also `size=800`, `color="#F2754E"`,
-`background="#FFFFFF"` (None: transparent), `grid=True`. `paths` may be a GCode (its paths).
+`{"file", "view", "mm_per_pixel", "grid_mm"}`. Also `size=800`, `color="#FFFFFF"`,
+`background="#1E1E1E"` (the colors of gc.preview()) (None: transparent), `grid=True`. `paths` may be a GCode (its paths).
 
 Non-planar layers: give `layer_height` per point. `gcode.layer_thickness()` measures it (one array
 per Path, the height of each point above what is under it):

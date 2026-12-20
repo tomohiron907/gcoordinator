@@ -377,7 +377,7 @@ msgid "the .png file to write."
 msgstr ""
 
 #: gcoordinator.image.save_image:7 of
-msgid "\"iso\" (from the front right and above), \"top\" (from above: x right, y up), \"front\" (from -y: x right, z up) or \"side\" (from +x: y right, z up)."
+msgid "\"iso\" (from the front, a little to the right, and above: where the 3D preview starts), \"top\" (from above: x right, y up), \"front\" (from -y: x right, z up) or \"side\" (from +x: y right, z up)."
 msgstr ""
 
 #: gcoordinator.image.save_image:11 of
@@ -389,7 +389,7 @@ msgid "(low, high): only the lines between these heights, e.g. one layer: view=\
 msgstr ""
 
 #: gcoordinator.image.save_image:16 of
-msgid "'#RRGGBB' of the lines (lit from the upper left, a little darker lower down)."
+msgid "'#RRGGBB' of the lines. They are drawn as the 3D preview (gc.preview()) draws them, under its lights, and in its colors by default."
 msgstr ""
 
 #: gcoordinator.image.save_image:18 of
@@ -397,7 +397,7 @@ msgid "'#RRGGBB', or None for transparent."
 msgstr ""
 
 #: gcoordinator.image.save_image:20 of
-msgid "grid lines in the top / front / side views, every 1 mm (drawing up to 20 mm wide), 10 mm (up to 200 mm) or 50 mm, and the bed (z = 0) as a darker line in the front / side views."
+msgid "grid lines in the top / front / side views, every 1 mm (drawing up to 20 mm wide), 10 mm (up to 200 mm) or 50 mm, and the bed (z = 0) as a stronger line in the front / side views."
 msgstr ""
 
 #: gcoordinator.image.save_image:25 of
