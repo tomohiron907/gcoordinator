@@ -1,7 +1,7 @@
 Release Notes
 =============
 
-gcoordinator ver1.0.2 (unreleased)
+gcoordinator ver1.0.2 (2026-12-21)
 ----------------------------------
 
 - A printer whose profile names no bed type (most printers that are not Bambu Lab's: Prusa,
