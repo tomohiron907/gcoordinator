@@ -125,8 +125,12 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _allowed(self):
         # only pages and scripts of this machine and this server (no DNS rebinding,
-        # no posts from other web pages)
+        # no posts from other web pages). GCOORDINATOR_VIEWER_ALLOWED_HOSTS adds
+        # comma-separated host:port names, e.g. a Tailscale Serve name that
+        # proxies to this server, so the viewer can be opened from a phone.
         hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+        hosts.update(h.strip() for h in
+                     os.environ.get("GCOORDINATOR_VIEWER_ALLOWED_HOSTS", "").split(",") if h.strip())
         origin = self.headers.get("Origin")
         if self.headers.get("Host") not in hosts or (origin and origin.split("//")[-1] not in hosts):
             self.send_error(403)

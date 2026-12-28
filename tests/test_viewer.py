@@ -191,6 +191,18 @@ class ServerTest(unittest.TestCase):
 
     def test_other_sites_are_refused(self):
         self.assertEqual(self.request("GET", "/data", headers={"Host": "evil.example:80"})[0], 403)
+        # a host named in GCOORDINATOR_VIEWER_ALLOWED_HOSTS (e.g. Tailscale Serve) is allowed,
+        # for the Host and for the Origin; other hosts stay refused
+        with mock.patch.dict(os.environ,
+                             {"GCOORDINATOR_VIEWER_ALLOWED_HOSTS": "phone.example:8444, other.example:8444"}):
+            self.assertEqual(self.request("GET", "/data", headers={"Host": "phone.example:8444"})[0], 200)
+            self.assertEqual(self.request("POST", "/preview", b"{}",
+                                          {"Host": "phone.example:8444",
+                                           "Origin": "https://phone.example:8444"})[0], 200)
+            self.assertEqual(self.request("POST", "/preview", b"{}",
+                                          {"Host": "phone.example:8444",
+                                           "Origin": "https://evil.example"})[0], 403)
+            self.assertEqual(self.request("GET", "/data", headers={"Host": "evil.example:8444"})[0], 403)
         status, _ = self.request("POST", "/preview", b"{}", {"Origin": "http://evil.example"})
         self.assertEqual(status, 403)
         self.assertEqual(self.request("POST", "/preview", b"not json")[0], 400)

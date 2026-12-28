@@ -1,7 +1,7 @@
 Release Notes
 =============
 
-gcoordinator ver1.1.0 (2026-12-28)
+gcoordinator ver1.1.0 (2026-12-29)
 ----------------------------------
 
 - Selecting paths in the 3D preview: click a path to select it (Shift, Ctrl or Cmd + click
@@ -19,6 +19,11 @@ gcoordinator ver1.1.0 (2026-12-28)
   or ``python -m gcoordinator view script.py``, which now shows the GCode the script makes of the
   paths it previews. ``python -m gcoordinator selection`` gives each selected path's speed and
   extrusion too.
+
+- The browser preview can be opened from another device on your own network (for example a
+  phone over Tailscale): set ``GCOORDINATOR_VIEWER_ALLOWED_HOSTS`` to the ``host:port`` you
+  reach it by (comma-separated for several). The viewer still binds to 127.0.0.1 only, so
+  pair it with a proxy such as ``tailscale serve``.
 
 gcoordinator ver1.0.2 (2026-12-21)
 ----------------------------------
