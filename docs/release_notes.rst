@@ -7,8 +7,13 @@ gcoordinator ver1.1.1 (2026-12-29)
 - ``gc.preview()`` shows the paths in the browser by default, also when the gcoordinator VS Code
   extension runs (they went to the extension before). To show them in VS Code, set the environment
   variable ``GCOORDINATOR_PREVIEW=vscode``, or ``auto`` for the old behavior: the extension when it
-  runs, else the browser. The extension's "Start Preview" needs its next release, which sets this
-  itself. Nothing changes in the G-coordinator app.
+  runs, else the browser. The extension's "Start Preview" needs version 0.2.0 or later, which sets
+  this itself. Nothing changes in the G-coordinator app.
+- The browser preview can be opened from another device on your own network (for example a
+  phone over Tailscale): set ``GCOORDINATOR_VIEWER_ALLOWED_HOSTS`` to the ``host:port`` you
+  reach it by (comma-separated for several; only the host name on the standard ports 80 and 443)
+  before the viewer starts. The viewer still binds to 127.0.0.1 only, so pair it with a proxy
+  such as ``tailscale serve``.
 
 gcoordinator ver1.1.0 (2026-12-28)
 ----------------------------------
