@@ -24,8 +24,8 @@ msgid "Release Notes"
 msgstr "リリースノート"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:4
-msgid "Unreleased"
-msgstr "未リリース"
+msgid "gcoordinator ver1.1.1 (2026-12-29)"
+msgstr "gcoordinator ver1.1.1（2026-12-29）"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
 msgid "``gc.preview()`` shows the paths in the browser by default, also when the gcoordinator VS Code extension runs (they went to the extension before). To show them in VS Code, set the environment variable ``GCOORDINATOR_PREVIEW=vscode``, or ``auto`` for the old behavior: the extension when it runs, else the browser. The extension's \"Start Preview\" needs its next release, which sets this itself. Nothing changes in the G-coordinator app."

@@ -1,8 +1,8 @@
 Release Notes
 =============
 
-Unreleased
-----------
+gcoordinator ver1.1.1 (2026-12-29)
+----------------------------------
 
 - ``gc.preview()`` shows the paths in the browser by default, also when the gcoordinator VS Code
   extension runs (they went to the extension before). To show them in VS Code, set the environment
