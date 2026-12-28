@@ -24,7 +24,8 @@ The printer profiles are downloaded from OrcaSlicer the first time a printer is 
 (an index of every printer and filament comes with the package).
 
 To see the paths in 3D while you write them, call ``gc.preview(paths)``: it shows them in your
-browser, or in the G-coordinator app or the gcoordinator VS Code extension when one is open.
+browser, or in the G-coordinator app when the script runs there. To show them in the gcoordinator
+VS Code extension, set the environment variable ``GCOORDINATOR_PREVIEW=vscode``.
 ``gc.save_image()`` draws them into image files.
 
 G-coordinator (desktop app)

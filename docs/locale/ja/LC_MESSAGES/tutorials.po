@@ -243,12 +243,12 @@ msgid "In 3D"
 msgstr "3Dで見る"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:122
-msgid "``gc.preview(paths)`` (or ``gc.preview(gcode)``) shows the lines in 3D, to turn and zoom, with sliders to go through the Paths and along the last one. Without the G-coordinator app or the VS Code extension, it opens a tab in your browser; running the script again updates that tab. The viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after an hour without use."
-msgstr "``gc.preview(paths)``\\ （または\\ ``gc.preview(gcode)``\\ ）は，線を3Dで表示します．回したり拡大したりでき，スライダーでPathを順にたどったり，最後のPathに沿って進めたりできます．G-coordinatorアプリもVS Code拡張機能もなければ，ブラウザのタブに表示し，スクリプトを実行し直すとそのタブが更新されます．ビューアはあなたのコンピュータの中だけで動き（\\ ``http://127.0.0.1:5164``\\ ），1時間使われないと止まります．"
+msgid "``gc.preview(paths)`` (or ``gc.preview(gcode)``) shows the lines in 3D, to turn and zoom, with sliders to go through the Paths and along the last one. It opens a tab in your browser; running the script again updates that tab. (In the G-coordinator app, the lines show in the app.) The viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after an hour without use."
+msgstr "``gc.preview(paths)``\\ （または\\ ``gc.preview(gcode)``\\ ）は，線を3Dで表示します．回したり拡大したりでき，スライダーでPathを順にたどったり，最後のPathに沿って進めたりできます．ブラウザのタブに表示し，スクリプトを実行し直すとそのタブが更新されます（G-coordinatorアプリでは，アプリに表示されます）．ビューアはあなたのコンピュータの中だけで動き（\\ ``http://127.0.0.1:5164``\\ ），1時間使われないと止まります．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:131
-msgid "``view`` runs a script and shows what it passes to ``gc.preview()``, or else the last GCode it makes. The environment variable ``GCOORDINATOR_PREVIEW`` chooses where ``gc.preview()`` shows the lines: ``browser``, ``vscode`` or ``none``."
-msgstr "``view``\\ はスクリプトを実行し，\\ ``gc.preview()``\\ に渡したもの，なければ最後に作ったGCodeを表示します．\\ ``gc.preview()``\\ の表示先は，環境変数\\ ``GCOORDINATOR_PREVIEW``\\ で選べます：\\ ``browser``\\ ，\\ ``vscode``\\ ，\\ ``none``\\ ．"
+msgid "``view`` runs a script and shows what it passes to ``gc.preview()``, or else the last GCode it makes. The environment variable ``GCOORDINATOR_PREVIEW`` chooses where ``gc.preview()`` shows the lines: ``browser`` (the default), ``vscode`` (the gcoordinator VS Code extension), ``auto`` (the extension when it runs, else the browser) or ``none``."
+msgstr "``view``\\ はスクリプトを実行し，\\ ``gc.preview()``\\ に渡したもの，なければ最後に作ったGCodeを表示します．\\ ``gc.preview()``\\ の表示先は，環境変数\\ ``GCOORDINATOR_PREVIEW``\\ で選べます：\\ ``browser``\\ （既定），\\ ``vscode``\\ （VS Code拡張機能のgcoordinator），\\ ``auto``\\ （拡張機能が動いていれば拡張機能，なければブラウザ），\\ ``none``\\ （表示しない）．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/checking.rst:136
 msgid "From the command line"
@@ -576,8 +576,8 @@ msgid "A Path is printed from its first point to its last, so the first point is
 msgstr "Pathは最初の点から最後の点へと印刷されるので，四角形を閉じるために最初の点を最後にもう一度入れています．印刷するPathはすべて，印刷する順にリストに入れます："
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:40
-msgid "``gc.preview(paths)`` shows them in 3D in your browser (or in the G-coordinator app or the gcoordinator VS Code extension, when one is open); ``gc.save_image(paths, \"rectangle.png\")`` draws them into an image file."
-msgstr "``gc.preview(paths)``\\ でブラウザに3Dで表示でき（G-coordinatorアプリかVS Code拡張機能のgcoordinatorが開いていれば，そちらに表示されます），\\ ``gc.save_image(paths, \"rectangle.png\")``\\ で画像ファイルに描けます．"
+msgid "``gc.preview(paths)`` shows them in 3D in your browser (or in the G-coordinator app, when the script runs there); ``gc.save_image(paths, \"rectangle.png\")`` draws them into an image file."
+msgstr "``gc.preview(paths)``\\ でブラウザに3Dで表示でき（G-coordinatorアプリで実行したときは，アプリに表示されます），\\ ``gc.save_image(paths, \"rectangle.png\")``\\ で画像ファイルに描けます．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/tutorials/tutorial_1.rst:48
 msgid "The whole program:"

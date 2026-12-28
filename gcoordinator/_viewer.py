@@ -1,5 +1,5 @@
 """
-The preview in the browser: gc.preview() without VS Code or the desktop app.
+The preview in the browser: where gc.preview() shows the paths outside the desktop app.
 
 A small HTTP server on 127.0.0.1 (python -m gcoordinator._viewer) serves the
 3D viewer (gcoordinator/viewer: the VS Code extension's viewer, with three.js)

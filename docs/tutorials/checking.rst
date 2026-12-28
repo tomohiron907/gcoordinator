@@ -120,8 +120,8 @@ In 3D
 -----
 
 ``gc.preview(paths)`` (or ``gc.preview(gcode)``) shows the lines in 3D, to turn and zoom, with
-sliders to go through the Paths and along the last one. Without the G-coordinator app or the
-VS Code extension, it opens a tab in your browser; running the script again updates that tab. The
+sliders to go through the Paths and along the last one. It opens a tab in your browser;
+running the script again updates that tab. (In the G-coordinator app, the lines show in the app.) The
 viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after an hour without use.
 
 .. code-block:: bash
@@ -130,7 +130,8 @@ viewer runs on your computer only (``http://127.0.0.1:5164``), and stops after a
 
 ``view`` runs a script and shows what it passes to ``gc.preview()``, or else the last GCode it
 makes. The environment variable ``GCOORDINATOR_PREVIEW`` chooses where ``gc.preview()`` shows the
-lines: ``browser``, ``vscode`` or ``none``.
+lines: ``browser`` (the default), ``vscode`` (the gcoordinator VS Code extension), ``auto`` (the
+extension when it runs, else the browser) or ``none``.
 
 From the command line
 ---------------------

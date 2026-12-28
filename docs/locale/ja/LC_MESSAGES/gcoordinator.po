@@ -410,7 +410,7 @@ msgid "Return type"
 msgstr ""
 
 #: gcoordinator.preview.preview:1 of
-msgid "Show paths in 3D: the G-coordinator app, the gcoordinator VS Code extension, or the browser."
+msgid "Show paths in 3D: in the browser, the G-coordinator app, or the gcoordinator VS Code extension."
 msgstr ""
 
 #: gcoordinator.preview.preview:4 of
@@ -421,16 +421,12 @@ msgstr ""
 msgid "When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the preview data and a pickle of paths are written to those files. The G-coordinator desktop app sets both."
 msgstr ""
 
-#: gcoordinator.preview.preview:9 of
-msgid "Otherwise the data goes to the gcoordinator VS Code extension, when it runs."
-msgstr ""
-
 #: gcoordinator.preview.preview:10 of
 msgid "Otherwise it is shown in the browser: a local viewer (127.0.0.1) opens a tab, and later calls update that tab. The URL is printed to standard error."
 msgstr ""
 
 #: gcoordinator.preview.preview:13 of
-msgid "The environment variable GCOORDINATOR_PREVIEW chooses the destination instead: \"browser\", \"vscode\" or \"none\" (no preview). python -m gcoordinator view script.py runs a script with the browser viewer."
+msgid "The environment variable GCOORDINATOR_PREVIEW chooses the destination instead of the browser: \"vscode\" (the gcoordinator VS Code extension), \"auto\" (the extension when it runs, else the browser) or \"none\" (no preview). python -m gcoordinator view script.py always shows a script in the browser."
 msgstr ""
 
 #: gcoordinator.preview.preview:17 of
@@ -438,7 +434,7 @@ msgid "A Path, a (nested) list of Paths, or a GCode (its paths)."
 msgstr ""
 
 #: gcoordinator.preview.preview:18 of
-msgid "The port number the VS Code extension is listening on (default: 5163). The browser viewer uses 5164 (GCOORDINATOR_VIEWER_PORT to change it)."
+msgid "The port number the VS Code extension is listening on (default: 5163); used when GCOORDINATOR_PREVIEW is \"vscode\" or \"auto\". The browser viewer uses 5164 (GCOORDINATOR_VIEWER_PORT to change it)."
 msgstr ""
 
 #: gcoordinator.preview.preview:21 of

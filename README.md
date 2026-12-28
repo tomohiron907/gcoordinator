@@ -115,8 +115,9 @@ Each takes a Path or a (nested) list of Paths, returns the same shape, and keeps
 ```python
 gc.preview(paths)
 ```
-Shows the paths in 3D: in the G-coordinator app, in the gcoordinator VSCode extension when it runs, or else in
-the browser (a tab opens; running the script again updates it). `python -m gcoordinator view script.py` shows a
+Shows the paths in 3D: in the browser (a tab opens; running the script again updates it), or in the
+G-coordinator app when the script runs there. To show them in the gcoordinator VSCode extension instead, set the
+environment variable `GCOORDINATOR_PREVIEW=vscode` (or `auto`: the extension when it runs, else the browser). `python -m gcoordinator view script.py` shows a
 script in the browser without calling `gc.preview()`.
 
 ## G-code generation
@@ -334,7 +335,7 @@ bigger = gc.Transform.offset(wall, 0.4)                          # 閉じたPath
 ```python
 gc.preview(paths)
 ```
-造形結果を表示します．同じコードで，G-coordinatorアプリでもVSCode拡張機能のgcoordinator-extensionでもプレビューできます．
+造形結果をブラウザに3Dで表示します（タブが開き，スクリプトを実行し直すと更新されます）．G-coordinatorアプリで実行したときは，アプリに表示されます．VSCode拡張機能のgcoordinator-extensionに表示するには，環境変数`GCOORDINATOR_PREVIEW=vscode`を設定します（`auto`なら，拡張機能が動いていれば拡張機能，なければブラウザです）．
 
 ## G-codeの生成
 ```python
