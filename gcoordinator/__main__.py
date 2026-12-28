@@ -1,10 +1,11 @@
-"""python -m gcoordinator guide | check script.py | view script.py"""
+"""python -m gcoordinator guide | check script.py | view script.py | selection"""
 
 import sys
 
 USAGE = """usage: python -m gcoordinator guide
        python -m gcoordinator check script.py [--json] [--images DIR]
        python -m gcoordinator view script.py
+       python -m gcoordinator selection [--json]
 
   guide   print the guide: how to write gcoordinator code, in one page
           (read it before writing code with gcoordinator)
@@ -14,7 +15,11 @@ USAGE = """usage: python -m gcoordinator guide
           (python -m gcoordinator check --help)
   view    run script.py and show it in 3D in the browser (what it passes to
           gc.preview(), or else its last gc.GCode); running it again updates
-          the open tab"""
+          the open tab
+  selection
+          the paths the person selected in that tab (click a path; Shift,
+          Ctrl or Cmd + click adds one): each path's index in the shown
+          list, its size and where it is; --json for JSON"""
 
 
 def main(argv=None) -> int:
@@ -29,6 +34,9 @@ def main(argv=None) -> int:
     if args[:1] == ["view"]:
         from gcoordinator._viewer import main as view
         return view(args[1:])
+    if args[:1] == ["selection"]:
+        from gcoordinator._viewer import selection_main
+        return selection_main(args[1:])
     print(USAGE, file=sys.stderr if args else sys.stdout)
     return 2 if args else 0
 

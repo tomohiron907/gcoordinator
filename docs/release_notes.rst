@@ -1,6 +1,18 @@
 Release Notes
 =============
 
+Unreleased
+----------
+
+- Selecting paths in the 3D preview: click a path to select it (Shift, Ctrl or Cmd + click
+  adds or removes one; Esc or a click beside the paths clears the selection). The selected paths
+  are orange, and ``python -m gcoordinator selection`` prints them (``--json`` for JSON): each
+  path's index in the shown list, points, length, start, end and extent. A person can point at
+  paths instead of describing them ("the third line from the right in layer 5"). Showing the
+  print again clears the selection. In the browser viewer and in the VS Code preview (with the
+  gcoordinator extension's next release); the command reads the one used last. Not in the
+  desktop app.
+
 gcoordinator ver1.0.2 (2026-12-21)
 ----------------------------------
 

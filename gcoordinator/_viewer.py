@@ -9,6 +9,7 @@ is opened only when none is. It stops after an hour without use.
 
     show(paths)                          # from gc.preview()
     python -m gcoordinator view script.py
+    python -m gcoordinator selection     # the paths the person clicked in the tab
 """
 
 import base64
@@ -83,6 +84,8 @@ class _State:
     def __init__(self):
         self.data = json.dumps({"title": "", "path_lengths": []}).encode()
         self.version = 0
+        self.selection = []     # indices of the paths selected in the tab (in this version)
+        self.changed_at = 0.0   # when the data or the selection last changed (time.time())
         self.tabs = 0
         self.opened_at = 0.0
         self.used_at = time.monotonic()
@@ -125,6 +128,10 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send(f.read(), content_type)
         elif path == "/data":
             self._send(state.data)
+        elif path == "/selection":
+            with state.changed:
+                body = {"version": state.version, "paths": state.selection, "time": state.changed_at}
+            self._send(json.dumps(body).encode())
         elif path == "/ping":
             self._send(json.dumps({"app": APP, "version": _version(), "tabs": state.tabs}).encode())
         elif path == "/events":
@@ -175,6 +182,8 @@ class _Handler(BaseHTTPRequestHandler):
             with state.changed:
                 state.data = body
                 state.version += 1
+                state.selection = []
+                state.changed_at = time.time()
                 state.used_at = now
                 # open a tab when none is open (and none was opened just now)
                 open_tab = state.tabs == 0 and now - state.opened_at > REOPEN_S
@@ -182,6 +191,24 @@ class _Handler(BaseHTTPRequestHandler):
                     state.opened_at = now
                 state.changed.notify_all()
             self._send(json.dumps({"open": open_tab}).encode())
+        elif self.path == "/selection":
+            try:
+                sel = json.loads(body)
+                version, paths = sel["version"], sel["paths"]
+                if not (isinstance(version, int) and isinstance(paths, list)
+                        and all(isinstance(i, int) and i >= 0 for i in paths)):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError):
+                self.send_error(400)
+                return
+            with state.changed:
+                if version != state.version:        # selected in data shown before
+                    self.send_error(409)
+                    return
+                state.selection = sorted(set(paths))
+                state.used_at = time.monotonic()
+                state.changed_at = time.time()
+            self._send(b"{}")
         elif self.path == "/quit":
             self._send(b"{}")
             threading.Thread(target=self.server.shutdown, daemon=True).start()
@@ -275,6 +302,94 @@ def show(data, port_number=None):
     if answer.get("open"):
         webbrowser.open(base + "/")
     return base + "/"
+
+
+# ---- python -m gcoordinator selection -------------------------------------------------
+
+VSCODE_PORT = 5163      # the gcoordinator VS Code extension's preview port (gc.preview(port=...))
+
+
+def _shown(base, vscode):
+    """(where, time, title, path_lengths, coords_b64, selected) of a viewer, or None."""
+    try:
+        if vscode:
+            sel = _request(base + "/selection", timeout=1.0)
+            if sel.get("app") != "gcoordinator-vscode":
+                return None
+            data = sel
+        else:
+            if not _ping(base):
+                return None
+            sel = _request(base + "/selection", timeout=1.0)
+            data = _request(base + "/data", timeout=5.0)
+    except (OSError, ValueError):      # nothing there, or a viewer without selection
+        return None
+    if not data.get("path_lengths"):
+        return None
+    where = "the VS Code preview" if vscode else "the browser viewer"
+    return (where, sel.get("time", 0), data.get("title", ""), data["path_lengths"],
+            data["coords_b64"], sel.get("paths", []))
+
+
+def selection(port_number=None, vscode_port=None):
+    """The paths selected in the viewer the person used last (the browser viewer or the VS Code
+    preview): (where, title, number of paths shown,
+    [a dict per selected path: index, points, length, start, end, min, max, closed]).
+    Raises RuntimeError when no viewer shows a print. vscode_port 0: only the browser viewer."""
+    vscode_port = VSCODE_PORT if vscode_port is None else vscode_port
+    shown = [v for v in (_shown(f"http://127.0.0.1:{port_number or port()}", False),
+                         _shown(f"http://127.0.0.1:{vscode_port}", True) if vscode_port else None) if v]
+    if not shown:
+        raise RuntimeError("no gcoordinator viewer shows a print: show it first "
+                           "(python -m gcoordinator view script.py, or gc.preview())")
+    where, _, title, lengths, coords_b64, selected = max(shown, key=lambda v: v[1])
+    coords = np.frombuffer(base64.b64decode(coords_b64), dtype="<f4").reshape(-1, 3)
+    starts = np.concatenate([[0], np.cumsum(lengths)]).astype(int)
+    summaries = []
+    for i in selected:
+        if i >= len(lengths):
+            continue
+        c = coords[starts[i]:starts[i + 1]].astype(float)
+        summaries.append({
+            "index": i,
+            "points": len(c),
+            "length": float(np.linalg.norm(np.diff(c, axis=0), axis=1).sum()),
+            "start": [round(float(v), 3) for v in c[0]],
+            "end": [round(float(v), 3) for v in c[-1]],
+            "min": [round(float(v), 3) for v in c.min(axis=0)],
+            "max": [round(float(v), 3) for v in c.max(axis=0)],
+            "closed": bool(np.linalg.norm(c[0] - c[-1]) < 1e-3),
+        })
+    return where, title, len(lengths), summaries
+
+
+def selection_main(args):
+    """python -m gcoordinator selection [--json]: the paths selected in the viewer."""
+    if args not in ([], ["--json"]):
+        print("usage: python -m gcoordinator selection [--json]\n\n"
+              "The paths the person selected in the viewer they used last: the browser viewer or\n"
+              "the VS Code preview (click a path; Shift, Ctrl or Cmd + click to add or remove one;\n"
+              "Esc to clear). Each is given by its index in the\n"
+              "shown list: the paths passed to gc.preview() (flattened), or the GCode's paths.\n"
+              "Showing the print again clears the selection.", file=sys.stderr)
+        return 2
+    try:
+        where, title, total, paths = selection()
+    except (RuntimeError, OSError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    if args == ["--json"]:
+        print(json.dumps({"viewer": where, "title": title, "total": total, "selected": paths}, indent=2))
+        return 0
+    print(f"{title + ' in ' if title else ''}{where}: {len(paths)} of {total} paths selected")
+    for p in paths:
+        fmt = lambda v: "(" + ", ".join(f"{x:g}" for x in v) + ")"
+        z = (f"z {p['min'][2]:g}" if p["min"][2] == p["max"][2]
+             else f"z {p['min'][2]:g}-{p['max'][2]:g}")
+        print(f"  path {p['index']}: {p['points']} points, {p['length']:.1f} mm, {z}, "
+              f"from {fmt(p['start'])} to {fmt(p['end'])}{', closed' if p['closed'] else ''}; "
+              f"x {p['min'][0]:g}-{p['max'][0]:g}, y {p['min'][1]:g}-{p['max'][1]:g}")
+    return 0
 
 
 # ---- python -m gcoordinator view script.py ---------------------------------------------

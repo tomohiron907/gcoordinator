@@ -2,6 +2,7 @@
 
 import base64
 import http.client
+import io
 import json
 import os
 import socket
@@ -42,6 +43,36 @@ class PayloadTest(unittest.TestCase):
         np.testing.assert_allclose(travel, [[5, 5, 3], [5, 5, 3]])
         self.assertEqual((data["nozzleSize"], data["title"]), (0.6, "t.py"))
         json.dumps(data)
+
+    def test_selection_without_a_viewer(self):
+        with self.assertRaisesRegex(RuntimeError, "gcoordinator view"):
+            _viewer.selection(free_port(), vscode_port=0)
+
+    def test_selection_in_the_vs_code_preview(self):
+        """The VS Code extension answers GET /selection with its data: the newer one is used."""
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        data = _viewer.payload([square(), square(0.4)])
+
+        class FakeExtension(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                body = json.dumps({"app": "gcoordinator-vscode", "version": 3, "time": 2e9,
+                                   "paths": [1], "title": "", "path_lengths": data["path_lengths"],
+                                   "coords_b64": data["coords_b64"]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        fake = ThreadingHTTPServer(("127.0.0.1", 0), FakeExtension)
+        threading.Thread(target=fake.serve_forever, daemon=True).start()
+        self.addCleanup(fake.server_close)
+        self.addCleanup(fake.shutdown)
+        where, title, total, paths = _viewer.selection(free_port(), fake.server_port)
+        self.assertEqual((where, total, [p["index"] for p in paths]), ("the VS Code preview", 2, [1]))
+        self.assertEqual(paths[0]["min"][2], 0.4)
 
 
 class ServerTest(unittest.TestCase):
@@ -90,6 +121,53 @@ class ServerTest(unittest.TestCase):
         resp.fp.readline()
         self.assertEqual(resp.fp.readline(), b"data: 1\n")
         conn.close()
+
+    def test_selection(self):
+        self.assertEqual(self.selection(), {"version": 0, "paths": []})
+        self.request("POST", "/preview", json.dumps(_viewer.payload([square(), square(0.4)])).encode())
+        status, _ = self.request("POST", "/selection", json.dumps({"version": 1, "paths": [1, 0, 1]}))
+        self.assertEqual(status, 200)
+        self.assertEqual(self.selection(), {"version": 1, "paths": [0, 1]})
+        # selected in the data shown before: refused
+        self.assertEqual(self.request("POST", "/selection", json.dumps({"version": 0, "paths": [0]}))[0], 409)
+        for bad in (b"[]", b'{"version": 1, "paths": [-1]}', b'{"version": 1, "paths": ["a"]}', b"x"):
+            self.assertEqual(self.request("POST", "/selection", bad)[0], 400, bad)
+        # new data clears it
+        self.request("POST", "/preview", json.dumps(_viewer.payload([square()])).encode())
+        self.assertEqual(self.selection(), {"version": 2, "paths": []})
+        status, _ = self.request("POST", "/selection", json.dumps({"version": 2, "paths": [0]}),
+                                 {"Origin": "http://evil.example"})
+        self.assertEqual(status, 403)
+
+    def selection(self):
+        answer = json.loads(self.request("GET", "/selection")[1])
+        self.assertIsInstance(answer.pop("time"), float)
+        return answer
+
+    def test_selection_summary(self):
+        tall = gc.Path(np.array([0.0, 5.0]), np.array([0.0, 0.0]), np.array([0.2, 1.0]))
+        self.request("POST", "/preview", json.dumps(_viewer.payload([square(), tall], title="t.py")).encode())
+        self.request("POST", "/selection", json.dumps({"version": 1, "paths": [0, 1]}))
+        where, title, total, paths = _viewer.selection(self.port, vscode_port=0)
+        self.assertEqual((where, title, total, [p["index"] for p in paths]),
+                         ("the browser viewer", "t.py", 2, [0, 1]))
+        self.assertEqual((paths[0]["points"], paths[0]["closed"]), (5, True))
+        self.assertAlmostEqual(paths[0]["length"], 40, places=4)
+        self.assertEqual((paths[0]["min"], paths[0]["max"]), ([0, 0, 0.2], [10, 10, 0.2]))
+        self.assertEqual((paths[1]["start"], paths[1]["end"], paths[1]["closed"]),
+                         ([0, 0, 0.2], [5, 0, 1.0], False))
+        from gcoordinator.__main__ import main
+        with mock.patch.dict(os.environ, {"GCOORDINATOR_VIEWER_PORT": str(self.port)}), \
+                mock.patch.object(_viewer, "VSCODE_PORT", 0), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(main(["selection"]), 0)
+            self.assertIn("t.py in the browser viewer: 2 of 2 paths selected", out.getvalue())
+            self.assertIn("path 0: 5 points, 40.0 mm, z 0.2, from (0, 0, 0.2) to (0, 0, 0.2), closed",
+                          out.getvalue())
+            self.assertIn("path 1: 2 points", out.getvalue())
+            out.truncate(0)
+            self.assertEqual(main(["selection", "--json"]), 0)
+            self.assertEqual(json.loads(out.getvalue()[out.getvalue().index("{"):])["total"], 2)
 
     def test_other_sites_are_refused(self):
         self.assertEqual(self.request("GET", "/data", headers={"Host": "evil.example:80"})[0], 403)
