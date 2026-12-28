@@ -10,6 +10,7 @@ from gcoordinator.path import flatten
 
 
 _calls = 0      # how many times preview() was called (python -m gcoordinator view)
+_last = None    # what the last call showed (python -m gcoordinator view)
 
 
 def preview(paths, port: int = 5163) -> None:
@@ -38,11 +39,13 @@ def preview(paths, port: int = 5163) -> None:
     Returns:
         None
     """
-    global _calls
+    global _calls, _last
     _calls += 1
+    _last = paths
     from gcoordinator.gcode import GCode
-    nozzle = 0.4
+    nozzle, gcode = 0.4, None
     if isinstance(paths, GCode):
+        gcode = paths
         nozzle = paths.resolved.values["nozzle_diameter"]
         paths = paths.paths
 
@@ -65,7 +68,7 @@ def preview(paths, port: int = 5163) -> None:
     if mode == 'none':
         return
     if mode in ('auto', 'vscode'):
-        error = _send_to_vscode(_pack_paths(paths), port)
+        error = _send_to_vscode(_pack_paths(paths, gcode), port)
         if error is None:
             return
         if mode == 'vscode':
@@ -77,7 +80,7 @@ def preview(paths, port: int = 5163) -> None:
     from gcoordinator import _viewer
     title = os.path.basename(sys.argv[0]) if sys.argv and sys.argv[0] else ""
     try:
-        url = _viewer.show(_viewer.payload(flatten(paths), nozzle, title))
+        url = _viewer.show(_viewer.payload(flatten(paths), nozzle, title, gcode))
     except (RuntimeError, OSError) as e:
         print(f"[gcoordinator] preview: the browser viewer failed: {e}", file=sys.stderr)
         return
@@ -102,13 +105,15 @@ def _send_to_vscode(data, port):
     return None
 
 
-def _pack_paths(paths) -> bytes:
+def _pack_paths(paths, gcode=None) -> bytes:
     """
     Encodes the coordinate data as MessagePack
     (flat Float32 binary + path_lengths list).
 
     Args:
         paths: A Path or a (nested) list of Paths.
+        gcode: The GCode of these paths: each point's speed and extrusion are added
+            ("speed", "extrusion": Float32 binary like "coords").
 
     Returns:
         bytes: The MessagePack encoded preview data.
@@ -143,12 +148,14 @@ def _pack_paths(paths) -> bytes:
         if travel_coords_list else b''
     )
 
-    return msgpack.packb(
-        {
-            "path_lengths": path_lengths,
-            "coords": all_coords.tobytes(),
-            "travel_path_lengths": travel_path_lengths,
-            "travel_coords": travel_coords,
-        },
-        use_bin_type=True,
-    )
+    data = {
+        "path_lengths": path_lengths,
+        "coords": all_coords.tobytes(),
+        "travel_path_lengths": travel_path_lengths,
+        "travel_coords": travel_coords,
+    }
+    if gcode is not None:
+        from gcoordinator._viewer import point_values
+        for key, values in zip(("speed", "extrusion"), point_values(gcode)):
+            data[key] = np.concatenate(values).astype(np.float32).tobytes()
+    return msgpack.packb(data, use_bin_type=True)

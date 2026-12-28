@@ -51,8 +51,28 @@ def _version():
 
 # ---- the data -------------------------------------------------------------------------
 
-def payload(paths, nozzle=0.4, title=""):
-    """The viewer's data (the VS Code webview's 'update' message) for a list of Paths."""
+def point_values(gcode):
+    """(speed, extrusion) of each point of a GCode's paths, in the order of its paths:
+    print_speed (mm/s; the G-code's F is 60 x this) and filament per mm of path (the
+    G-code's E over the segment's length). Point i gives the segment from point i to i + 1
+    (the last point repeats the value of the segment before it)."""
+    speed, extrusion = [], []
+    for p in gcode.paths:
+        s = gcode.path_settings(p)
+        n = len(p.x)
+        v = [np.broadcast_to(np.asarray(s[k], dtype=float), n).copy()
+             for k in ("print_speed", "layer_height", "extrusion_multiplier")]
+        for a in v:
+            a[-1] = a[-2]                   # the last point starts no segment
+        e = 4 * s["nozzle_diameter"] * v[1] * v[2] / (np.pi * s["filament_diameter"] ** 2)
+        speed.append(v[0])
+        extrusion.append(e)
+    return speed, extrusion
+
+
+def payload(paths, nozzle=0.4, title="", gcode=None):
+    """The viewer's data (the VS Code webview's 'update' message) for a list of Paths.
+    With the GCode of these paths, also each point's speed and extrusion (point_values())."""
     def b64(arrays):
         if not arrays:
             return ""
@@ -66,7 +86,7 @@ def payload(paths, nozzle=0.4, title=""):
         tx, ty, tz = (np.atleast_1d(np.asarray(v, dtype=float)) for v in p.travel_path)
         travel_lengths.append(len(tx))
         travel.append(np.column_stack([tx, ty, tz]).ravel())
-    return {
+    data = {
         "title": title,
         "path_lengths": [len(p.coords) for p in paths],
         "coords_b64": b64([p.coords.ravel() for p in paths]),
@@ -76,6 +96,10 @@ def payload(paths, nozzle=0.4, title=""):
         "pathColor": "#ffffff",
         "travelColor": "#ffffff",
     }
+    if gcode is not None:
+        speed, extrusion = point_values(gcode)
+        data["speed_b64"], data["extrusion_b64"] = b64(speed), b64(extrusion)
+    return data
 
 
 # ---- the server -----------------------------------------------------------------------
@@ -310,7 +334,7 @@ VSCODE_PORT = 5163      # the gcoordinator VS Code extension's preview port (gc.
 
 
 def _shown(base, vscode):
-    """(where, time, title, path_lengths, coords_b64, selected) of a viewer, or None."""
+    """(where, time, title, path_lengths, coords_b64, selected, data) of a viewer, or None."""
     try:
         if vscode:
             sel = _request(base + "/selection", timeout=1.0)
@@ -328,13 +352,14 @@ def _shown(base, vscode):
         return None
     where = "the VS Code preview" if vscode else "the browser viewer"
     return (where, sel.get("time", 0), data.get("title", ""), data["path_lengths"],
-            data["coords_b64"], sel.get("paths", []))
+            data["coords_b64"], sel.get("paths", []), data)
 
 
 def selection(port_number=None, vscode_port=None):
     """The paths selected in the viewer the person used last (the browser viewer or the VS Code
     preview): (where, title, number of paths shown,
-    [a dict per selected path: index, points, length, start, end, min, max, closed]).
+    [a dict per selected path: index, points, length, start, end, min, max, closed, and when the
+    viewer shows a GCode, speed and extrusion: [lowest, highest] (see point_values())]).
     Raises RuntimeError when no viewer shows a print. vscode_port 0: only the browser viewer."""
     vscode_port = VSCODE_PORT if vscode_port is None else vscode_port
     shown = [v for v in (_shown(f"http://127.0.0.1:{port_number or port()}", False),
@@ -342,8 +367,10 @@ def selection(port_number=None, vscode_port=None):
     if not shown:
         raise RuntimeError("no gcoordinator viewer shows a print: show it first "
                            "(python -m gcoordinator view script.py, or gc.preview())")
-    where, _, title, lengths, coords_b64, selected = max(shown, key=lambda v: v[1])
+    where, _, title, lengths, coords_b64, selected, data = max(shown, key=lambda v: v[1])
     coords = np.frombuffer(base64.b64decode(coords_b64), dtype="<f4").reshape(-1, 3)
+    values = {k: np.frombuffer(base64.b64decode(data[k + "_b64"]), dtype="<f4")
+              for k in ("speed", "extrusion") if data.get(k + "_b64")}
     starts = np.concatenate([[0], np.cumsum(lengths)]).astype(int)
     summaries = []
     for i in selected:
@@ -360,6 +387,9 @@ def selection(port_number=None, vscode_port=None):
             "max": [round(float(v), 3) for v in c.max(axis=0)],
             "closed": bool(np.linalg.norm(c[0] - c[-1]) < 1e-3),
         })
+        for k, v in values.items():         # over its segments (the last point starts none)
+            seg = v[starts[i]:starts[i + 1] - 1].astype(float)
+            summaries[-1][k] = [round(float(seg.min()), 5), round(float(seg.max()), 5)]
     return where, title, len(lengths), summaries
 
 
@@ -382,13 +412,16 @@ def selection_main(args):
         print(json.dumps({"viewer": where, "title": title, "total": total, "selected": paths}, indent=2))
         return 0
     print(f"{title + ' in ' if title else ''}{where}: {len(paths)} of {total} paths selected")
+    span = lambda v: f"{v[0]:g}" if v[0] == v[1] else f"{v[0]:g}-{v[1]:g}"
     for p in paths:
         fmt = lambda v: "(" + ", ".join(f"{x:g}" for x in v) + ")"
         z = (f"z {p['min'][2]:g}" if p["min"][2] == p["max"][2]
              else f"z {p['min'][2]:g}-{p['max'][2]:g}")
         print(f"  path {p['index']}: {p['points']} points, {p['length']:.1f} mm, {z}, "
               f"from {fmt(p['start'])} to {fmt(p['end'])}{', closed' if p['closed'] else ''}; "
-              f"x {p['min'][0]:g}-{p['max'][0]:g}, y {p['min'][1]:g}-{p['max'][1]:g}")
+              f"x {p['min'][0]:g}-{p['max'][0]:g}, y {p['min'][1]:g}-{p['max'][1]:g}"
+              + "".join(f"; {k} {span(p[k])} {unit}" for k, unit in
+                        (("speed", "mm/s"), ("extrusion", "mm of filament per mm")) if k in p))
     return 0
 
 
@@ -404,21 +437,31 @@ def main(args):
         return 2
     import importlib
     from gcoordinator._check import run_script
+    from gcoordinator.gcode import GCode
+    from gcoordinator.path import flatten
     preview_module = importlib.import_module("gcoordinator.preview")   # the module, not gc.preview
 
+    # run the script without showing anything, then show its last preview (or its last GCode)
     old = os.environ.get("GCOORDINATOR_PREVIEW")
-    os.environ["GCOORDINATOR_PREVIEW"] = "browser"
-    calls = preview_module._calls
+    os.environ["GCOORDINATOR_PREVIEW"] = "none"
+    calls, preview_module._last = preview_module._calls, None
     try:
         made, error = run_script(args[0], preview_to_file=False)
-        shown = preview_module._calls > calls
-        if not shown and made:
+        shown = preview_module._last if preview_module._calls > calls else None
+        if shown is None and made:
+            shown = made[-1]
+        if shown is not None and not isinstance(shown, GCode):
+            # the GCode made of the same paths gives their speed and extrusion
+            flat = flatten(shown)
+            shown = next((g for g in reversed(made) if len(g.paths) == len(flat)
+                          and all(a is b for a, b in zip(g.paths, flat))), shown)
+        if shown is not None:
+            os.environ["GCOORDINATOR_PREVIEW"] = "browser"
             old_argv, sys.argv = sys.argv, [args[0]]       # the tab's title: the script's name
             try:
-                preview_module.preview(made[-1])
+                preview_module.preview(shown)
             finally:
                 sys.argv = old_argv
-            shown = True
     finally:
         if old is None:
             os.environ.pop("GCOORDINATOR_PREVIEW", None)
@@ -426,7 +469,7 @@ def main(args):
             os.environ["GCOORDINATOR_PREVIEW"] = old
     if error:
         print(error.rstrip(), file=sys.stderr)
-    if not shown:
+    if shown is None:
         print("the script called no gc.preview() and made no gc.GCode: nothing to show", file=sys.stderr)
         return 1
     return 1 if error else 0

@@ -119,10 +119,14 @@ layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
   running the script again updates the tab; the URL is printed to stderr). `check` never opens it.
   The environment variable GCOORDINATOR_PREVIEW=browser|vscode|none chooses the destination.
   `python -m gcoordinator view script.py` shows a script (its preview, or else its last GCode).
+  The paths are white; the viewer's "Color" menu colors them by speed (print_speed, mm/s: the G-code's
+  F / 60) or extrusion (mm of filament per mm of path: E over the move's length), known when a GCode
+  is shown: `gc.preview(gcode)`, or `view` when the script makes a GCode of the paths it previews.
 - `python -m gcoordinator selection [--json]`: the paths the person selected in the viewer they used
   last, the browser tab or the VS Code preview (click a path; Shift, Ctrl or Cmd + click adds or removes
   one; Esc clears). Each is given by its index in the shown list (the paths passed to gc.preview(),
-  flattened, or the GCode's paths), its points, length, start, end and extent. Showing the print again
+  flattened, or the GCode's paths), its points, length, start, end and extent, and its speed and
+  extrusion (lowest-highest) when a GCode is shown. Showing the print again
   clears the selection. Not in the G-coordinator desktop app.
 - `gc.guide()`: print this page.
 

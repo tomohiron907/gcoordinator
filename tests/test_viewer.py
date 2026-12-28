@@ -44,6 +44,25 @@ class PayloadTest(unittest.TestCase):
         self.assertEqual((data["nozzleSize"], data["title"]), (0.6, "t.py"))
         json.dumps(data)
 
+    def test_speed_and_extrusion_from_a_gcode(self):
+        fast = square(0.2)
+        fast.print_speed = [10, 20, 30, 40, 50]
+        fast.extrusion_multiplier = 2.0
+        gcode = gc.GCode([square(0.2), fast], machine="Bambu Lab A1 mini 0.4 nozzle")
+        data = _viewer.payload(gcode.paths, gcode=gcode)
+        speed = np.frombuffer(base64.b64decode(data["speed_b64"]), dtype="<f4")
+        extrusion = np.frombuffer(base64.b64decode(data["extrusion_b64"]), dtype="<f4")
+        self.assertEqual(len(speed), 10)
+        default = gcode.resolved.values["print_speed"]
+        # the last point repeats the value of the segment before it
+        np.testing.assert_allclose(speed, [default] * 5 + [10, 20, 30, 40, 40])
+        # E per mm of path, as in the G-code
+        e = gcode._extrusion(fast, gcode.path_settings(fast)) / 10
+        np.testing.assert_allclose(extrusion[5:9], e, rtol=1e-5)
+        self.assertAlmostEqual(extrusion[5] / extrusion[0], 2.0 / gcode.resolved.values["extrusion_multiplier"],
+                               places=5)
+        self.assertNotIn("speed_b64", _viewer.payload([square()]))       # plain paths: unknown
+
     def test_selection_without_a_viewer(self):
         with self.assertRaisesRegex(RuntimeError, "gcoordinator view"):
             _viewer.selection(free_port(), vscode_port=0)
@@ -156,6 +175,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((paths[0]["min"], paths[0]["max"]), ([0, 0, 0.2], [10, 10, 0.2]))
         self.assertEqual((paths[1]["start"], paths[1]["end"], paths[1]["closed"]),
                          ([0, 0, 0.2], [5, 0, 1.0], False))
+        self.assertNotIn("speed", paths[0])                  # plain paths: unknown
         from gcoordinator.__main__ import main
         with mock.patch.dict(os.environ, {"GCOORDINATOR_VIEWER_PORT": str(self.port)}), \
                 mock.patch.object(_viewer, "VSCODE_PORT", 0), \
@@ -239,6 +259,25 @@ class PreviewTest(MachineTestBase):
                 self.assertEqual(main(["view", script]), 0)
         data = json.loads(urlopen(f"http://127.0.0.1:{self.port}/data"))
         self.assertEqual((data["path_lengths"], data["title"]), ([50, 50, 50], "wall.py"))
+        self.assertIn("speed_b64", data)                     # the GCode's values
+
+    def test_view_command_uses_the_gcode_of_the_previewed_paths(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            script = os.path.join(tmp, "wall.py")
+            with open(script, "w") as f:
+                f.write("import numpy as np\nimport gcoordinator as gc\n"
+                        "t = np.linspace(0, 2 * np.pi, 50)\n"
+                        "paths = [gc.Path(10 * np.cos(t), 10 * np.sin(t), np.full_like(t, 0.2 * (k + 1)),"
+                        " print_speed=20 + 10 * k) for k in range(3)]\n"
+                        "gc.preview(paths)\n"
+                        "gcode = gc.GCode(paths, machine='Bambu Lab A1 mini 0.4 nozzle')\n")
+            with mock.patch("webbrowser.open"), mock.patch("sys.stderr"):
+                from gcoordinator.__main__ import main
+                self.assertEqual(main(["view", script]), 0)
+        data = json.loads(urlopen(f"http://127.0.0.1:{self.port}/data"))
+        speed = np.frombuffer(base64.b64decode(data["speed_b64"]), dtype="<f4")
+        self.assertEqual(sorted(set(speed.tolist())), [20, 30, 40])
 
 
 def urlopen(url):

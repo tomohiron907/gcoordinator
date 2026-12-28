@@ -12,6 +12,13 @@ Unreleased
   print again clears the selection. In the browser viewer and in the VS Code preview (with the
   gcoordinator extension's next release); the command reads the one used last. Not in the
   desktop app.
+- Coloring the 3D preview by speed or extrusion: the paths are white as before, and the viewer's
+  "Color" menu colors each move by its speed (``print_speed``, mm/s: the G-code's F / 60) or its
+  extrusion (mm of filament per mm of path: E over the move's length), from blue (lowest) to red
+  (highest), with a legend. The values are known when a GCode is shown: ``gc.preview(gcode)``,
+  or ``python -m gcoordinator view script.py``, which now shows the GCode the script makes of the
+  paths it previews. ``python -m gcoordinator selection`` gives each selected path's speed and
+  extrusion too.
 
 gcoordinator ver1.0.2 (2026-12-21)
 ----------------------------------
