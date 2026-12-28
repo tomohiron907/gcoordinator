@@ -96,6 +96,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.10", "3.14"]
     steps:
@@ -113,6 +114,15 @@ jobs:
         run: |
           uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
           uv pip install --python "$RUNNER_TEMP/venv" dist/*.whl
+      # One clone instead of a download per file, which fails a run when GitHub is busy (HTTP 503).
+      - name: Get the OrcaSlicer profiles
+        run: |
+          tag=$("$RUNNER_TEMP/venv/bin/python" -c 'from gcoordinator.machines import orca; print(orca.orca_tag())')
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch "$tag" \
+            https://github.com/SoftFever/OrcaSlicer "$RUNNER_TEMP/orca"
+          git -C "$RUNNER_TEMP/orca" sparse-checkout set --no-cone '/resources/profiles/**/*.json'
+          echo "GCOORDINATOR_ORCA_PROFILES=$RUNNER_TEMP/orca/resources/profiles" >> "$GITHUB_ENV"
+          echo "GCOORDINATOR_TEST_ORCA_PROFILES=$RUNNER_TEMP/orca/resources/profiles" >> "$GITHUB_ENV"
       # From tests/, so that "import gcoordinator" is the installed wheel and not the source tree.
       - name: Test the wheel
         working-directory: tests
