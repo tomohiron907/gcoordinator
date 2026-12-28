@@ -24,4 +24,4 @@ dependencies = ["numpy>=1.26", "contourpy>=1.1.0", "msgpack>=1.0.0"]
 "Documentation" = "https://gcoordinator.readthedocs.io/en/latest/index.html"
 
 [tool.hatch.build.targets.sdist]
-exclude = ["docs", "tools", ".readthedocs.yaml"]
+exclude = [".github", "docs", "tools", ".readthedocs.yaml"]
