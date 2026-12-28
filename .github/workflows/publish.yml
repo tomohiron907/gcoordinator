@@ -1,0 +1,148 @@
+# Publishes a release to PyPI when a version tag is pushed:
+#
+#   git tag -a v1.2.3 -m "v1.2.3" && git push origin v1.2.3
+#
+# The tag must match the version in pyproject.toml and be on main. The packages are built once and
+# tested, then the run waits for an approval (the "pypi" environment's required reviewer) before
+# it uploads them. There is no PyPI token: PyPI trusts this file (Trusted Publishing), so its name
+# and the environment's name must stay as registered on PyPI.
+#
+# A pull request that changes this file runs the build and the tests, and publishes nothing.
+name: Publish to PyPI
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+  pull_request:
+    paths: [".github/workflows/publish.yml"]
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to read the environment's protection rules
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The tag matches the version in pyproject.toml
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but pyproject.toml has version $version."
+            exit 1
+          fi
+
+      - name: The tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tagged commit is not on main."
+            exit 1
+          fi
+
+      # GitHub creates a missing environment without any protection, which would publish unasked.
+      - name: The pypi environment requires an approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/pypi" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length') || reviewers=0
+          if ! [ "$reviewers" -gt 0 ]; then
+            echo "::error::Add a required reviewer to the pypi environment (Settings > Environments) first."
+            exit 1
+          fi
+
+  build:
+    name: Build
+    needs: check
+    # On a pull request the check is skipped; build anyway.
+    if: ${{ !cancelled() && (needs.check.result == 'success' || github.event_name == 'pull_request') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv build --out-dir dist
+      - run: uvx twine check --strict dist/*.whl dist/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  test:
+    name: Test (Python ${{ matrix.python }})
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Install the built wheel
+        run: |
+          uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv" dist/*.whl
+      # One clone instead of a download per file, which fails a run when GitHub is busy (HTTP 503).
+      - name: Get the OrcaSlicer profiles
+        run: |
+          tag=$("$RUNNER_TEMP/venv/bin/python" -c 'from gcoordinator.machines import orca; print(orca.orca_tag())')
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch "$tag" \
+            https://github.com/SoftFever/OrcaSlicer "$RUNNER_TEMP/orca"
+          git -C "$RUNNER_TEMP/orca" sparse-checkout set --no-cone '/resources/profiles/**/*.json'
+          echo "GCOORDINATOR_ORCA_PROFILES=$RUNNER_TEMP/orca/resources/profiles" >> "$GITHUB_ENV"
+          echo "GCOORDINATOR_TEST_ORCA_PROFILES=$RUNNER_TEMP/orca/resources/profiles" >> "$GITHUB_ENV"
+      # From tests/, so that "import gcoordinator" is the installed wheel and not the source tree.
+      - name: Test the wheel
+        working-directory: tests
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -c 'import gcoordinator; assert "site-packages" in gcoordinator.__file__, gcoordinator.__file__'
+          "$RUNNER_TEMP/venv/bin/python" -m unittest
+
+  publish:
+    name: Publish
+    needs: [check, build, test]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/gcoordinator/
+    permissions:
+      id-token: write # Trusted Publishing; only this job has it
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
