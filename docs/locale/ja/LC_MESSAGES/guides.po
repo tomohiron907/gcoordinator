@@ -60,8 +60,8 @@ msgid "compare the size with the one asked for, read every warning, and look at 
 msgstr "大きさを頼まれた寸法と比べ，警告をすべて読み，画像を見る"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:35
-msgid "show it to the person: ``python -m gcoordinator view script.py`` opens it in 3D in their browser (or updates the open tab), where they can turn it and go through it layer by layer;"
-msgstr "人に見せる：\\ ``python -m gcoordinator view script.py``\\ で，その人のブラウザに3Dで表示します（開いているタブがあれば更新します）．回して見たり，層ごとにたどったりできます"
+msgid "show it to the person: ``python -m gcoordinator view script.py`` opens it in 3D in their browser (or updates the open tab), where they can turn it and go through it layer by layer, and click the paths they mean; ``python -m gcoordinator selection`` tells the agent which paths they clicked (each by its index in the shown list);"
+msgstr "人に見せる：\\ ``python -m gcoordinator view script.py``\\ で，その人のブラウザに3Dで表示します（開いているタブがあれば更新します）．回して見たり，層ごとにたどったり，指したいパスをクリックしたりできます．クリックしたパスは\\ ``python -m gcoordinator selection``\\ でエージェントに伝わります（表示しているリストでの番号で）"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/guides/coding_agents.rst:37
 msgid "fix the script and repeat; write the G-code only when it is right."

@@ -23,6 +23,18 @@ msgstr ""
 msgid "Release Notes"
 msgstr "リリースノート"
 
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:4
+msgid "gcoordinator ver1.1.0 (2026-12-28)"
+msgstr "gcoordinator ver1.1.0（2026-12-28）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
+msgid "Selecting paths in the 3D preview: click a path to select it (Shift, Ctrl or Cmd + click adds or removes one; Esc or a click beside the paths clears the selection). The selected paths are orange, and ``python -m gcoordinator selection`` prints them (``--json`` for JSON): each path's index in the shown list, points, length, start, end and extent. A person can point at paths instead of describing them (\"the third line from the right in layer 5\"). Showing the print again clears the selection. In the browser viewer and in the VS Code preview (with the gcoordinator extension's next release); the command reads the one used last. Not in the desktop app."
+msgstr "3Dプレビューでパスを選択できるようにしました：パスをクリックすると選択されます（Shift，Ctrl，Cmd + クリックで追加・取り消し，Escかパスのない所をクリックで解除）．選択したパスはオレンジになり，\\ ``python -m gcoordinator selection``\\ で一覧できます（\\ ``--json``\\ でJSON）：表示しているリストでの番号，点の数，長さ，始点，終点，範囲です．パスを言葉で説明する（「5層目の右から3本目」）代わりに，指して伝えられます．表示し直すと選択は消えます．ブラウザのビューアと，VS Codeのプレビュー（gcoordinator拡張機能の次のリリースから）で使え，コマンドは最後に操作された方を読みます．デスクトップアプリでは使えません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:15
+msgid "Coloring the 3D preview by speed or extrusion: the paths are white as before, and the viewer's \"Color\" menu colors each move by its speed (``print_speed``, mm/s: the G-code's F / 60) or its extrusion (mm of filament per mm of path: E over the move's length), from blue (lowest) to red (highest), with a legend. The values are known when a GCode is shown: ``gc.preview(gcode)``, or ``python -m gcoordinator view script.py``, which now shows the GCode the script makes of the paths it previews. ``python -m gcoordinator selection`` gives each selected path's speed and extrusion too."
+msgstr "3Dプレビューを速度や吐出量で色分けできるようにしました：パスはこれまでどおり白で，ビューアの「Color」メニューで，各移動をその速度（\\ ``print_speed``\\ ，mm/s：G-codeのFの1/60）か吐出量（パス1 mmあたりのフィラメントのmm：Eをその移動の長さで割った値）で，青（最小）から赤（最大）まで凡例つきで色分けします．値が分かるのはGCodeを表示したときです：\\ ``gc.preview(gcode)``\\ か，\\ ``python -m gcoordinator view script.py``\\ （スクリプトがプレビューしたパスからGCodeを作っていれば，そのGCodeを表示するようになりました）．\\ ``python -m gcoordinator selection``\\ も，選んだパスの速度と吐出量を出します．"
+
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:5
 msgid "gcoordinator ver1.0.2 (2026-12-21)"
 msgstr "gcoordinator ver1.0.2（2026-12-21）"

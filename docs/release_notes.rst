@@ -1,8 +1,8 @@
 Release Notes
 =============
 
-Unreleased
-----------
+gcoordinator ver1.1.0 (2026-12-28)
+----------------------------------
 
 - Selecting paths in the 3D preview: click a path to select it (Shift, Ctrl or Cmd + click
   adds or removes one; Esc or a click beside the paths clears the selection). The selected paths
