@@ -1,6 +1,15 @@
 Release Notes
 =============
 
+Unreleased
+----------
+
+- ``gc.preview()`` shows the paths in the browser by default, also when the gcoordinator VS Code
+  extension runs (they went to the extension before). To show them in VS Code, set the environment
+  variable ``GCOORDINATOR_PREVIEW=vscode``, or ``auto`` for the old behavior: the extension when it
+  runs, else the browser. The extension's "Start Preview" needs its next release, which sets this
+  itself. Nothing changes in the G-coordinator app.
+
 gcoordinator ver1.1.0 (2026-12-28)
 ----------------------------------
 

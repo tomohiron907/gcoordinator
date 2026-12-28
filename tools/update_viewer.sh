@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the browser viewer (gc.preview() without VS Code) from the gcoordinator VS Code
+# Copy the browser viewer (gc.preview()'s default) from the gcoordinator VS Code
 # extension, which holds its source: the viewer is the extension's webview.
 #
 #   tools/update_viewer.sh [path/to/gcoordinator-extension]

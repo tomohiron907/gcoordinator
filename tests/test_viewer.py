@@ -1,7 +1,8 @@
-"""The browser viewer: gc.preview() without VS Code (gcoordinator/_viewer.py)."""
+"""The browser viewer: gc.preview()'s default (gcoordinator/_viewer.py)."""
 
 import base64
 import http.client
+import importlib
 import io
 import json
 import os
@@ -241,8 +242,27 @@ class PreviewTest(MachineTestBase):
             gc.preview([square()])
             show.assert_not_called()
         with mock.patch.dict(os.environ, {"GCOORDINATOR_PREVIEW": "chrome"}):
-            with self.assertRaisesRegex(ValueError, "'browser', 'vscode' or 'none'"):
+            with self.assertRaisesRegex(ValueError, "'browser' .*'vscode'.*'auto'.*'none'"):
                 gc.preview([square()])
+
+    def test_the_vs_code_extension_only_when_asked(self):
+        """Unset: the browser, also when the extension runs. vscode, auto: the extension."""
+        preview_module = importlib.import_module("gcoordinator.preview")
+        for mode, running, to_vscode, to_browser in ((None, True, False, True),
+                                                     ("vscode", True, True, False),
+                                                     ("vscode", False, True, False),
+                                                     ("auto", True, True, False),
+                                                     ("auto", False, True, True)):
+            with self.subTest(mode=mode, running=running), mock.patch.dict(os.environ), \
+                    mock.patch.object(preview_module, "_send_to_vscode",
+                                      return_value=None if running else "refused") as vscode, \
+                    mock.patch.object(_viewer, "show", return_value="url") as browser, \
+                    mock.patch("sys.stderr"):
+                os.environ.pop("GCOORDINATOR_PREVIEW")
+                if mode:
+                    os.environ["GCOORDINATOR_PREVIEW"] = mode
+                gc.preview([square()])
+                self.assertEqual((vscode.called, browser.called), (to_vscode, to_browser))
 
     def test_view_command_shows_the_last_gcode(self):
         import tempfile

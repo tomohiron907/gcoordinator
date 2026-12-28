@@ -24,6 +24,14 @@ msgid "Release Notes"
 msgstr "リリースノート"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:4
+msgid "Unreleased"
+msgstr "未リリース"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:7
+msgid "``gc.preview()`` shows the paths in the browser by default, also when the gcoordinator VS Code extension runs (they went to the extension before). To show them in VS Code, set the environment variable ``GCOORDINATOR_PREVIEW=vscode``, or ``auto`` for the old behavior: the extension when it runs, else the browser. The extension's \"Start Preview\" needs its next release, which sets this itself. Nothing changes in the G-coordinator app."
+msgstr "``gc.preview()``\\ は，VS Code拡張機能のgcoordinatorが動いていても，既定でブラウザに表示するようになりました（これまでは拡張機能に表示していました）．VS Codeに表示するには，環境変数\\ ``GCOORDINATOR_PREVIEW=vscode``\\ を設定します．\\ ``auto``\\ にするとこれまでの動作（拡張機能が動いていれば拡張機能，なければブラウザ）になります．拡張機能の「Start Preview」には，これを自動で設定する次のリリースが必要です．G-coordinatorアプリでの動作は変わりません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/release_notes.rst:13
 msgid "gcoordinator ver1.1.0 (2026-12-28)"
 msgstr "gcoordinator ver1.1.0（2026-12-28）"
 

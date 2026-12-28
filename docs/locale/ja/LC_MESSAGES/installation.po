@@ -40,8 +40,8 @@ msgid "The printer profiles are downloaded from OrcaSlicer the first time a prin
 msgstr "プリンタのプロファイルは，そのプリンタを初めて使うときにOrcaSlicerからダウンロードされ，キャッシュされます（すべてのプリンタとフィラメントの索引はパッケージに同梱されています）．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:26
-msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)``: it shows them in your browser, or in the G-coordinator app or the gcoordinator VS Code extension when one is open. ``gc.save_image()`` draws them into image files."
-msgstr "書きながら経路を3Dで見るには，\\ ``gc.preview(paths)``\\ を呼びます．ブラウザに表示されます（G-coordinatorアプリかVS Code拡張機能のgcoordinatorが開いていれば，そちらに表示されます）．\\ ``gc.save_image()``\\ は画像ファイルに描きます．"
+msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)``: it shows them in your browser, or in the G-coordinator app when the script runs there. To show them in the gcoordinator VS Code extension, set the environment variable ``GCOORDINATOR_PREVIEW=vscode``. ``gc.save_image()`` draws them into image files."
+msgstr "書きながら経路を3Dで見るには，\\ ``gc.preview(paths)``\\ を呼びます．ブラウザに表示されます（G-coordinatorアプリで実行したときは，アプリに表示されます）．VS Code拡張機能のgcoordinatorに表示するには，環境変数\\ ``GCOORDINATOR_PREVIEW=vscode``\\ を設定します．\\ ``gc.save_image()``\\ は画像ファイルに描きます．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
 msgid "G-coordinator (desktop app)"

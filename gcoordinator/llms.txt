@@ -33,7 +33,7 @@ for layer in range(40):
     paths += [outer, hole]
     paths.append(gc.Infill.gyroid([outer, hole], spacing=5))   # hole stays empty
 
-gc.preview(paths)              # optional: shows them in 3D (app, VSCode extension or a browser tab)
+gc.preview(paths)              # optional: shows them in 3D (a browser tab, or the desktop app)
 gc.GCode(paths, machine="Bambu Lab A1 mini 0.4 nozzle").save("out.gcode")
 ```
 
@@ -114,10 +114,11 @@ layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
 
 - `gc.sort_paths(paths, allow_reverse=False) -> list`: nearest-neighbor order, starting with the first Path;
   `allow_reverse=True` also prints a Path backwards when its end is closer (Infill results are sorted so).
-- `gc.preview(paths)` (paths, or a GCode): show them in 3D for a person: in the G-coordinator app, in
-  the gcoordinator VSCode extension when it runs, else in a browser tab (a local viewer on 127.0.0.1;
-  running the script again updates the tab; the URL is printed to stderr). `check` never opens it.
-  The environment variable GCOORDINATOR_PREVIEW=browser|vscode|none chooses the destination.
+- `gc.preview(paths)` (paths, or a GCode): show them in 3D for a person: in a browser tab (a
+  local viewer on 127.0.0.1; running the script again updates the tab; the URL is printed to stderr),
+  or in the G-coordinator app when it runs the script. `check` never opens it.
+  The environment variable GCOORDINATOR_PREVIEW=browser|vscode|auto|none chooses the destination
+  (auto: the gcoordinator VSCode extension when it runs, else the browser).
   `python -m gcoordinator view script.py` shows a script (its preview, or else its last GCode).
   The paths are white; the viewer's "Color" menu colors them by speed (print_speed, mm/s: the G-code's
   F / 60) or extrusion (mm of filament per mm of path: E over the move's length), known when a GCode

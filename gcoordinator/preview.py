@@ -15,25 +15,26 @@ _last = None    # what the last call showed (python -m gcoordinator view)
 
 def preview(paths, port: int = 5163) -> None:
     """
-    Show paths in 3D: the G-coordinator app, the gcoordinator VS Code extension,
-    or the browser.
+    Show paths in 3D: in the browser, the G-coordinator app, or the gcoordinator
+    VS Code extension.
 
     The destination is chosen automatically:
 
     * When GCOORDINATOR_EXPORT_FILE / GCOORDINATOR_PICKLE_FILE are set, the
       preview data and a pickle of paths are written to those files. The
       G-coordinator desktop app sets both.
-    * Otherwise the data goes to the gcoordinator VS Code extension, when it runs.
     * Otherwise it is shown in the browser: a local viewer (127.0.0.1) opens a tab,
       and later calls update that tab. The URL is printed to standard error.
 
-    The environment variable GCOORDINATOR_PREVIEW chooses the destination instead:
-    "browser", "vscode" or "none" (no preview). python -m gcoordinator view script.py
-    runs a script with the browser viewer.
+    The environment variable GCOORDINATOR_PREVIEW chooses the destination instead of
+    the browser: "vscode" (the gcoordinator VS Code extension), "auto" (the extension
+    when it runs, else the browser) or "none" (no preview). python -m gcoordinator
+    view script.py always shows a script in the browser.
 
     Args:
         paths: A Path, a (nested) list of Paths, or a GCode (its paths).
-        port: The port number the VS Code extension is listening on (default: 5163).
+        port: The port number the VS Code extension is listening on (default: 5163);
+              used when GCOORDINATOR_PREVIEW is "vscode" or "auto".
               The browser viewer uses 5164 (GCOORDINATOR_VIEWER_PORT to change it).
 
     Returns:
@@ -61,10 +62,10 @@ def preview(paths, port: int = 5163) -> None:
     if export_path or pickle_path:
         return
 
-    mode = os.environ.get('GCOORDINATOR_PREVIEW', 'auto').strip().lower()
+    mode = os.environ.get('GCOORDINATOR_PREVIEW', 'browser').strip().lower()
     if mode not in ('auto', 'browser', 'vscode', 'none'):
-        raise ValueError(f"GCOORDINATOR_PREVIEW is {mode!r}: use 'browser', 'vscode' or 'none' "
-                         "(or leave it unset: the VS Code extension when it runs, else the browser)")
+        raise ValueError(f"GCOORDINATOR_PREVIEW is {mode!r}: use 'browser' (the default), 'vscode', "
+                         "'auto' (the VS Code extension when it runs, else the browser) or 'none'")
     if mode == 'none':
         return
     if mode in ('auto', 'vscode'):
