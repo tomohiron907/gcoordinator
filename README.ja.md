@@ -4,7 +4,7 @@
 
 **ノズルの通り道を書く．スライサーには描けない形を印刷する．**
 
-![編み目や波打つ壁を持つ，印刷した5つの器](https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/hero.jpg)
+![編み目や波打つ壁を持つ，印刷した5つの器](.github/images/hero.jpg)
 
 実際に印刷したものの写真を並べました．3Dモデルは作っていませんし，スライサーも通していません．書いたのは，ノズルがどこを通るかを決めるPythonのスクリプトだけです．円に波を足し，次の層ではその波を少しずらす．交差した線が，そのまま編み目になります．
 
@@ -14,8 +14,8 @@ gcoordinatorは，その座標をお使いのプリンタ用のG-codeに変換�
 
 <table>
 <tr>
-<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-printing.gif" alt="花瓶の編み目の壁をノズルが1層ずつ積み上げていく様子"></td>
-<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/woven-cup-photo.jpg" alt="同じ編み方で印刷した，凹凸のあるカップの写真"></td>
+<td width="50%"><img src=".github/images/vase-printing.gif" alt="花瓶の編み目の壁をノズルが1層ずつ積み上げていく様子"></td>
+<td width="50%"><img src=".github/images/woven-cup-photo.jpg" alt="同じ編み方で印刷した，凹凸のあるカップの写真"></td>
 </tr>
 <tr>
 <td align="center">下のスクリプトが描く線（レンダリング）</td>
@@ -52,9 +52,9 @@ gcode.save("vase.gcode")                                # 印刷する
 
 <table>
 <tr>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-twist.jpg" alt="3つの山がねじれながら上がる花瓶"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-belly.jpg" alt="胴が丸くふくらんだ花瓶"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-flower.jpg" alt="上に向かって5枚の花びらのように開く花瓶"></td>
+<td width="33%"><img src=".github/images/vase-twist.jpg" alt="3つの山がねじれながら上がる花瓶"></td>
+<td width="33%"><img src=".github/images/vase-belly.jpg" alt="胴が丸くふくらんだ花瓶"></td>
+<td width="33%"><img src=".github/images/vase-flower.jpg" alt="上に向かって5枚の花びらのように開く花瓶"></td>
 </tr>
 <tr>
 <td align="center">ねじる<br><code>6 * np.sin(3 * a + k / 20)</code></td>
@@ -69,9 +69,9 @@ gcode.save("vase.gcode")                                # 印刷する
 
 <table>
 <tr>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/lamp.jpg" alt="細かい筋の入った丸いシェードの，灯ったペンダントライト"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/light-cup.jpg" alt="ゆらめく筋から光が透けるカップ"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/ripples.jpg" alt="薄いひだで波紋を描いた四角いパネル"></td>
+<td width="33%"><img src=".github/images/lamp.jpg" alt="細かい筋の入った丸いシェードの，灯ったペンダントライト"></td>
+<td width="33%"><img src=".github/images/light-cup.jpg" alt="ゆらめく筋から光が透けるカップ"></td>
+<td width="33%"><img src=".github/images/ripples.jpg" alt="薄いひだで波紋を描いた四角いパネル"></td>
 </tr>
 <tr>
 <td align="center"><b>ランプ</b><br>100本の細い筋が，回りながら上がる球<br><a href="https://github.com/tomohiron907/G-coordinator/blob/main/examples/lamp_shade.py">スクリプト</a></td>
@@ -79,9 +79,9 @@ gcode.save("vase.gcode")                                # 印刷する
 <td align="center"><b>水面</b><br>立てて印刷した波紋<br><a href="https://github.com/tomohiron907/G-coordinator/blob/main/examples/ripples_wall.py">スクリプト</a></td>
 </tr>
 <tr>
-<td><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/envelope.jpg" alt="まっすぐな糸の重なりが曲面に見える，糸かけのような造形"></td>
-<td><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/lissajous.jpg" alt="黒いリサージュ曲線を5行5列に並べた白いパネル"></td>
-<td><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/gyroid.jpg" alt="ジャイロイドの曲面がむき出しになったトレイ"></td>
+<td><img src=".github/images/envelope.jpg" alt="まっすぐな糸の重なりが曲面に見える，糸かけのような造形"></td>
+<td><img src=".github/images/lissajous.jpg" alt="黒いリサージュ曲線を5行5列に並べた白いパネル"></td>
+<td><img src=".github/images/gyroid.jpg" alt="ジャイロイドの曲面がむき出しになったトレイ"></td>
 </tr>
 <tr>
 <td align="center"><b>糸かけ</b><br>糸はすべて直線．曲線に見えるのはその縁<br><a href="https://github.com/tomohiron907/G-coordinator/blob/main/examples/envelope_line.py">スクリプト</a></td>
@@ -110,7 +110,7 @@ uv run vase.py
 
 ブラウザにプレビューが開きます．スクリプトを実行し直すと，同じタブが新しい形に変わります．
 
-![ブラウザのビューアに表示した花瓶](https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/viewer.jpg)
+![ブラウザのビューアに表示した花瓶](.github/images/viewer.jpg)
 
 ## スクリプトからプリンタまで
 
