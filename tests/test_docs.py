@@ -19,7 +19,7 @@ import warnings
 import gcoordinator as gc
 from gcoordinator import __main__ as cli
 
-from test_machines import MachineTestBase
+from test_machines import A1_MINI, MachineTestBase
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
@@ -79,9 +79,14 @@ class DocExamplesTest(MachineTestBase):
                     self.assertEqual(ns["gcode"].report()["warnings"], [])
 
     def test_readme(self):
-        self.run_document("README.md")
-        for name in ("cylinder.gcode", "cylinder.gcode.3mf"):
-            self.assertTrue(os.path.exists(name), name)
+        self.write_machine_json("Bambu Lab A1 mini 0.8 nozzle", {"inherits": A1_MINI, "nozzle_diameter": 0.8})
+        for rel in ("README.md", "README.ja.md"):
+            with self.subTest(rel):
+                ns = self.run_document(rel)
+                self.assertEqual(ns["gcode"].report()["warnings"], [])
+                for name in ("vase.gcode", "vase.gcode.3mf"):
+                    self.assertTrue(os.path.exists(name), name)
+                    os.remove(name)
 
 
 class GuideTest(unittest.TestCase):
