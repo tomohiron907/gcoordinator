@@ -12,16 +12,16 @@ shifted a little on the next layer. The crossing lines do the weaving.
 
 gcoordinator turns those coordinates into G-code for your printer.
 
-## One vase, twenty lines
+## One cup, twenty lines
 
 <table>
 <tr>
-<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-printing.gif" alt="The nozzle laying down the woven wall of the vase, layer by layer"></td>
-<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/woven-cup-photo.jpg" alt="Photograph of a printed cup with the same kind of woven, bumpy wall"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/cup-printing.gif" alt="The nozzle laying down the woven, bumpy wall of the cup, layer by layer"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/woven-cup-photo.jpg" alt="The printed cup, white on black"></td>
 </tr>
 <tr>
-<td align="center">The script below, line by line (render)</td>
-<td align="center">The same technique, printed (photo)</td>
+<td align="center">The script below, line by line</td>
+<td align="center">A printed cup</td>
 </tr>
 </table>
 
@@ -29,39 +29,41 @@ gcoordinator turns those coordinates into G-code for your printer.
 import numpy as np
 import gcoordinator as gc
 
-a = np.linspace(0, 2 * np.pi, 800)                      # once around
+a = np.linspace(0, 2 * np.pi, 1200)                         # once around
 paths = []
-for k in range(170):                                    # layer by layer
-    bumps = 6 * np.sin(k / 15) * np.sin(3 * a)          # three slow waves: the shape
-    weave = 2 * np.sin(44 * a + np.pi * k)              # 44 fast ones, flipped every layer: the weave
-    r = 45 + bumps + weave
-    wall = gc.Path(r * np.cos(a), r * np.sin(a), np.full(800, 0.6 * (k + 1)))
+for k in range(88):                                         # layer by layer
+    r = 27 + 9 * np.sin(np.pi / 2 * min(k / 20, 1))         # a round foot that opens into the wall
+    if k >= 8:
+        bumps = 4 * np.sin((k - 8) / 5) * np.sin(6 * a)     # slow waves, up and around: the shape
+        weave = np.sin(72 * a + np.pi * k)                  # fast ones, flipped every layer: the weave
+        r = r + bumps + weave
+    wall = gc.Path(r * np.cos(a), r * np.sin(a), np.full(1200, k + 1.0))
     paths.append(wall)
     if k < 2:
         paths.append(gc.Infill.line(wall, spacing=0.8, angle=k * np.pi / 2))      # the floor
 
 gcode = gc.GCode(paths, {"machine": "Bambu Lab A1 mini 0.8 nozzle",
-                         "layer_height": 0.6, "print_speed": 30})
-gc.preview(gcode)                                       # turn it around in your browser
-gcode.save("vase.gcode")                                # and print it
+                         "layer_height": 1.0, "print_speed": 20})
+gc.preview(gcode)                                           # turn it around in your browser
+gcode.save("cup.gcode")                                     # and print it
 ```
 
-That is the whole program. The vase is 10 cm tall and takes about 53 minutes and 57 g of PLA.
+That is the whole program. The cup is 9 cm tall and takes about 32 minutes and 37 g of PLA.
 
 ### Now change one line
 
-Replace `bumps`, run it again, and you have another vase.
+Replace `bumps`, run it again, and you have another cup.
 
 <table>
 <tr>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-twist.jpg" alt="The vase with three lobes that twist as they rise"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-belly.jpg" alt="The vase with a round belly"></td>
-<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/vase-flower.jpg" alt="The vase opening into five petals"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/cup-twist.jpg" alt="The cup with five lobes that twist as they rise"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/cup-belly.jpg" alt="The cup with a round belly"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/cup-flower.jpg" alt="The cup opening into six petals"></td>
 </tr>
 <tr>
-<td align="center">Twist it<br><code>6 * np.sin(3 * a + k / 20)</code></td>
-<td align="center">Give it a belly<br><code>16 * np.sin(k / 54)</code></td>
-<td align="center">Let it bloom<br><code>14 * (k / 170) * np.sin(5 * a)</code></td>
+<td align="center">Twist it<br><code>5 * np.sin((k - 8) / 52) * np.sin(5 * a + k / 12)</code></td>
+<td align="center">Give it a belly<br><code>9 * np.sin((k - 8) / 26)</code></td>
+<td align="center">Let it bloom<br><code>10 * ((k - 8) / 80) ** 2 * np.sin(6 * a)</code></td>
 </tr>
 </table>
 
@@ -105,15 +107,15 @@ cd my-prints
 uv add gcoordinator
 ```
 
-or `pip install gcoordinator`. Paste the vase into `vase.py`, put your own printer's name in it, and run it:
+or `pip install gcoordinator`. Paste the cup into `cup.py`, put your own printer's name in it, and run it:
 
 ```bash
-uv run vase.py
+uv run cup.py
 ```
 
 The preview opens in your browser. Run the script again and the same tab shows the new shape.
 
-![The vase in the browser viewer](https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/viewer.jpg)
+![The cup in the browser viewer](https://raw.githubusercontent.com/tomohiron907/gcoordinator/main/.github/images/viewer.jpg)
 
 ## From the script to your printer
 
@@ -126,13 +128,13 @@ Find the name with `gc.list_machines(search="a1 mini")`, or
 time and filament, and warns about lines hanging in the air, collisions, and layers too thick or too thin:
 
 ```bash
-uv run python -m gcoordinator check vase.py
+uv run python -m gcoordinator check cup.py
 ```
 
 **Bambu Lab printers can get it wirelessly.** Give the file this ending and send it with Bambu Connect:
 
 ```python
-gcode.save("vase.gcode.3mf")
+gcode.save("cup.gcode.3mf")
 ```
 
 ## Or just say what you want
@@ -159,7 +161,7 @@ read the report and look at the images before printing.
 | `gc.Travel` | Choose the route the nozzle takes between two Paths |
 | `gc.GCode(paths, machine=...)` | Turn Paths into G-code: `save()`, `report()` |
 | `gc.preview(paths)` | See them in 3D |
-| `gc.save_image(paths, "vase.png")` | Draw them into an image |
+| `gc.save_image(paths, "cup.png")` | Draw them into an image |
 
 Layers do not have to be flat, either: z is yours at every point
 ([non-planar printing](https://gcoordinator.readthedocs.io/en/latest/tutorials/non_planar.html)).

@@ -84,7 +84,7 @@ class DocExamplesTest(MachineTestBase):
             with self.subTest(rel):
                 ns = self.run_document(rel)
                 self.assertEqual(ns["gcode"].report()["warnings"], [])
-                for name in ("vase.gcode", "vase.gcode.3mf"):
+                for name in ("cup.gcode", "cup.gcode.3mf"):
                     self.assertTrue(os.path.exists(name), name)
                     os.remove(name)
 

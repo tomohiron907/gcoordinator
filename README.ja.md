@@ -10,16 +10,16 @@
 
 gcoordinatorは，その座標をお使いのプリンタ用のG-codeに変換するライブラリです．
 
-## 20行で，花瓶ひとつ
+## 20行で，カップひとつ
 
 <table>
 <tr>
-<td width="50%"><img src=".github/images/vase-printing.gif" alt="花瓶の編み目の壁をノズルが1層ずつ積み上げていく様子"></td>
-<td width="50%"><img src=".github/images/woven-cup-photo.jpg" alt="同じ編み方で印刷した，凹凸のあるカップの写真"></td>
+<td width="50%"><img src=".github/images/cup-printing.gif" alt="編み目と凹凸のあるカップの壁を，ノズルが1層ずつ積み上げていく様子"></td>
+<td width="50%"><img src=".github/images/woven-cup-photo.jpg" alt="印刷した白いカップ"></td>
 </tr>
 <tr>
-<td align="center">下のスクリプトが描く線（レンダリング）</td>
-<td align="center">同じ編み方で印刷したもの（写真）</td>
+<td align="center">下のスクリプトが描く線</td>
+<td align="center">印刷したカップ</td>
 </tr>
 </table>
 
@@ -27,39 +27,41 @@ gcoordinatorは，その座標をお使いのプリンタ用のG-codeに変換�
 import numpy as np
 import gcoordinator as gc
 
-a = np.linspace(0, 2 * np.pi, 800)                      # 1周
+a = np.linspace(0, 2 * np.pi, 1200)                         # 1周
 paths = []
-for k in range(170):                                    # 1層ずつ
-    bumps = 6 * np.sin(k / 15) * np.sin(3 * a)          # ゆるやかな3つの波が形になる
-    weave = 2 * np.sin(44 * a + np.pi * k)              # 1層ごとに反転する44の波が編み目になる
-    r = 45 + bumps + weave
-    wall = gc.Path(r * np.cos(a), r * np.sin(a), np.full(800, 0.6 * (k + 1)))
+for k in range(88):                                         # 1層ずつ
+    r = 27 + 9 * np.sin(np.pi / 2 * min(k / 20, 1))         # 丸い底から壁へ広がる
+    if k >= 8:
+        bumps = 4 * np.sin((k - 8) / 5) * np.sin(6 * a)     # 上下にも周りにもゆるやかな波が形になる
+        weave = np.sin(72 * a + np.pi * k)                  # 1層ごとに反転する細かい波が編み目になる
+        r = r + bumps + weave
+    wall = gc.Path(r * np.cos(a), r * np.sin(a), np.full(1200, k + 1.0))
     paths.append(wall)
     if k < 2:
         paths.append(gc.Infill.line(wall, spacing=0.8, angle=k * np.pi / 2))      # 底
 
 gcode = gc.GCode(paths, {"machine": "Bambu Lab A1 mini 0.8 nozzle",
-                         "layer_height": 0.6, "print_speed": 30})
-gc.preview(gcode)                                       # ブラウザで回して見る
-gcode.save("vase.gcode")                                # 印刷する
+                         "layer_height": 1.0, "print_speed": 20})
+gc.preview(gcode)                                           # ブラウザで回して見る
+gcode.save("cup.gcode")                                     # 印刷する
 ```
 
-プログラムはこれで全部です．高さ10 cmで，印刷時間は約53分，PLAを57 gほど使います．
+プログラムはこれで全部です．高さ9 cmで，印刷時間は約32分，PLAを37 gほど使います．
 
 ### 1行だけ変えてみる
 
-`bumps`の式を書き換えてもう一度実行すると，別の花瓶になります．
+`bumps`の式を書き換えてもう一度実行すると，別のカップになります．
 
 <table>
 <tr>
-<td width="33%"><img src=".github/images/vase-twist.jpg" alt="3つの山がねじれながら上がる花瓶"></td>
-<td width="33%"><img src=".github/images/vase-belly.jpg" alt="胴が丸くふくらんだ花瓶"></td>
-<td width="33%"><img src=".github/images/vase-flower.jpg" alt="上に向かって5枚の花びらのように開く花瓶"></td>
+<td width="33%"><img src=".github/images/cup-twist.jpg" alt="5つの山がねじれながら上がるカップ"></td>
+<td width="33%"><img src=".github/images/cup-belly.jpg" alt="胴が丸くふくらんだカップ"></td>
+<td width="33%"><img src=".github/images/cup-flower.jpg" alt="上に向かって6枚の花びらのように開くカップ"></td>
 </tr>
 <tr>
-<td align="center">ねじる<br><code>6 * np.sin(3 * a + k / 20)</code></td>
-<td align="center">ふくらませる<br><code>16 * np.sin(k / 54)</code></td>
-<td align="center">咲かせる<br><code>14 * (k / 170) * np.sin(5 * a)</code></td>
+<td align="center">ねじる<br><code>5 * np.sin((k - 8) / 52) * np.sin(5 * a + k / 12)</code></td>
+<td align="center">ふくらませる<br><code>9 * np.sin((k - 8) / 26)</code></td>
+<td align="center">咲かせる<br><code>10 * ((k - 8) / 80) ** 2 * np.sin(6 * a)</code></td>
 </tr>
 </table>
 
@@ -102,15 +104,15 @@ cd my-prints
 uv add gcoordinator
 ```
 
-`pip install gcoordinator`でもインストールできます．上の花瓶を`vase.py`に貼り付け，プリンタ名をお使いのものに変えて実行してください．
+`pip install gcoordinator`でもインストールできます．上のカップを`cup.py`に貼り付け，プリンタ名をお使いのものに変えて実行してください．
 
 ```bash
-uv run vase.py
+uv run cup.py
 ```
 
 ブラウザにプレビューが開きます．スクリプトを実行し直すと，同じタブが新しい形に変わります．
 
-![ブラウザのビューアに表示した花瓶](.github/images/viewer.jpg)
+![ブラウザのビューアに表示したカップ](.github/images/viewer.jpg)
 
 ## スクリプトからプリンタまで
 
@@ -119,13 +121,13 @@ uv run vase.py
 **印刷する前に確かめます．** ベッドからはみ出す点があると，G-codeは書き出されません．レポートには，大きさ，時間，フィラメント量のほか，宙に浮いた線，衝突，厚すぎる層や薄すぎる層の警告が出ます．
 
 ```bash
-uv run python -m gcoordinator check vase.py
+uv run python -m gcoordinator check cup.py
 ```
 
 **Bambu Labのプリンタには無線で送れます．** ファイル名の終わりを次のようにして，Bambu Connectで送ってください．
 
 ```python
-gcode.save("vase.gcode.3mf")
+gcode.save("cup.gcode.3mf")
 ```
 
 ## 言葉で作る
@@ -150,7 +152,7 @@ read the report and look at the images before printing.
 | `gc.Travel` | Pathの間でノズルが通る道を決める |
 | `gc.GCode(paths, machine=...)` | PathをG-codeにする．`save()`で保存，`report()`で確認 |
 | `gc.preview(paths)` | 3Dで見る |
-| `gc.save_image(paths, "vase.png")` | 画像に描き出す |
+| `gc.save_image(paths, "cup.png")` | 画像に描き出す |
 
 層は平らでなくても構いません．zも点ごとに自由に決められます（[Non-planarプリント](https://gcoordinator.readthedocs.io/ja/latest/tutorials/non_planar.html)）．
 
