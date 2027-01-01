@@ -40,6 +40,10 @@ Images and preview
 
 .. autofunction:: gcoordinator.save_image
 
+.. autofunction:: gcoordinator.render
+
+.. autoexception:: gcoordinator.RenderError
+
 .. autofunction:: gcoordinator.preview
 
 Settings

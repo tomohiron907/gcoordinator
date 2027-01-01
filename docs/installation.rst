@@ -28,6 +28,24 @@ browser, or in the G-coordinator app when the script runs there. To show them in
 VS Code extension, set the environment variable ``GCOORDINATOR_PREVIEW=vscode``.
 ``gc.save_image()`` draws them into image files.
 
+Pictures of the finished print (optional)
+-----------------------------------------
+
+``gc.render()`` and ``python -m gcoordinator render`` make a picture of what the print will look like,
+with Blender. Set it up once:
+
+.. code-block:: bash
+
+   python -m gcoordinator render --setup
+
+This downloads Blender's Python package, bpy (about 400 MB, 1 GB on disk), into a separate Python in
+gcoordinator's cache directory, so it works with every Python version gcoordinator runs on and leaves your
+project as it is. The Blender application is not needed. With Python 3.13 you can install it into your project
+instead: ``pip install "gcoordinator[render]"``. There is no bpy for Intel Macs, nor for Linux on ARM.
+
+bpy is licensed under the GPL. It is not part of gcoordinator (MIT), and runs in a process of its own. The pictures
+you make are yours.
+
 G-coordinator (desktop app)
 ---------------------------
 

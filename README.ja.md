@@ -124,6 +124,13 @@ uv run cup.py
 uv run python -m gcoordinator check cup.py
 ```
 
+**完成した姿を先に見られます．** 任意の機能で，裏側でBlenderを使い，1本1本の線まで描いた完成イメージをフィラメントの色で作ります．1行目は最初の1回だけ必要です（約400 MBをダウンロードします）．
+
+```bash
+uv run python -m gcoordinator render --setup
+uv run python -m gcoordinator render cup.py --color "#2F6DB5"
+```
+
 **Bambu Labのプリンタには無線で送れます．** ファイル名の終わりを次のようにして，Bambu Connectで送ってください．
 
 ```python
@@ -153,6 +160,7 @@ read the report and look at the images before printing.
 | `gc.GCode(paths, machine=...)` | PathをG-codeにする．`save()`で保存，`report()`で確認 |
 | `gc.preview(paths)` | 3Dで見る |
 | `gc.save_image(paths, "cup.png")` | 画像に描き出す |
+| `gc.render(paths, "cup.png")` | 完成イメージを作る（任意，Blenderを使用） |
 
 層は平らでなくても構いません．zも点ごとに自由に決められます（[Non-planarプリント](https://gcoordinator.readthedocs.io/ja/latest/tutorials/non_planar.html)）．
 

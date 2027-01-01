@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gcoordinator"
-version = "1.1.1"
+version = "1.2.0"
 authors = [
   { name = "Tomohiro TANIGUCHI", email = "gcoordinator.3dp@gmail.com" },
 ]
@@ -17,6 +17,15 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = ["numpy>=1.26", "contourpy>=1.1.0", "msgpack>=1.0.0"]
+
+[project.optional-dependencies]
+# Blender, for gc.render(). It runs on Python 3.13 only: elsewhere this installs nothing, and
+# "python -m gcoordinator render --setup" makes a separate Python for it.
+render = [
+  """bpy>=5.3.1,<6; python_version == '3.13' and ( \
+    (sys_platform == 'darwin' and platform_machine == 'arm64') or sys_platform == 'win32' or \
+    (sys_platform == 'linux' and platform_machine == 'x86_64'))""",
+]
 
 
 [project.urls]

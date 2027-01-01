@@ -129,6 +129,8 @@ layer = [outer, hole, gc.Infill.gyroid(region, spacing=4, print_speed=60)]
   flattened, or the GCode's paths), its points, length, start, end and extent, and its speed and
   extrusion (lowest-highest) when a GCode is shown. Showing the print again
   clears the selection. Not in the G-coordinator desktop app.
+- `gc.render(paths, "vase.png")` / `python -m gcoordinator render vase.py`: a picture of the finished print, for a
+  person (optional; see "A picture of the finished print").
 - `gc.guide()`: print this page.
 
 ## gc.GCode(paths, settings=None, *, machine=None, filament=None, bed_type=None, start_gcode=None, end_gcode=None)
@@ -227,6 +229,30 @@ gc.save_image(paths, "layer.png", view="top", z_range=(1.0, 1.2))   # only the l
 lines every 1, 10 or 50 mm (drawings up to 20 mm, up to 200 mm, larger); the call returns
 `{"file", "view", "mm_per_pixel", "grid_mm"}`. Also `size=800`, `color="#FFFFFF"`,
 `background="#1E1E1E"` (the colors of gc.preview()) (None: transparent), `grid=True`. `paths` may be a GCode (its paths).
+
+### A picture of the finished print
+
+`gc.render()` shows a person what to expect: every printed line in plastic, under lights, made with Blender.
+To check the shape yourself use `gc.save_image()`, which takes seconds; a render takes up to a few minutes.
+
+```bash
+python -m gcoordinator render --status      # exit status 0: ready, 1: not set up, 3: not possible on this computer
+python -m gcoordinator render --setup       # once; ask the person first: about 400 MB to download, 1 GB on disk
+python -m gcoordinator render vase.py -o vase.png --style studio --color "#2F6DB5"
+```
+
+- The width and height of the lines come from the GCode's printer and settings (nozzle, `layer_height`,
+  `extrusion_multiplier`). A script that only calls `gc.preview(paths)` has no printer: give it with `--machine NAME` or
+  `--settings settings.json` (`machine=` / `settings=` in `gc.render()`), or a 0.4 mm nozzle is assumed.
+- Options: `--style photo` (on black, the default), `studio` (on a light table) or `lamp` (lit from inside);
+  `--color` of the filament; `--azimuth` (degrees, default -60; -90 is the front), `--elevation` (default 20, a flat
+  print 40); `--size 1200x900`; `--quality draft|normal|high`.
+- In a script: `gc.render(gcode, "vase.png", style="photo", color="#F2EFE9", azimuth=-60, elevation=None,
+  size=(1200, 900), quality="normal")` returns `{"file", "style", "seconds"}`. `check`, `view` and the `render`
+  command run the script without it. It raises `gc.RenderError` when Blender is not installed or fails.
+- It uses Blender's Python package (bpy, GPL), not the Blender application. gcoordinator does not include or install it
+  by itself. `--setup` puts it in a separate Python in the cache directory; with Python 3.13,
+  `pip install "gcoordinator[render]"` works too. There is no version for Intel Macs.
 
 Non-planar layers: give `layer_height` per point. `gcode.layer_thickness()` measures it (one array
 per Path, the height of each point above what is under it):

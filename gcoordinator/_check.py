@@ -17,6 +17,7 @@ IMAGE_VIEWS = ("iso", "top", "front")
 def run_script(script, preview_to_file=True):
     """([GCode made by the script], error text or None). The script's output goes to stderr.
     gc.preview() writes to a temporary file (no viewer is opened) unless preview_to_file is False."""
+    from gcoordinator import _render
     from gcoordinator.gcode import GCode
 
     made = []
@@ -29,6 +30,7 @@ def run_script(script, preview_to_file=True):
         if preview_to_file:
             os.environ["GCOORDINATOR_EXPORT_FILE"] = os.path.join(tmp, "preview.msgpack")
         GCode._recorder = made
+        old_skip, _render._skip = _render._skip, True       # a gc.render() in it would take minutes
         sys.argv = [script]
         sys.path.insert(0, os.path.dirname(script))
         try:
@@ -45,11 +47,43 @@ def run_script(script, preview_to_file=True):
         finally:
             sys.argv, sys.path[:] = old_argv, old_path
             GCode._recorder = old_recorder
+            _render._skip = old_skip
             if old_env is None:
                 os.environ.pop("GCOORDINATOR_EXPORT_FILE", None)
             else:
                 os.environ["GCOORDINATOR_EXPORT_FILE"] = old_env
     return made, error
+
+
+def run_and_get_shown(script):
+    """
+    (what to show of the script, [GCode it made], error text or None): what it passes to gc.preview()
+    last, or else its last GCode; None if it made neither. Nothing is shown.
+    """
+    import importlib
+    from gcoordinator.gcode import GCode
+    from gcoordinator.path import flatten
+    preview_module = importlib.import_module("gcoordinator.preview")   # the module, not gc.preview
+
+    old = os.environ.get("GCOORDINATOR_PREVIEW")
+    os.environ["GCOORDINATOR_PREVIEW"] = "none"
+    calls, preview_module._last = preview_module._calls, None
+    try:
+        made, error = run_script(script, preview_to_file=False)
+    finally:
+        if old is None:
+            os.environ.pop("GCOORDINATOR_PREVIEW", None)
+        else:
+            os.environ["GCOORDINATOR_PREVIEW"] = old
+    shown = preview_module._last if preview_module._calls > calls else None
+    if shown is None and made:
+        shown = made[-1]
+    if shown is not None and not isinstance(shown, GCode):
+        # the GCode made of the same paths gives their speed and extrusion
+        flat = flatten(shown)
+        shown = next((g for g in reversed(made) if len(g.paths) == len(flat)
+                      and all(a is b for a, b in zip(g.paths, flat))), shown)
+    return shown, made, error
 
 
 def _text(script, results, error):

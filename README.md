@@ -131,6 +131,14 @@ time and filament, and warns about lines hanging in the air, collisions, and lay
 uv run python -m gcoordinator check cup.py
 ```
 
+**See it finished before you start.** Optional, with Blender behind the scenes: a picture of your print, every line of it,
+in the color of your filament. The first command is needed once (it downloads about 400 MB).
+
+```bash
+uv run python -m gcoordinator render --setup
+uv run python -m gcoordinator render cup.py --color "#2F6DB5"
+```
+
 **Bambu Lab printers can get it wirelessly.** Give the file this ending and send it with Bambu Connect:
 
 ```python
@@ -162,6 +170,7 @@ read the report and look at the images before printing.
 | `gc.GCode(paths, machine=...)` | Turn Paths into G-code: `save()`, `report()` |
 | `gc.preview(paths)` | See them in 3D |
 | `gc.save_image(paths, "cup.png")` | Draw them into an image |
+| `gc.render(paths, "cup.png")` | Picture the finished print (optional, with Blender) |
 
 Layers do not have to be flat, either: z is yours at every point
 ([non-planar printing](https://gcoordinator.readthedocs.io/en/latest/tutorials/non_planar.html)).
