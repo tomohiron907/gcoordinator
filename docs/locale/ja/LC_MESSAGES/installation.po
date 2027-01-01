@@ -44,6 +44,22 @@ msgid "To see the paths in 3D while you write them, call ``gc.preview(paths)``: 
 msgstr "書きながら経路を3Dで見るには，\\ ``gc.preview(paths)``\\ を呼びます．ブラウザに表示されます（G-coordinatorアプリで実行したときは，アプリに表示されます）．VS Code拡張機能のgcoordinatorに表示するには，環境変数\\ ``GCOORDINATOR_PREVIEW=vscode``\\ を設定します．\\ ``gc.save_image()``\\ は画像ファイルに描きます．"
 
 #: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
+msgid "Pictures of the finished print (optional)"
+msgstr "完成イメージの画像（任意）"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
+msgid "``gc.render()`` and ``python -m gcoordinator render`` make a picture of what the print will look like, with Blender. Set it up once:"
+msgstr "``gc.render()``\\ と\\ ``python -m gcoordinator render``\\ は，印刷したらどう見えるかを，Blenderで画像にします．最初に一度だけ準備します："
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
+msgid "This downloads Blender's Python package, bpy (about 400 MB, 1 GB on disk), into a separate Python in gcoordinator's cache directory, so it works with every Python version gcoordinator runs on and leaves your project as it is. The Blender application is not needed. With Python 3.13 you can install it into your project instead: ``pip install \"gcoordinator[render]\"``. There is no bpy for Intel Macs, nor for Linux on ARM."
+msgstr "BlenderのPythonパッケージbpy（約400 MB，ディスク上では1 GB）を，gcoordinatorのキャッシュディレクトリにある専用のPythonにダウンロードします．そのため，gcoordinatorが動くどのバージョンのPythonでも使え，プロジェクトの環境は変わりません．Blenderのアプリは不要です．Python 3.13なら，代わりにプロジェクトへ\\ ``pip install \"gcoordinator[render]\"``\\ でインストールすることもできます．Intel MacとARM版Linux向けのbpyはありません．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
+msgid "bpy is licensed under the GPL. It is not part of gcoordinator (MIT), and runs in a process of its own. The pictures you make are yours."
+msgstr "bpyのライセンスはGPLです．gcoordinator（MIT）には含まれず，別のプロセスで動きます．作った画像はあなたのものです．"
+
+#: ../../../../../../../Users/taniguchitomohiro/Documents/gcoordinator/docs/installation.rst:31
 msgid "G-coordinator (desktop app)"
 msgstr "G-coordinator（デスクトップアプリ）"
 

@@ -439,38 +439,22 @@ def main(args):
               "the paths of the last gc.GCode it makes. Running it again updates the open tab.",
               file=sys.stderr)
         return 2
-    import importlib
-    from gcoordinator._check import run_script
-    from gcoordinator.gcode import GCode
-    from gcoordinator.path import flatten
-    preview_module = importlib.import_module("gcoordinator.preview")   # the module, not gc.preview
+    from gcoordinator._check import run_and_get_shown
+    from gcoordinator.preview import preview
 
-    # run the script without showing anything, then show its last preview (or its last GCode)
-    old = os.environ.get("GCOORDINATOR_PREVIEW")
-    os.environ["GCOORDINATOR_PREVIEW"] = "none"
-    calls, preview_module._last = preview_module._calls, None
-    try:
-        made, error = run_script(args[0], preview_to_file=False)
-        shown = preview_module._last if preview_module._calls > calls else None
-        if shown is None and made:
-            shown = made[-1]
-        if shown is not None and not isinstance(shown, GCode):
-            # the GCode made of the same paths gives their speed and extrusion
-            flat = flatten(shown)
-            shown = next((g for g in reversed(made) if len(g.paths) == len(flat)
-                          and all(a is b for a, b in zip(g.paths, flat))), shown)
-        if shown is not None:
-            os.environ["GCOORDINATOR_PREVIEW"] = "browser"
-            old_argv, sys.argv = sys.argv, [args[0]]       # the tab's title: the script's name
-            try:
-                preview_module.preview(shown)
-            finally:
-                sys.argv = old_argv
-    finally:
-        if old is None:
-            os.environ.pop("GCOORDINATOR_PREVIEW", None)
-        else:
-            os.environ["GCOORDINATOR_PREVIEW"] = old
+    shown, error = run_and_get_shown(args[0])
+    if shown is not None:
+        old = os.environ.get("GCOORDINATOR_PREVIEW")
+        os.environ["GCOORDINATOR_PREVIEW"] = "browser"
+        old_argv, sys.argv = sys.argv, [args[0]]           # the tab's title: the script's name
+        try:
+            preview(shown)
+        finally:
+            sys.argv = old_argv
+            if old is None:
+                os.environ.pop("GCOORDINATOR_PREVIEW", None)
+            else:
+                os.environ["GCOORDINATOR_PREVIEW"] = old
     if error:
         print(error.rstrip(), file=sys.stderr)
     if shown is None:
