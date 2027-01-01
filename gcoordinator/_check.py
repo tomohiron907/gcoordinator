@@ -57,8 +57,8 @@ def run_script(script, preview_to_file=True):
 
 def run_and_get_shown(script):
     """
-    (what to show of the script, error text or None): what it passes to gc.preview() last, or
-    else its last GCode; None if it made neither. Nothing is shown.
+    (what to show of the script, [GCode it made], error text or None): what it passes to gc.preview()
+    last, or else its last GCode; None if it made neither. Nothing is shown.
     """
     import importlib
     from gcoordinator.gcode import GCode
@@ -83,7 +83,7 @@ def run_and_get_shown(script):
         flat = flatten(shown)
         shown = next((g for g in reversed(made) if len(g.paths) == len(flat)
                       and all(a is b for a, b in zip(g.paths, flat))), shown)
-    return shown, error
+    return shown, made, error
 
 
 def _text(script, results, error):

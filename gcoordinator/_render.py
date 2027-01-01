@@ -10,6 +10,7 @@ the Python that runs the script. Nothing here imports bpy.
     python -m gcoordinator render vase.py       # writes vase.png
 """
 
+import copy
 import importlib.util
 import json
 import os
@@ -143,8 +144,9 @@ def lines(paths, settings, nozzle):
 
 # -- gc.render --------------------------------------------------------------------
 
-def render(paths, file_path, *, style="photo", color="#F2EFE9", azimuth=-60, elevation=None,
-           size=(1200, 900), quality="normal") -> dict:
+def render(paths, file_path, *, settings=None, machine=None, style="photo", color="#F2EFE9", azimuth=-60, elevation=None,
+           size=(1200, 900),
+           quality="normal") -> dict:
     """
     Render a picture of what the print will look like, with Blender: every printed line, in
     plastic, under lights. To show a person the result to expect. (To check a shape, use
@@ -155,9 +157,13 @@ def render(paths, file_path, *, style="photo", color="#F2EFE9", azimuth=-60, ele
     install gcoordinator[render] with Python 3.13. The Blender application is not needed.
 
     Args:
-        paths: a GCode (the lines then have the widths and heights it prints), a Path, or a
-            (nested) list of Paths (drawn for a 0.4 mm nozzle).
+        paths: a GCode (the lines then have the widths and heights it prints: the nozzle and
+            layer height come from its printer and settings), a Path, or a (nested) list of Paths.
         file_path (str): the .png file to write.
+        settings, machine: for Paths without a GCode, the print settings (a Settings, a dict or a
+            settings JSON file) and / or the printer's name, as in gc.GCode(). Without them, the
+            lines are drawn for a 0.4 mm nozzle. Unless the settings give layer_height, they are as
+            high as the layers are apart.
         style (str): "photo" (on black), "studio" (on a light table) or "lamp" (lit from inside).
         color (str): '#RRGGBB' of the filament.
         azimuth (float): where the camera is, in degrees: 0 on the +x side, -90 in front (-y).
@@ -192,9 +198,15 @@ def render(paths, file_path, *, style="photo", color="#F2EFE9", azimuth=-60, ele
     if elevation is not None and not 0 <= elevation <= 90:
         raise ValueError(f"elevation must be 0 to 90 degrees, got {elevation!r}")
 
+    if settings is not None or machine is not None:
+        if isinstance(paths, GCode):
+            raise ValueError("a GCode has its settings already: give settings / machine only with Paths")
+        paths = GCode(paths, settings, machine=machine)
+        if paths.resolved.sources["layer_height"] != "settings":       # only the printer's default: the paths know better
+            paths.resolved.values["layer_height"] = _layer_height(paths.paths)
     if isinstance(paths, GCode):
         nozzle = paths.resolved.values["nozzle_diameter"]
-        settings = [paths.path_settings(p) for p in paths.paths]
+        values = [paths.path_settings(p) for p in paths.paths]
         paths = paths.paths
     else:
         paths = flatten(paths)
@@ -202,8 +214,8 @@ def render(paths, file_path, *, style="photo", color="#F2EFE9", azimuth=-60, ele
             raise ValueError("paths contains no Path")
         nozzle = 0.4
         usual = {"extrusion_multiplier": 1.0, "layer_height": _layer_height(paths)}
-        settings = [{**usual, **p.settings} for p in paths]
-    printed = lines(paths, settings, nozzle)
+        values = [{**usual, **p.settings} for p in paths]
+    printed = lines(paths, values, nozzle)
 
     result = {"file": str(file_path), "style": style, "seconds": 0.0}
     if _skip:
@@ -250,6 +262,10 @@ def main(args) -> int:
                     "or else its last gc.GCode. It takes from several seconds to a few minutes.")
     parser.add_argument("script", nargs="?", help="the Python script")
     parser.add_argument("-o", "--output", metavar="FILE", help="the .png file to write (default: the script's name)")
+    parser.add_argument("--machine", metavar="NAME",
+                        help="the printer, for a script that makes no gc.GCode: its nozzle sets the width of the lines")
+    parser.add_argument("--settings", metavar="FILE",
+                        help="a settings JSON file, for a script that makes no gc.GCode")
     parser.add_argument("--style", choices=STYLES, default="photo",
                         help="photo: on black (default); studio: on a light table; lamp: lit from inside")
     parser.add_argument("--color", default="#F2EFE9", help="'#RRGGBB' of the filament (default: white)")
@@ -266,6 +282,7 @@ def main(args) -> int:
                         help="say whether rendering is set up (exit status 0: yes, 1: not yet, "
                              "3: not possible on this computer)")
     a = parser.parse_args(args)
+    from gcoordinator.machines import MachineProfileError
     if a.status:
         python = find_python()
         if python:
@@ -287,19 +304,32 @@ def main(args) -> int:
         if not os.path.isfile(a.script):
             parser.error(f"no such file: {a.script!r}")
         from gcoordinator._check import run_and_get_shown
-        shown, error = run_and_get_shown(a.script)
+        from gcoordinator.gcode import GCode
+        from gcoordinator.path import flatten
+        shown, made, error = run_and_get_shown(a.script)
         if error:
             print(error.rstrip(), file=sys.stderr)
             return 1
         if shown is None:
             print("the script called no gc.preview() and made no gc.GCode: nothing to render", file=sys.stderr)
             return 1
+        given = {"settings": a.settings, "machine": a.machine}
+        if a.settings or a.machine:
+            if isinstance(shown, GCode):
+                shown = shown.paths
+        elif not isinstance(shown, GCode):
+            if made:                            # it shows other paths than it prints: with the same settings
+                other, shown = flatten(shown), copy.copy(made[-1])
+                shown.paths = other
+            else:
+                print("[gcoordinator] render: the script makes no gc.GCode, so its printer is not known: drawn for "
+                      "a 0.4 mm nozzle (--machine or --settings to give it)", file=sys.stderr)
         output = a.output or os.path.splitext(a.script)[0] + ".png"
         os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
         print("[gcoordinator] render: started; it can take a few minutes", file=sys.stderr)
-        r = render(shown, output, style=a.style, color=a.color, azimuth=a.azimuth, elevation=a.elevation,
+        r = render(shown, output, **given, style=a.style, color=a.color, azimuth=a.azimuth, elevation=a.elevation,
                    size=a.size.lower().split("x"), quality=a.quality)
-    except (RenderError, ValueError) as e:
+    except (RenderError, ValueError, MachineProfileError) as e:
         print(f"[gcoordinator] render: {e}", file=sys.stderr)
         return 1
     print(f"{r['file']}  ({r['seconds']:g} s)")

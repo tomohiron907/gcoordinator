@@ -132,6 +132,38 @@ class RenderTest(MachineTestBase):
         self.assertTrue(os.path.exists("script.png"))
         self.assertEqual(self.command("script.py", "--size", "big")[0], 1)
 
+    def test_settings_of_plain_paths(self):
+        self.write_machine_json("Bambu Lab A1 mini 0.8 nozzle", {"inherits": A1_MINI, "nozzle_diameter": 0.8})
+        wide = "Bambu Lab A1 mini 0.8 nozzle"
+        gc.render(tube(), "a.png", machine=wide)
+        gc.render(tube(), "a.png", settings={"machine": wide, "layer_height": 0.5})
+        np.testing.assert_allclose(self.blender.calls[0][2]["width"], 0.8 * gc.resolve_settings(
+            {"machine": wide}).values["extrusion_multiplier"])
+        np.testing.assert_allclose(self.blender.calls[0][2]["height"], 0.2)      # the spacing of the layers
+        np.testing.assert_allclose(self.blender.calls[1][2]["height"], 0.5)
+        with self.assertRaisesRegex(ValueError, "has its settings already"):
+            gc.render(gc.GCode(tube(), machine=A1_MINI), "a.png", machine=wide)
+
+        only_preview = SCRIPT[:SCRIPT.index("gcode =")] + "gc.preview(paths)\n"
+        for name, text, arguments, width, note in (
+                ("plain.py", only_preview, [], 0.4, True),
+                ("plain.py", only_preview, ["--machine", wide], 0.8, False),
+                # shows other paths than the ones of its GCode
+                ("other.py", only_preview + f"gc.GCode(paths[:2], machine='{wide}')\n", [], 0.8, False)):
+            with self.subTest(name, arguments=arguments):
+                with open(name, "w") as f:
+                    f.write(text)
+                status, _, err = self.command(name, *arguments)
+                self.assertEqual(status, 0, err)
+                d = self.blender.calls[-1][2]
+                self.assertEqual(len(d["lengths"]), 5)
+                np.testing.assert_allclose(d["width"], width, rtol=0.05)
+                self.assertEqual("0.4 mm nozzle" in err, note)
+
+        status, _, err = self.command("plain.py", "--machine", "No such printer")
+        self.assertEqual(status, 1)
+        self.assertIn("No such printer", err)
+
     def test_check_does_not_render(self):
         with open("script.py", "w") as f:
             f.write(SCRIPT)

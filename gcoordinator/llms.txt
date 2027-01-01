@@ -241,6 +241,9 @@ python -m gcoordinator render --setup       # once; ask the person first: about 
 python -m gcoordinator render vase.py -o vase.png --style studio --color "#2F6DB5"
 ```
 
+- The width and height of the lines come from the GCode's printer and settings (nozzle, `layer_height`,
+  `extrusion_multiplier`). A script that only calls `gc.preview(paths)` has no printer: give it with `--machine NAME` or
+  `--settings settings.json` (`machine=` / `settings=` in `gc.render()`), or a 0.4 mm nozzle is assumed.
 - Options: `--style photo` (on black, the default), `studio` (on a light table) or `lamp` (lit from inside);
   `--color` of the filament; `--azimuth` (degrees, default -60; -90 is the front), `--elevation` (default 20, a flat
   print 40); `--size 1200x900`; `--quality draft|normal|high`.

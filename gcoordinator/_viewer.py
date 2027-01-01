@@ -442,7 +442,7 @@ def main(args):
     from gcoordinator._check import run_and_get_shown
     from gcoordinator.preview import preview
 
-    shown, error = run_and_get_shown(args[0])
+    shown, _, error = run_and_get_shown(args[0])
     if shown is not None:
         old = os.environ.get("GCOORDINATOR_PREVIEW")
         os.environ["GCOORDINATOR_PREVIEW"] = "browser"

@@ -6,7 +6,8 @@ gcoordinator ver1.2.0 (unreleased)
 
 - ``gc.render(paths, "vase.png")`` and ``python -m gcoordinator render vase.py`` make a picture of what the
   print will look like, with Blender: every line in plastic, on black (``photo``), on a light table
-  (``studio``) or lit from inside (``lamp``), in the filament's color. It is optional: run
+  (``studio``) or lit from inside (``lamp``), in the filament's color. The lines are as wide as the
+  printer's nozzle and settings make them. It is optional: run
   ``python -m gcoordinator render --setup`` once, which downloads Blender's Python package (bpy, GPL; about
   400 MB) into a separate Python, or install ``gcoordinator[render]`` with Python 3.13. gcoordinator itself
   stays MIT, and does not load or include bpy.
