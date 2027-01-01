@@ -1,7 +1,7 @@
 Release Notes
 =============
 
-gcoordinator ver1.2.0 (unreleased)
+gcoordinator ver1.2.0 (2027-01-01)
 ----------------------------------
 
 - ``gc.render(paths, "vase.png")`` and ``python -m gcoordinator render vase.py`` make a picture of what the
