@@ -116,7 +116,7 @@ uv run cup.py
 
 ## スクリプトからプリンタまで
 
-**お使いのプリンタも，おそらく入っています．** start/end G-code，ベッドの大きさ，温度，速度は，[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)のプロファイルから取得します．プリンタとノズルの組み合わせは約1,200種類です．名前は`gc.list_machines(search="a1 mini")`のように調べられます．[自作のプリンタも登録できます](https://gcoordinator.readthedocs.io/ja/latest/tutorials/tutorial_5.html)．
+**お使いのプリンタも，おそらく入っています．** start/end G-code，ベッドの大きさ，温度，速度は，[OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)のプロファイルから取得します．プリンタとノズルの組み合わせは約1,200種類です．名前は`gc.list_machines(search="a1 mini")`のように調べられます．[自作のプリンタも登録できます](https://gcoordinator.readthedocs.io/ja/latest/tutorials/tutorial_5.html)．
 
 **印刷する前に確かめます．** ベッドからはみ出す点があると，G-codeは書き出されません．レポートには，大きさ，時間，フィラメント量のほか，宙に浮いた線，衝突，厚すぎる層や薄すぎる層の警告が出ます．
 

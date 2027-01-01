@@ -120,7 +120,7 @@ The preview opens in your browser. Run the script again and the same tab shows t
 ## From the script to your printer
 
 **Your printer is probably in the list.** Start and end G-code, bed size, temperatures and speeds come from
-the [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer) profiles of 1,200 printer and nozzle combinations.
+the [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) profiles of 1,200 printer and nozzle combinations.
 Find the name with `gc.list_machines(search="a1 mini")`, or
 [describe your own printer](https://gcoordinator.readthedocs.io/en/latest/tutorials/tutorial_5.html).
 
